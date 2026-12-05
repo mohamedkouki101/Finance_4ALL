@@ -7,13 +7,14 @@ from sqlalchemy.orm import Session
 from . import assessment as assessment_svc
 from . import consent as consent_svc
 from . import learning as learning_svc
+from . import recommendations as reco_svc
 from .auth import get_current_user_id
 from .content import load_content
 from .db import get_session
 from .errors import api_error
 from .progression import current_stages, get_progress
 from .schemas import (AnswersIn, AssessmentStart, ConsentIn, ConsentOut, ProfileOut, ProfileUpdate,
-                      SimulationStart, SimulationSubmit)
+                      RecommendationAction, SimulationStart, SimulationSubmit)
 from .simulation import service as sim_svc
 
 router = APIRouter(prefix="/api/v1/autonomy", tags=["autonomy"])
@@ -131,3 +132,15 @@ def assessment_start(body: AssessmentStart, user_id: str = UserId, session: Sess
 def assessment_submit(attempt_id: str, body: AnswersIn, user_id: str = UserId, session: Session = Db,
                       idempotency_key: str | None = IdempotencyKey) -> dict:
     return assessment_svc.submit_assessment(session, user_id, attempt_id, body.answers, idempotency_key)
+
+
+# --- Recommendations ----------------------------------------------------------------------------
+@router.get("/recommendations")
+def recommendations(user_id: str = UserId, session: Session = Db) -> list[dict]:
+    return [reco_svc.recommendation_view(r) for r in reco_svc.refresh_recommendations(session, user_id)]
+
+
+@router.post("/recommendations/{rec_id}")
+def recommendation_action(rec_id: str, body: RecommendationAction, user_id: str = UserId,
+                          session: Session = Db) -> dict:
+    return reco_svc.recommendation_view(reco_svc.act_on(session, user_id, rec_id, body.action, body.snooze_days))

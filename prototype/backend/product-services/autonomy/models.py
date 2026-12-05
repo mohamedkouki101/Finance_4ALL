@@ -138,8 +138,9 @@ class Recommendation(Base):
     kind: Mapped[str] = mapped_column(String(24))  # take_baseline | lesson | scenario | take_reassessment
     target_id: Mapped[str] = mapped_column(String(64))
     reason_code: Mapped[str] = mapped_column(String(40))
+    dimension: Mapped[str | None] = mapped_column(String(32))
     trigger_evidence_ids: Mapped[list] = mapped_column(JSON, default=list)
-    status: Mapped[str] = mapped_column(String(12), default="open")  # open | dismissed | snoozed | done
+    status: Mapped[str] = mapped_column(String(12), default="open")  # open | dismissed | snoozed | done | expired
     snoozed_until: Mapped[datetime | None] = mapped_column(DateTime)
     rule_version: Mapped[str] = mapped_column(String(32))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
