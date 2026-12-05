@@ -93,7 +93,58 @@ def _goal(o: dict, lang: str) -> str:
     return texts[0] if lang == "fr" else texts[1]
 
 
-SUMMARIES = {"income_smoothing": _income, "loan_comparison": _loan, "scam_spotting": _scam, "goal_projection": _goal}
+def _budget(o: dict, lang: str) -> str:
+    left, over = display(o["left_over"]), o.get("over_budget_by") or 0
+    if lang == "fr":
+        head = (f"Le plan dépasse le revenu de {display(over)}." if over
+                else f"Après toutes les enveloppes, il reste {left} par mois.")
+        return head + (" Les charges fixes sont couvertes." if o.get("fixed_covered") else
+                       " Attention : les charges fixes ne sont pas couvertes.")
+    head = f"الخطة تتجاوز الدخل بـ {display(over)}." if over else f"بعد كل الأظرف يبقى {left} في الشهر."
+    return head + (" المصاريف الثابتة مغطاة." if o.get("fixed_covered") else " تنبيه: المصاريف الثابتة غير مغطاة.")
+
+
+OPTION_NAMES = {"cash": ("payer comptant", "الدفع نقدًا"), "installments": ("payer par tranches", "الدفع بالأقساط"),
+                "save_first": ("épargner d'abord", "الادخار أولًا")}
+
+
+def _purchase(o: dict, lang: str) -> str:
+    i = 0 if lang == "fr" else 1
+    chosen, safe = o["chosen"], o.get("cheapest_safe")
+    total = display(o["options"][chosen]["total_paid"])
+    if lang == "fr":
+        text = f"Votre choix ({OPTION_NAMES[chosen][i]}) coûte {total} au total."
+        if safe and safe != chosen:
+            text += (f" L'option la moins chère qui garde une réserve est : {OPTION_NAMES[safe][i]} "
+                     f"({display(o['options'][safe]['total_paid'])}).")
+        return text
+    text = f"اختيارك ({OPTION_NAMES[chosen][i]}) يكلّف {total} في المجموع."
+    if safe and safe != chosen:
+        text += f" الخيار الأقل كلفة مع الحفاظ على احتياطي هو: {OPTION_NAMES[safe][i]} ({display(o['options'][safe]['total_paid'])})."
+    return text
+
+
+SUMMARIES = {"income_smoothing": _income, "loan_comparison": _loan, "scam_spotting": _scam, "goal_projection": _goal,
+             "budget_plan": _budget, "purchase_options": _purchase}
+
+MISTAKES_HEAD = {"fr": "Voici vos réponses à revoir :", "ar": "هذه الإجابات التي تحتاج مراجعة:"}
+ALL_CORRECT = {"fr": "Toutes vos réponses sont justes. Essayez maintenant une simulation.",
+               "ar": "كل إجاباتك صحيحة. جرّب الآن محاكاة."}
+
+
+def mistakes_text(lang: str, feedback: dict) -> str:
+    """Item-level feedback from stored official explanations (quiz), or the simulator summary (simulation)."""
+    lang = "fr" if lang == "fr" else "ar"
+    if feedback.get("kind") == "simulation":
+        return simulation_summary(feedback["engine"], feedback["outputs"], lang) if feedback.get("outputs") else ""
+    wrong = [i for i in feedback.get("items", []) if not i["correct"]]
+    if not wrong:
+        return ALL_CORRECT[lang]
+    parts = [MISTAKES_HEAD[lang]]
+    for i in wrong:
+        expected = "Bonne réponse" if lang == "fr" else "الإجابة الصحيحة"
+        parts.append(f"{i['prompt']} {expected} : {i['expected']}. {i['explanation']}")
+    return "\n".join(parts)
 
 
 def simulation_summary(engine: str, outputs: dict, lang: str) -> str:

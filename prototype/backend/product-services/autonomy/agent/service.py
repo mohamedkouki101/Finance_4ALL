@@ -18,6 +18,8 @@ from ..content import get_lesson, get_scenario
 from ..errors import not_found
 from ..models import MentorInteraction
 from ..schemas import MentorChatIn
+from .. import results
+from ..progression import current_stages
 from ..simulation import service as sim_svc
 from . import derja, templates
 from .graph import build_graph
@@ -73,6 +75,10 @@ def mentor_status(session: Session, user_id: str) -> dict:
 
 def _fallback(session: Session, user_id: str, req: MentorChatIn, lang: str, consent: bool) -> tuple[str, list]:
     labels: list[str] = []
+    if req.attempt_id:
+        feedback = results.attempt_feedback(session, user_id, req.attempt_id, lang)
+        prefix = "" if consent else templates.NO_CONSENT[lang]
+        return prefix + templates.mistakes_text(lang, feedback), labels
     if req.simulation_id:
         sim, attempt = sim_svc.get_simulation(session, user_id, req.simulation_id)
         scenario = get_scenario(sim.scenario_id)
@@ -103,7 +109,9 @@ def run_mentor(session: Session, user_id: str, req: MentorChatIn) -> dict:
     fallback_text, labels = _fallback(session, user_id, req, lang, consent)
     ctx: dict = {"language": lang, "suggested_actions": []}
     graph = build_graph(llm, build_tools(session, user_id, ctx),
-                        system_prompt=system_prompt(lang, req.mode, req.simulation_id, req.lesson_id),
+                        system_prompt=system_prompt(lang, req.mode, req.simulation_id, req.lesson_id,
+                                                  attempt_id=req.attempt_id,
+                                                  levels=current_stages(session, user_id)),
                         max_rounds=settings.llm_max_tool_rounds, checkpointer=_MEMORY)
     conversation_id = req.conversation_id or uuid.uuid4().hex
     from langchain_core.messages import HumanMessage

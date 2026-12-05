@@ -16,12 +16,27 @@ LANGUAGE = {
     "fr": "Answer in simple French, addressing the learner as 'vous'.",
     "ar": "Answer in simple Modern Standard Arabic.",
 }
+LEVEL_GUIDANCE = {
+    "none": "everyday words and one example; no jargon",
+    "discover": "short definitions, then one example",
+    "apply": "compare options side by side and ask the learner to choose",
+    "master": "be brief and ask a challenge question instead of explaining",
+}
 INSUFFICIENT = {"fr": "données insuffisantes", "ar": "بيانات غير كافية"}
 
 
-def system_prompt(language: str, mode: str, simulation_id: str | None = None, lesson_id: str | None = None) -> str:
+def system_prompt(language: str, mode: str, simulation_id: str | None = None, lesson_id: str | None = None,
+                  attempt_id: str | None = None, levels: dict[str, str] | None = None) -> str:
     lang = "fr" if language == "fr" else "ar"
     context = []
+    if attempt_id:
+        context.append(f"The learner asks about their submitted attempt_id={attempt_id}. Call get_attempt_feedback "
+                       "first, then explain each wrong answer kindly with the official explanation, and suggest "
+                       "one thing to retry.")
+    if levels:
+        context.append("LEARNER LEVEL per dimension (adapt your style to the dimension of the question):")
+        context.extend(f"- {dim}: {stage} -> {LEVEL_GUIDANCE.get(stage, LEVEL_GUIDANCE['none'])}"
+                       for dim, stage in levels.items())
     if simulation_id:
         context.append(f"The learner is looking at simulation_id={simulation_id}. Call get_simulation_result first.")
     if lesson_id:
@@ -47,6 +62,7 @@ def system_prompt(language: str, mode: str, simulation_id: str | None = None, le
         "- No judgement of the learner. Do not push credit or any product. Irregular and seasonal income is normal.",
         "- A good simulation result does not prove real-life success; do not claim it does.",
         "- Encourage the learner to try first. To propose a next step, call suggest_activity.",
+        "- To see what the learner answered in quizzes or simulations, call get_my_recent_results.",
         f"MODE: {MODES[mode]}",
         *context,
     ])

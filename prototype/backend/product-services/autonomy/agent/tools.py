@@ -24,6 +24,10 @@ MONEY_KEYS = {
     "balances", "max_safe_monthly_spend", "end_balance", "min_balance", "monthly_spend", "total_income",
     "monthly_payment", "total_repaid", "total_cost", "principal", "fees", "remaining", "target", "saved",
     "monthly_contribution", "opening_balance", "income_by_month",
+    # engines-v2 and wallet aggregates
+    "monthly_income", "fixed_costs", "planned", "left_over", "over_budget_by", "price", "cash_available",
+    "monthly_free", "min_buffer", "total_paid", "buffer_left", "monthly", "fee", "food", "transport", "savings",
+    "other", "amount",
 }
 
 
@@ -125,6 +129,25 @@ def build_tools(session: Session, user_id: str, ctx: dict) -> list[BaseTool]:
         return _guard(run)
 
     @tool
+    def get_my_recent_results(kind: Literal["any", "lesson_check", "assessment", "simulation"] = "any",
+                              limit: int = 3) -> dict:
+        """Get the learner's latest SUBMITTED results (max 5): for quizzes each question with the learner's
+        answer, whether it was correct, the expected answer and the official explanation; for simulations the
+        decisions, simulator outputs, pass/fail, reason feedback and the learner's own explanation."""
+        from .. import results
+
+        rows = results.recent_results(session, user_id, kind, limit, lang)
+        return {"results": [humanize(r) for r in rows]}
+
+    @tool
+    def get_attempt_feedback(attempt_id: str) -> dict:
+        """Get one submitted attempt of the learner, item by item, to explain their mistakes kindly using the
+        official explanations."""
+        from .. import results
+
+        return _guard(lambda: humanize(results.attempt_feedback(session, user_id, attempt_id, lang)))
+
+    @tool
     def list_scenarios() -> list[dict]:
         """List training scenarios with their decision fields (names, types, options) for what_if.
         Independent challenges (is_transfer) cannot be used with what_if."""
@@ -203,7 +226,8 @@ def build_tools(session: Session, user_id: str, ctx: dict) -> list[BaseTool]:
         return _guard(run)
 
     tools = [get_my_progress, get_simulation_result, what_if, list_scenarios, get_lesson, search_lessons,
-             list_my_recommendations, explain_rubric, suggest_activity, request_hint]
+             list_my_recommendations, explain_rubric, suggest_activity, request_hint, get_my_recent_results,
+             get_attempt_feedback]
     for t in tools:
         t.handle_tool_error = True
     return tools
