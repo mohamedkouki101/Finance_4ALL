@@ -12,7 +12,7 @@
 | D1 | Mifos Pay: git submodule or clone | `mobile/` setup | Submodule pinned to a commit on `dev` |
 | D2 | Fineract version, tenant, and deploy method | `infrastructure/docker-compose.yml`, adapter | Official Docker image, `default` tenant (check against the running API) |
 | D3 | AI model and provider | Copilot, debrief | None. Build the deterministic layers first |
-| D4 | Community feature (Souk, Circles or Value Chain) | `product-services/circles*` | Build nothing |
+| D4 | Community feature | `product_services/circles` | **Decided 2026-12-05: Circles** (rotating pot or shared goal) |
 | D5 | Which screens go in Mifos Pay and which go in a separate UI | Day 3 UI work | Insights screen in Mifos Pay |
 | D6 | Branding (FINFORALL or FINALL) | Docs and demo | FINFORALL |
 
@@ -24,11 +24,11 @@
 prototype/
 ├── mobile/mifos-pay/              upstream wallet app (D1). Keep FINFORALL screens isolated
 ├── backend/
-│   ├── api-gateway/app/           FastAPI app: routes, schemas, services, middleware (auth, errors, idempotency)
-│   ├── mifos-integration/         ONLY place that calls Fineract (client, accounts, transactions, users)
+│   ├── api_gateway/app/           FastAPI app: routes, schemas, services, middleware (auth, errors, idempotency)
+│   ├── mifos_integration/         ONLY place that calls Fineract (client, accounts, transactions, users)
 │   ├── ussd/                      USSD simulator: session state machine and CON/END rendering
-│   ├── product-services/          notifications, rewards, escrow, spending_tracker
-│   └── ai-engine/                 categorization, copilot, prediction, anomaly, common (prompts, tool registry)
+│   ├── product_services/          notifications, rewards, escrow, spending_tracker
+│   └── ai_engine/                 categorization, copilot, prediction, anomaly, common (prompts, tool registry)
 ├── data/synthetic/                reproducible seed generator and persona fixtures
 ├── database/{migrations,schemas}  PostgreSQL: derived and app data only, never balances
 ├── infrastructure/                docker-compose (Fineract, Postgres, backend) and config
@@ -45,7 +45,7 @@ prototype/
 2. **Mifos Pay:** fetch it per D1. Check its branch, README, build steps and license, then run it against local Fineract.
 3. **Seed data:** write a deterministic generator (fixed seed) in `data/synthetic/`. Use personas such as Baya (seasonal, Kairouan) and a small producer. Cover every edge case in CLAUDE.md §8. Load it through the Fineract REST API only.
 4. **Backend skeleton:** set up the FastAPI app with `GET /health`, auth middleware, a standard error envelope, pagination, and the idempotency-key middleware.
-5. **Fineract adapter:** write a read-only client in `mifos-integration/` for accounts and transactions. Check every endpoint against the running API and log the checks in `docs/api-contracts.md`.
+5. **Fineract adapter:** write a read-only client in `mifos_integration/` for accounts and transactions. Check every endpoint against the running API and log the checks in `docs/api-contracts.md`.
 6. **DB:** write the first migration, covering users and ownership mapping, derived categories with provenance fields, and the outbox table.
 
 **Exit check:** the seeded wallet shows in Mifos Pay, and the backend returns that user's transactions.
@@ -80,19 +80,19 @@ prototype/
 
 | Feature | Barrier / dimension | Layer | Data source | Endpoints | Safety and failure | Tests |
 |---|---|---|---|---|---|---|
-| Spending tracker + savings goal | Control / Autonomy | product-services + api-gateway | Fineract txns via adapter, plus derived categories | `/insights/*`, `/savings-goals` | Ownership check, actual vs estimate separated | Aggregation per persona, empty history |
-| Categorization | Data visibility / Autonomy | ai-engine (rules) | Fineract txns | `/transactions/categories` | `uncategorized` allowed, user correction, provenance | Rule coverage, correction overrides |
-| Copilot + debrief | Trust / Education | ai-engine | Aggregates only (minimum data) | `/copilot/chat`, `/daily-debrief` | Read-only tools, no generated SQL, no invented figures | Grounding: every figure matches the deterministic output |
+| Spending tracker + savings goal | Control / Autonomy | product_services + api_gateway | Fineract txns via adapter, plus derived categories | `/insights/*`, `/savings-goals` | Ownership check, actual vs estimate separated | Aggregation per persona, empty history |
+| Categorization | Data visibility / Autonomy | ai_engine (rules) | Fineract txns | `/transactions/categories` | `uncategorized` allowed, user correction, provenance | Rule coverage, correction overrides |
+| Copilot + debrief | Trust / Education | ai_engine | Aggregates only (minimum data) | `/copilot/chat`, `/daily-debrief` | Read-only tools, no generated SQL, no invented figures | Grounding: every figure matches the deterministic output |
 | USSD simulator | Access | ussd | Same services | `/ussd` | Simulated label, PIN attempts, TTL, low limits | Session flow, 182-char limit, lockout |
-| Notifications + thresholds | Trust / Quality-safety | product-services (async) | Txn events | `/notifications*`, `/spending-thresholds` | Failure never fails payment, idempotent | Duplicate event gives one alert |
-| Rewards | Trust / Usage | product-services | Txn events | `/rewards*` | Not cash, idempotent, visible rules | Replay gives no double issuance |
-| Escrow (P2) | Trust / Usage | product-services | App DB state, simulated | `/escrow*` | Transition validation, roles, audit, timeouts | Every valid and invalid transition |
-| Insurance discovery (P2) | Fit | product-services | Consented, minimal | TBD | Info-only, explains why, no inferred traits | Consent withdrawal |
+| Notifications + thresholds | Trust / Quality-safety | product_services (async) | Txn events | `/notifications*`, `/spending-thresholds` | Failure never fails payment, idempotent | Duplicate event gives one alert |
+| Rewards | Trust / Usage | product_services | Txn events | `/rewards*` | Not cash, idempotent, visible rules | Replay gives no double issuance |
+| Escrow (P2) | Trust / Usage | product_services | App DB state, simulated | `/escrow*` | Transition validation, roles, audit, timeouts | Every valid and invalid transition |
+| Insurance discovery (P2) | Fit | product_services | Consented, minimal | TBD | Info-only, explains why, no inferred traits | Consent withdrawal |
 
 ---
 
 ## 4. Rules for every PR
-- Fineract calls go only through `mifos-integration/`. Never read its DB, never store a balance.
+- Fineract calls go only through `mifos_integration/`. Never read its DB, never store a balance.
 - No new dependency or infrastructure without a written reason.
 - No secrets in git. Don't log PINs or credentials.
 - Write tests for meaningful behavior. Update `docs/api-contracts.md` and `.env.example` when contracts or config change.

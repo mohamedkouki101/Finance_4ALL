@@ -1,0 +1,50 @@
+[
+ {
+  "id": "baya",
+  "name": "Baya",
+  "region": "Kairouan",
+  "phone": "+216 00 000 001",
+  "story": "Seasonal farm worker. Harvest pay in bursts, travels to farms by louage, cash-outs at an agent.",
+  "simulated": true
+ },
+ {
+  "id": "producer",
+  "name": "Small producer",
+  "region": "Sidi Bouzid",
+  "phone": "+216 00 000 002",
+  "story": "Olives and a few sheep. Sells at the weekly souk, buys seeds and fertilizer each season.",
+  "simulated": true
+ },
+ {
+  "id": "shopkeeper",
+  "name": "Neighbourhood grocery",
+  "region": "Sfax",
+  "phone": "+216 00 000 003",
+  "story": "Many small customer payments every day, pays stock and rent.",
+  "simulated": true
+ },
+ {
+  "id": "parent",
+  "name": "Parent",
+  "region": "Gafsa",
+  "phone": "+216 00 000 004",
+  "story": "Day work paid weekly, pays school fees at the start of each term.",
+  "simulated": true
+ },
+ {
+  "id": "newuser",
+  "name": "New user",
+  "region": "Tunis",
+  "phone": "+216 00 000 005",
+  "story": "Opened the wallet two weeks ago: a short history must never be a penalty.",
+  "simulated": true
+ },
+ {
+  "id": "empty",
+  "name": "Empty wallet",
+  "region": "Bizerte",
+  "phone": "+216 00 000 006",
+  "story": "Account opened, no transactions yet.",
+  "simulated": true
+ }
+]

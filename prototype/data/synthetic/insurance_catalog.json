@@ -1,0 +1,90 @@
+[
+  {
+    "id": "accident_travel",
+    "simulated": true,
+    "sources": [],
+    "title": {"fr": "Assurance accident et déplacement", "ar": "تأمين الحوادث والتنقل"},
+    "covers": {"fr": "Les soins et une aide si tu te blesses pendant un trajet ou au travail.", "ar": "العلاج ومساعدة إذا أصبت أثناء التنقل أو في العمل."},
+    "excludes": {"fr": "Les maladies et les blessures faites exprès.", "ar": "الأمراض والإصابات المتعمدة."},
+    "designed_for": {"fr": "Les personnes qui se déplacent souvent : travailleurs saisonniers, vendeurs, chauffeurs.", "ar": "الأشخاص الذين يتنقلون كثيراً: العمال الموسميون والباعة والسائقون."},
+    "how_it_works": {"fr": "Un petit paiement chaque mois, ou seulement pour la durée d'un trajet.", "ar": "دفعة صغيرة كل شهر، أو فقط طوال مدة الرحلة."},
+    "how_to_ask": {"fr": "Demande à un assureur ou à une agence près de chez toi. Ceci est une information, pas une offre.", "ar": "اسأل شركة تأمين أو وكالة قريبة منك. هذه معلومة فقط، وليست عرضاً."}
+  },
+  {
+    "id": "agricultural",
+    "simulated": true,
+    "sources": [],
+    "title": {"fr": "Assurance agricole (récoltes)", "ar": "التأمين الفلاحي (المحاصيل)"},
+    "covers": {"fr": "Une aide si la récolte est perdue à cause de la grêle, du gel, d'un incendie ou de la sécheresse.", "ar": "مساعدة إذا ضاع المحصول بسبب البرد أو الصقيع أو الحريق أو الجفاف."},
+    "excludes": {"fr": "Les pertes dues à un mauvais entretien des cultures.", "ar": "الخسائر الناتجة عن سوء العناية بالمزروعات."},
+    "designed_for": {"fr": "Les agriculteurs et les petits producteurs.", "ar": "الفلاحون وصغار المنتجين."},
+    "how_it_works": {"fr": "On choisit les cultures et la saison à protéger.", "ar": "تختار المزروعات والموسم الذي تريد حمايته."},
+    "how_to_ask": {"fr": "Demande à un assureur agricole ou à ton groupement de producteurs. Ceci est une information, pas une offre.", "ar": "اسأل شركة تأمين فلاحي أو مجمع المنتجين. هذه معلومة فقط، وليست عرضاً."}
+  },
+  {
+    "id": "livestock",
+    "simulated": true,
+    "sources": [],
+    "title": {"fr": "Assurance du bétail", "ar": "تأمين المواشي"},
+    "covers": {"fr": "Une aide si un animal meurt de maladie ou d'accident.", "ar": "مساعدة إذا نفق حيوان بسبب مرض أو حادث."},
+    "excludes": {"fr": "Les animaux non déclarés ou non vaccinés.", "ar": "الحيوانات غير المصرح بها أو غير الملقحة."},
+    "designed_for": {"fr": "Les éleveurs de moutons, chèvres, vaches ou volailles.", "ar": "مربو الأغنام والماعز والأبقار والدواجن."},
+    "how_it_works": {"fr": "On déclare les animaux à protéger, pour une année.", "ar": "تصرح بالحيوانات التي تريد حمايتها لمدة سنة."},
+    "how_to_ask": {"fr": "Demande à un assureur agricole ou à un vétérinaire. Ceci est une information, pas une offre.", "ar": "اسأل شركة تأمين فلاحي أو طبيباً بيطرياً. هذه معلومة فقط، وليست عرضاً."}
+  },
+  {
+    "id": "small_business",
+    "simulated": true,
+    "sources": [],
+    "title": {"fr": "Assurance petit commerce", "ar": "تأمين المشروع الصغير"},
+    "covers": {"fr": "Le stock et le matériel en cas de vol, d'incendie ou de dégât des eaux.", "ar": "البضاعة والمعدات في حالة السرقة أو الحريق أو تسرب المياه."},
+    "excludes": {"fr": "L'usure normale du matériel.", "ar": "الاستهلاك العادي للمعدات."},
+    "designed_for": {"fr": "Les petits commerçants, artisans et vendeurs.", "ar": "صغار التجار والحرفيون والباعة."},
+    "how_it_works": {"fr": "Un petit paiement chaque mois, selon la valeur du stock.", "ar": "دفعة صغيرة كل شهر حسب قيمة البضاعة."},
+    "how_to_ask": {"fr": "Demande à un assureur ou à une association de microfinance. Ceci est une information, pas une offre.", "ar": "اسأل شركة تأمين أو جمعية للتمويل الصغير. هذه معلومة فقط، وليست عرضاً."}
+  },
+  {
+    "id": "education",
+    "simulated": true,
+    "sources": [],
+    "title": {"fr": "Protection des études", "ar": "حماية الدراسة"},
+    "covers": {"fr": "Les frais d'école des enfants si le parent ne peut plus travailler.", "ar": "مصاريف دراسة الأطفال إذا لم يعد الولي قادراً على العمل."},
+    "excludes": {"fr": "Les frais qui ne sont pas liés à l'école.", "ar": "المصاريف غير المرتبطة بالدراسة."},
+    "designed_for": {"fr": "Les parents qui paient l'école ou les fournitures.", "ar": "الأولياء الذين يدفعون مصاريف الدراسة أو الأدوات."},
+    "how_it_works": {"fr": "Un petit paiement chaque mois pendant l'année scolaire.", "ar": "دفعة صغيرة كل شهر خلال السنة الدراسية."},
+    "how_to_ask": {"fr": "Demande à un assureur près de chez toi. Ceci est une information, pas une offre.", "ar": "اسأل شركة تأمين قريبة منك. هذه معلومة فقط، وليست عرضاً."}
+  },
+  {
+    "id": "device",
+    "simulated": true,
+    "sources": [],
+    "title": {"fr": "Protection du téléphone et des appareils", "ar": "حماية الهاتف والأجهزة"},
+    "covers": {"fr": "La réparation ou le remplacement en cas de casse ou de vol.", "ar": "الإصلاح أو التعويض في حالة الكسر أو السرقة."},
+    "excludes": {"fr": "La perte sans vol et les pannes après la fin de la protection.", "ar": "الضياع دون سرقة والأعطال بعد انتهاء الحماية."},
+    "designed_for": {"fr": "Les personnes dont le téléphone sert au travail ou au portefeuille numérique.", "ar": "الأشخاص الذين يستعملون الهاتف للعمل أو للمحفظة الرقمية."},
+    "how_it_works": {"fr": "Un petit paiement chaque mois pendant un an.", "ar": "دفعة صغيرة كل شهر لمدة سنة."},
+    "how_to_ask": {"fr": "Demande au vendeur de l'appareil ou à un assureur. Ceci est une information, pas une offre.", "ar": "اسأل بائع الجهاز أو شركة تأمين. هذه معلومة فقط، وليست عرضاً."}
+  },
+  {
+    "id": "health",
+    "simulated": true,
+    "sources": [],
+    "title": {"fr": "Micro-assurance santé", "ar": "التأمين الصحي المصغر"},
+    "covers": {"fr": "Une partie des frais de médecin, de médicaments et d'hôpital.", "ar": "جزء من مصاريف الطبيب والدواء والمستشفى."},
+    "excludes": {"fr": "Les soins esthétiques. Les règles exactes dépendent de l'assureur.", "ar": "العلاجات التجميلية. الشروط الدقيقة تختلف حسب شركة التأمين."},
+    "designed_for": {"fr": "Toute personne qui veut mieux gérer ses frais de santé.", "ar": "كل شخص يريد التحكم أكثر في مصاريف الصحة."},
+    "how_it_works": {"fr": "Un petit paiement chaque mois. Elle peut compléter la couverture publique.", "ar": "دفعة صغيرة كل شهر. يمكن أن يكمل التغطية العمومية."},
+    "how_to_ask": {"fr": "Demande à un assureur ou à une mutuelle. Ceci est une information, pas une offre.", "ar": "اسأل شركة تأمين أو تعاونية. هذه معلومة فقط، وليست عرضاً."}
+  },
+  {
+    "id": "home",
+    "simulated": true,
+    "sources": [],
+    "title": {"fr": "Assurance habitation", "ar": "تأمين المسكن"},
+    "covers": {"fr": "La maison et les affaires en cas d'incendie, d'inondation ou de vol.", "ar": "المنزل والممتلكات في حالة الحريق أو الفيضان أو السرقة."},
+    "excludes": {"fr": "Les dégâts dus au manque d'entretien.", "ar": "الأضرار الناتجة عن نقص الصيانة."},
+    "designed_for": {"fr": "Les locataires et les propriétaires.", "ar": "المتسوغون والمالكون."},
+    "how_it_works": {"fr": "Un paiement chaque mois ou chaque année.", "ar": "دفعة كل شهر أو كل سنة."},
+    "how_to_ask": {"fr": "Demande à un assureur près de chez toi. Ceci est une information, pas une offre.", "ar": "اسأل شركة تأمين قريبة منك. هذه معلومة فقط، وليست عرضاً."}
+  }
+]

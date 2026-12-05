@@ -1,8 +1,28 @@
 # FINFORALL setup guide
 
-Local prototype only: synthetic data, no real money, not a production or regulated system.
+Local prototype only: synthetic data, no real money, not a production or regulated system. Works on Windows (PowerShell).
 
-## 1. Fineract (ledger) in Docker
+## 1. Tools
+```powershell
+winget install -e --id Git.Git
+winget install -e --id Python.Python.3.12
+```
+Later (Fineract, PostgreSQL, Mifos Pay): Docker Desktop, a JDK, Android Studio.
+
+## 2. Get the code
+```powershell
+git clone --recurse-submodules https://github.com/mohamedkouki101/Finance_4ALL.git
+cd Finance_4ALL\prototype
+python -m venv .venv
+.venv\Scripts\python -m pip install -r backend\requirements-dev.txt
+```
+
+## 3. Run the tests
+```powershell
+.venv\Scripts\python -m pytest
+```
+
+## 4. Fineract (ledger) in Docker
 
 **Status: implemented (local).** Apache Fineract **1.16.1** plus its own PostgreSQL run in Docker.
 It's reachable from this PC only, at `http://localhost:8090/fineract-provider/api/v1/`.
@@ -14,7 +34,7 @@ It's reachable from this PC only, at `http://localhost:8090/fineract-provider/ap
 
 ### First start
 ```powershell
-cd C:\Users\ASUS\Desktop\Projects\FINFORALL\prototype
+cd Finance_4ALL\prototype
 copy .env.example .env      # then replace every change-me with a long random value
 docker compose -f infrastructure/docker-compose.yml --env-file .env up -d --build
 ```
@@ -63,12 +83,52 @@ Upstream reference: `docker-compose-postgresql.yml` and `config/docker/` at tag 
 
 ### Known limitations
 - Single node, no backups, HTTP only. Not for production or for hosting beyond this PC.
-- No seed data yet. Synthetic personas are loaded through the REST API in a later step.
+- Synthetic personas are loaded through the REST API with the seed loader (section 5).
 - Mifos Pay still points at the public demo server until `app-profile/app.yaml` is switched
   (desktop/web: `http://localhost:8090/`; Android emulator: `http://10.0.2.2:8090/`, which may also need a cleartext-traffic exception).
 
-## 2. Mifos Pay (wallet app)
+## 5. App PostgreSQL + synthetic history in Fineract (optional, Docker Desktop)
+Fill `prototype/.env` from `.env.example` (random passwords; never commit `.env`), then from `prototype/`:
+```powershell
+docker compose --env-file .env -f infrastructure/docker-compose.yml up -d
+```
+- `postgres` (127.0.0.1:55432): FINFORALL app data. Set `FINFORALL_DATABASE_URL` and consents/suggestions/feedback survive restarts. Migrations run at start-up.
+- `fineract` (http://localhost:8090, see section 4): the ledger, with its own database `fineract-db`. Wait until the health check answers `UP` before loading data.
+- Load the synthetic history into Fineract (REST only, re-runnable, a few minutes on a slow machine):
+```powershell
+cd backend
+# load prototype/.env into the shell first (Git Bash: set -a; . ../.env; set +a)
+..\.venv\Scripts\python -m mifos_integration.seed_loader
+```
+It adds TND, a simulated wallet product, a client + wallet per persona, the transactions (reversals as Fineract `undo`), a **read-only** service user for the backend, and saves user → account ids in Postgres.
+- Then set `FINFORALL_ACTIVITY_SOURCE=fineract`: Fit suggestions are computed from the wallet history in Fineract, categorized by rules v1.
+- Tests against Postgres: set `FINFORALL_TEST_DATABASE_URL` to a **separate** database (`finforall_test`); those tests wipe it.
+
+## 6. Run the backend (API gateway) and the demo screens
+```powershell
+cd backend
+$env:FINFORALL_DEMO_TOKENS="demo-baya:baya,demo-producer:producer,demo-shop:shopkeeper,demo-parent:parent,demo-new:newuser"
+..\.venv\Scripts\python -m uvicorn api_gateway.app.main:create_app --factory --reload
+```
+- Demo screen: http://127.0.0.1:8000/demo/ — pick a persona, switch FR / ع, turn on "Pour toi".
+- API docs: http://127.0.0.1:8000/docs
+
+Until every module is mounted in the gateway (see the `merge-dimension-*.md` files), each module also has a dev server: `ussd.dev_app` (USSD + phone simulator at `/ussd-simulator`), `escrow.dev_app` (protected purchase + rewards), `notifications.dev_app`, `autonomy.dev_app`. Their READMEs give the exact command.
+
+## 7. Regenerate the synthetic seed data (only if you change the generator)
+```powershell
+.venv\Scripts\python data\synthetic\generate_seed.py
+```
+Writes `data/synthetic/seed/` (personas, 320 transactions, JSON + CSV) and the Fit persona files. A test fails if the committed files differ from the generator.
+
+## 8. Mifos Pay (wallet app)
 
 **Status: upstream app, runs unmodified** (currently against the public Mifos demo server).
 Open `prototype/mobile/mifos-pay` in Android Studio with JDK 17 and run `cmp-desktop`, `cmp-android` or `cmp-web-js`.
 Or, from PowerShell in that folder: `.\gradlew.bat :cmp-desktop:jvmRun`.
+
+## Known limitations
+- Without `FINFORALL_DATABASE_URL`, data is kept in memory and a restart resets it.
+- With the default `FINFORALL_ACTIVITY_SOURCE=personas`, activity comes from synthetic persona files (simulated).
+- Fineract is local-only plain HTTP (see section 4). Not for LAN or internet hosting.
+- The demo screen is a stand-in until the Mifos Pay screen exists (C1). It loads its font from Google Fonts and falls back to system fonts offline.

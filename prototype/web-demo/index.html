@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FinForAll — Protection (démo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%272%27 fill=%27%231c6b50%27/%3E%3Crect x=%273%27 y=%273%27 width=%2710%27 height=%2710%27 fill=%27none%27 stroke=%27%23dde6d3%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="stage">
+    <aside class="demo-panel" aria-label="Réglages de la démo">
+      <p class="demo-title">Démo FinForAll</p>
+      <p class="demo-note">Données synthétiques. Aucun argent réel. Cet écran remplace l'écran Mifos Pay en attendant.</p>
+      <label class="demo-label" for="persona">Personne de démo</label>
+      <select id="persona">
+        <option value="baya">Baya — ouvrière saisonnière, Kairouan</option>
+        <option value="producer">Petit producteur — olives et moutons</option>
+        <option value="shopkeeper">Épicerie de quartier</option>
+        <option value="parent">Parent — frais d'école</option>
+        <option value="newuser">Nouvel utilisateur — 2 semaines</option>
+      </select>
+    </aside>
+
+    <main class="phone" id="phone" dir="ltr" lang="fr">
+      <header class="top">
+        <h1 data-t="title">Protection</h1>
+        <div class="lang" role="group" aria-label="Langue">
+          <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+          <button type="button" data-lang="ar" aria-pressed="false" lang="ar">ع</button>
+        </div>
+        <button type="button" class="icon-btn" id="open-settings" data-t-label="settings" aria-label="Réglages">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.3 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" transform="translate(-1 0)"/></svg>
+        </button>
+      </header>
+
+      <p class="banner" role="note"><span aria-hidden="true">⚠</span> <span data-t="banner">Simulé — information seulement. Aucune offre réelle.</span></p>
+
+      <section class="foryou" aria-labelledby="foryou-title">
+        <div class="foryou-head">
+          <h2 id="foryou-title" data-t="foryou">Pour toi</h2>
+          <label class="switch">
+            <input type="checkbox" role="switch" id="consent-switch" aria-describedby="foryou-hint">
+            <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+            <span class="visually-hidden" data-t="foryou_switch">Idées personnelles</span>
+          </label>
+        </div>
+        <p class="hint" id="foryou-hint" data-t="hint_off">Active pour voir des idées selon tes dépenses.</p>
+        <div id="suggestions" aria-live="polite"></div>
+      </section>
+
+      <section class="catalog" aria-labelledby="catalog-title">
+        <h2 id="catalog-title" data-t="catalog">Toutes les protections</h2>
+        <ul class="tiles" id="tiles"></ul>
+      </section>
+
+      <div class="compare-bar" id="compare-bar" hidden>
+        <button type="button" class="btn primary" id="open-compare"></button>
+      </div>
+      <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-inner" id="sheet-body"></div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

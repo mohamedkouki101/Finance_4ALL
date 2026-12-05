@@ -1,0 +1,338 @@
+{
+ "persona": "baya",
+ "simulated": true,
+ "seed": 20261205,
+ "description": "Seasonal farm worker. Harvest pay in bursts, travels to farms by louage, cash-outs at an agent.",
+ "transactions": [
+  {
+   "id": "baya-0001",
+   "category": "cash_in",
+   "amount": "60.000",
+   "days_ago": 120
+  },
+  {
+   "id": "baya-0002",
+   "category": "food",
+   "amount": "10.732",
+   "days_ago": 113
+  },
+  {
+   "id": "baya-0003",
+   "category": "food",
+   "amount": "13.569",
+   "days_ago": 106
+  },
+  {
+   "id": "baya-0004",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 105
+  },
+  {
+   "id": "baya-0005",
+   "category": "income_seasonal",
+   "amount": "361.177",
+   "days_ago": 102
+  },
+  {
+   "id": "baya-0006",
+   "category": "income_seasonal",
+   "amount": "395.468",
+   "days_ago": 100
+  },
+  {
+   "id": "baya-0007",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 100
+  },
+  {
+   "id": "baya-0008",
+   "category": "food",
+   "amount": "6.089",
+   "days_ago": 99
+  },
+  {
+   "id": "baya-0009",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 95
+  },
+  {
+   "id": "baya-0010",
+   "category": "pharmacy",
+   "amount": "8.039",
+   "days_ago": 95
+  },
+  {
+   "id": "baya-0011",
+   "category": "telecom",
+   "amount": "5.000",
+   "days_ago": 93
+  },
+  {
+   "id": "baya-0012",
+   "category": "food",
+   "amount": "9.873",
+   "days_ago": 92
+  },
+  {
+   "id": "baya-0013",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 58
+  },
+  {
+   "id": "baya-0014",
+   "category": "food",
+   "amount": "9.430",
+   "days_ago": 57
+  },
+  {
+   "id": "baya-0015",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 55
+  },
+  {
+   "id": "baya-0016",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 52
+  },
+  {
+   "id": "baya-0017",
+   "category": "uncategorized",
+   "amount": "16.862",
+   "days_ago": 50
+  },
+  {
+   "id": "baya-0018",
+   "category": "food",
+   "amount": "14.261",
+   "days_ago": 50
+  },
+  {
+   "id": "baya-0019",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 49
+  },
+  {
+   "id": "baya-0020",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 46
+  },
+  {
+   "id": "baya-0021",
+   "category": "pharmacy",
+   "amount": "11.494",
+   "days_ago": 45
+  },
+  {
+   "id": "baya-0022",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 43
+  },
+  {
+   "id": "baya-0023",
+   "category": "food",
+   "amount": "13.642",
+   "days_ago": 43
+  },
+  {
+   "id": "baya-0024",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 40
+  },
+  {
+   "id": "baya-0025",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 37
+  },
+  {
+   "id": "baya-0026",
+   "category": "food",
+   "amount": "8.509",
+   "days_ago": 36
+  },
+  {
+   "id": "baya-0027",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 34
+  },
+  {
+   "id": "baya-0028",
+   "category": "telecom",
+   "amount": "5.000",
+   "days_ago": 33
+  },
+  {
+   "id": "baya-0029",
+   "category": "uncategorized",
+   "amount": "38.652",
+   "days_ago": 33
+  },
+  {
+   "id": "baya-0032",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 31
+  },
+  {
+   "id": "baya-0033",
+   "category": "refund",
+   "amount": "12.000",
+   "days_ago": 30
+  },
+  {
+   "id": "baya-0034",
+   "category": "food",
+   "amount": "6.392",
+   "days_ago": 29
+  },
+  {
+   "id": "baya-0035",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 28
+  },
+  {
+   "id": "baya-0036",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 25
+  },
+  {
+   "id": "baya-0037",
+   "category": "food",
+   "amount": "13.106",
+   "days_ago": 22
+  },
+  {
+   "id": "baya-0038",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 22
+  },
+  {
+   "id": "baya-0039",
+   "category": "pharmacy",
+   "amount": "11.734",
+   "days_ago": 20
+  },
+  {
+   "id": "baya-0040",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 19
+  },
+  {
+   "id": "baya-0041",
+   "category": "uncategorized",
+   "amount": "11.007",
+   "days_ago": 18
+  },
+  {
+   "id": "baya-0042",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 16
+  },
+  {
+   "id": "baya-0043",
+   "category": "food",
+   "amount": "9.930",
+   "days_ago": 15
+  },
+  {
+   "id": "baya-0044",
+   "category": "income_seasonal",
+   "amount": "437.426",
+   "days_ago": 14
+  },
+  {
+   "id": "baya-0045",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 13
+  },
+  {
+   "id": "baya-0046",
+   "category": "income_seasonal",
+   "amount": "378.642",
+   "days_ago": 12
+  },
+  {
+   "id": "baya-0047",
+   "category": "income_seasonal",
+   "amount": "398.397",
+   "days_ago": 10
+  },
+  {
+   "id": "baya-0048",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 10
+  },
+  {
+   "id": "baya-0049",
+   "category": "food",
+   "amount": "7.271",
+   "days_ago": 8
+  },
+  {
+   "id": "baya-0051",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 7
+  },
+  {
+   "id": "baya-0052",
+   "category": "uncategorized",
+   "amount": "19.512",
+   "days_ago": 5
+  },
+  {
+   "id": "baya-0053",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 4
+  },
+  {
+   "id": "baya-0054",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 4
+  },
+  {
+   "id": "baya-0055",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 4
+  },
+  {
+   "id": "baya-0056",
+   "category": "telecom",
+   "amount": "5.000",
+   "days_ago": 3
+  },
+  {
+   "id": "baya-0057",
+   "category": "transport",
+   "amount": "2.500",
+   "days_ago": 1
+  },
+  {
+   "id": "baya-0058",
+   "category": "food",
+   "amount": "11.629",
+   "days_ago": 1
+  }
+ ]
+}

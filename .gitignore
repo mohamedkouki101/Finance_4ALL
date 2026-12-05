@@ -1,20 +1,65 @@
-# Secrets: commit .env.example, never .env
+# --- Secrets (CLAUDE.md §9: never commit .env) ---
 .env
 .env.*
-*.env
 !.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+secrets/
 
-# Python
+# --- Python (backend) ---
 __pycache__/
 *.py[cod]
-.pytest_cache/
+*.egg-info/
 .venv/
 venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# Local dev databases
+# --- Kotlin / Gradle / Android (mobile) ---
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+.kotlin/
+
+# --- Node (if any tooling) ---
+node_modules/
+
+# --- Data: keep synthetic seeds, never real data ---
+prototype/data/raw/*
+!prototype/data/raw/.gitkeep
+prototype/data/processed/*
+!prototype/data/processed/.gitkeep
+*.sqlite
 *.db
-*.sqlite3
 
-# Extra local folders (dimensions 5-6)
+# --- Docker volumes / local DB data ---
+pgdata/
+prototype/infrastructure/volumes/
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Claude Code local settings ---
+.claude/settings.local.json
+
+# --- From the other branches (main, dimensions 2/4/5-6) ---
+*.env
+*.sqlite3
 .venv*/
 .superpowers/

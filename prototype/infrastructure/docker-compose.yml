@@ -7,6 +7,8 @@
 #   fineract-db : PostgreSQL holding Fineract's own databases. NOT published on any host
 #                 port: FINFORALL must never read or write Fineract's DB directly (CLAUDE.md).
 #   fineract    : Apache Fineract 1.16.1 REST API, bound to 127.0.0.1 only (this PC).
+#   postgres    : FINFORALL's own app database (derived/app data only, never balances),
+#                 127.0.0.1:55432 (55432 avoids clashing with another local PostgreSQL).
 #
 # Config mirrors Apache Fineract 1.16.1's docker-compose-postgresql.yml + config/docker/env/*,
 # with these deliberate differences:
@@ -19,6 +21,25 @@
 name: finforall
 
 services:
+  # --- FINFORALL app database (dimension 3 storage, shared by the backend modules) ---------
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-finforall}
+      POSTGRES_USER: ${POSTGRES_USER:-finforall}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in prototype/.env}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # --- Apache Fineract: the ledger and source of truth (REST only) ---------------------------
   fineract-db:
     image: postgres:18.3-alpine
     restart: unless-stopped
@@ -96,4 +117,5 @@ services:
       start_period: 120s
 
 volumes:
+  pgdata:
   fineract-db-data:

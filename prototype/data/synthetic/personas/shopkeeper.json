@@ -1,0 +1,890 @@
+{
+ "persona": "shopkeeper",
+ "simulated": true,
+ "seed": 20261205,
+ "description": "Many small customer payments every day, pays stock and rent.",
+ "transactions": [
+  {
+   "id": "shopkeeper-0001",
+   "category": "cash_in",
+   "amount": "1000.000",
+   "days_ago": 120
+  },
+  {
+   "id": "shopkeeper-0002",
+   "category": "business_income",
+   "amount": "20.813",
+   "days_ago": 119
+  },
+  {
+   "id": "shopkeeper-0003",
+   "category": "business_income",
+   "amount": "39.107",
+   "days_ago": 118
+  },
+  {
+   "id": "shopkeeper-0004",
+   "category": "stock_purchase",
+   "amount": "177.751",
+   "days_ago": 117
+  },
+  {
+   "id": "shopkeeper-0005",
+   "category": "business_income",
+   "amount": "39.231",
+   "days_ago": 117
+  },
+  {
+   "id": "shopkeeper-0006",
+   "category": "business_income",
+   "amount": "21.716",
+   "days_ago": 116
+  },
+  {
+   "id": "shopkeeper-0007",
+   "category": "business_income",
+   "amount": "32.924",
+   "days_ago": 115
+  },
+  {
+   "id": "shopkeeper-0008",
+   "category": "business_income",
+   "amount": "23.312",
+   "days_ago": 114
+  },
+  {
+   "id": "shopkeeper-0009",
+   "category": "business_income",
+   "amount": "24.778",
+   "days_ago": 113
+  },
+  {
+   "id": "shopkeeper-0010",
+   "category": "food",
+   "amount": "15.493",
+   "days_ago": 113
+  },
+  {
+   "id": "shopkeeper-0011",
+   "category": "business_income",
+   "amount": "45.042",
+   "days_ago": 112
+  },
+  {
+   "id": "shopkeeper-0012",
+   "category": "business_income",
+   "amount": "44.011",
+   "days_ago": 111
+  },
+  {
+   "id": "shopkeeper-0013",
+   "category": "business_income",
+   "amount": "42.978",
+   "days_ago": 110
+  },
+  {
+   "id": "shopkeeper-0014",
+   "category": "business_income",
+   "amount": "38.592",
+   "days_ago": 109
+  },
+  {
+   "id": "shopkeeper-0015",
+   "category": "business_income",
+   "amount": "36.710",
+   "days_ago": 108
+  },
+  {
+   "id": "shopkeeper-0016",
+   "category": "business_income",
+   "amount": "27.435",
+   "days_ago": 107
+  },
+  {
+   "id": "shopkeeper-0017",
+   "category": "business_income",
+   "amount": "48.949",
+   "days_ago": 106
+  },
+  {
+   "id": "shopkeeper-0018",
+   "category": "business_income",
+   "amount": "36.798",
+   "days_ago": 105
+  },
+  {
+   "id": "shopkeeper-0019",
+   "category": "business_income",
+   "amount": "48.898",
+   "days_ago": 104
+  },
+  {
+   "id": "shopkeeper-0020",
+   "category": "stock_purchase",
+   "amount": "167.240",
+   "days_ago": 103
+  },
+  {
+   "id": "shopkeeper-0021",
+   "category": "food",
+   "amount": "11.146",
+   "days_ago": 103
+  },
+  {
+   "id": "shopkeeper-0022",
+   "category": "business_income",
+   "amount": "34.113",
+   "days_ago": 103
+  },
+  {
+   "id": "shopkeeper-0023",
+   "category": "business_income",
+   "amount": "28.784",
+   "days_ago": 102
+  },
+  {
+   "id": "shopkeeper-0024",
+   "category": "business_income",
+   "amount": "48.791",
+   "days_ago": 101
+  },
+  {
+   "id": "shopkeeper-0025",
+   "category": "electronics",
+   "amount": "450.000",
+   "days_ago": 100
+  },
+  {
+   "id": "shopkeeper-0026",
+   "category": "business_income",
+   "amount": "25.758",
+   "days_ago": 100
+  },
+  {
+   "id": "shopkeeper-0027",
+   "category": "business_income",
+   "amount": "23.540",
+   "days_ago": 99
+  },
+  {
+   "id": "shopkeeper-0028",
+   "category": "business_income",
+   "amount": "23.178",
+   "days_ago": 98
+  },
+  {
+   "id": "shopkeeper-0029",
+   "category": "business_income",
+   "amount": "41.957",
+   "days_ago": 97
+  },
+  {
+   "id": "shopkeeper-0030",
+   "category": "business_income",
+   "amount": "47.371",
+   "days_ago": 96
+  },
+  {
+   "id": "shopkeeper-0031",
+   "category": "business_income",
+   "amount": "47.165",
+   "days_ago": 95
+  },
+  {
+   "id": "shopkeeper-0032",
+   "category": "business_income",
+   "amount": "28.551",
+   "days_ago": 94
+  },
+  {
+   "id": "shopkeeper-0033",
+   "category": "food",
+   "amount": "17.355",
+   "days_ago": 93
+  },
+  {
+   "id": "shopkeeper-0034",
+   "category": "business_income",
+   "amount": "43.632",
+   "days_ago": 93
+  },
+  {
+   "id": "shopkeeper-0035",
+   "category": "business_income",
+   "amount": "34.661",
+   "days_ago": 92
+  },
+  {
+   "id": "shopkeeper-0036",
+   "category": "rent",
+   "amount": "250.000",
+   "days_ago": 92
+  },
+  {
+   "id": "shopkeeper-0037",
+   "category": "business_income",
+   "amount": "21.783",
+   "days_ago": 91
+  },
+  {
+   "id": "shopkeeper-0038",
+   "category": "business_income",
+   "amount": "41.367",
+   "days_ago": 90
+  },
+  {
+   "id": "shopkeeper-0039",
+   "category": "stock_purchase",
+   "amount": "144.366",
+   "days_ago": 89
+  },
+  {
+   "id": "shopkeeper-0040",
+   "category": "business_income",
+   "amount": "38.471",
+   "days_ago": 89
+  },
+  {
+   "id": "shopkeeper-0041",
+   "category": "business_income",
+   "amount": "22.360",
+   "days_ago": 88
+  },
+  {
+   "id": "shopkeeper-0042",
+   "category": "business_income",
+   "amount": "29.844",
+   "days_ago": 87
+  },
+  {
+   "id": "shopkeeper-0043",
+   "category": "business_income",
+   "amount": "28.927",
+   "days_ago": 86
+  },
+  {
+   "id": "shopkeeper-0044",
+   "category": "business_income",
+   "amount": "45.403",
+   "days_ago": 85
+  },
+  {
+   "id": "shopkeeper-0045",
+   "category": "business_income",
+   "amount": "23.381",
+   "days_ago": 84
+  },
+  {
+   "id": "shopkeeper-0046",
+   "category": "food",
+   "amount": "8.354",
+   "days_ago": 83
+  },
+  {
+   "id": "shopkeeper-0047",
+   "category": "business_income",
+   "amount": "21.521",
+   "days_ago": 83
+  },
+  {
+   "id": "shopkeeper-0048",
+   "category": "business_income",
+   "amount": "35.001",
+   "days_ago": 82
+  },
+  {
+   "id": "shopkeeper-0049",
+   "category": "business_income",
+   "amount": "36.461",
+   "days_ago": 81
+  },
+  {
+   "id": "shopkeeper-0050",
+   "category": "business_income",
+   "amount": "48.541",
+   "days_ago": 80
+  },
+  {
+   "id": "shopkeeper-0051",
+   "category": "business_income",
+   "amount": "36.652",
+   "days_ago": 79
+  },
+  {
+   "id": "shopkeeper-0052",
+   "category": "business_income",
+   "amount": "44.697",
+   "days_ago": 78
+  },
+  {
+   "id": "shopkeeper-0053",
+   "category": "business_income",
+   "amount": "25.952",
+   "days_ago": 77
+  },
+  {
+   "id": "shopkeeper-0054",
+   "category": "business_income",
+   "amount": "29.071",
+   "days_ago": 76
+  },
+  {
+   "id": "shopkeeper-0055",
+   "category": "business_income",
+   "amount": "49.171",
+   "days_ago": 75
+  },
+  {
+   "id": "shopkeeper-0056",
+   "category": "stock_purchase",
+   "amount": "123.590",
+   "days_ago": 75
+  },
+  {
+   "id": "shopkeeper-0057",
+   "category": "business_income",
+   "amount": "42.197",
+   "days_ago": 74
+  },
+  {
+   "id": "shopkeeper-0058",
+   "category": "food",
+   "amount": "13.030",
+   "days_ago": 73
+  },
+  {
+   "id": "shopkeeper-0059",
+   "category": "business_income",
+   "amount": "39.085",
+   "days_ago": 73
+  },
+  {
+   "id": "shopkeeper-0060",
+   "category": "business_income",
+   "amount": "49.641",
+   "days_ago": 72
+  },
+  {
+   "id": "shopkeeper-0061",
+   "category": "business_income",
+   "amount": "40.241",
+   "days_ago": 71
+  },
+  {
+   "id": "shopkeeper-0062",
+   "category": "business_income",
+   "amount": "29.362",
+   "days_ago": 70
+  },
+  {
+   "id": "shopkeeper-0063",
+   "category": "business_income",
+   "amount": "40.992",
+   "days_ago": 69
+  },
+  {
+   "id": "shopkeeper-0064",
+   "category": "business_income",
+   "amount": "25.861",
+   "days_ago": 68
+  },
+  {
+   "id": "shopkeeper-0065",
+   "category": "business_income",
+   "amount": "23.692",
+   "days_ago": 67
+  },
+  {
+   "id": "shopkeeper-0066",
+   "category": "business_income",
+   "amount": "43.891",
+   "days_ago": 66
+  },
+  {
+   "id": "shopkeeper-0067",
+   "category": "business_income",
+   "amount": "40.633",
+   "days_ago": 65
+  },
+  {
+   "id": "shopkeeper-0068",
+   "category": "business_income",
+   "amount": "20.525",
+   "days_ago": 64
+  },
+  {
+   "id": "shopkeeper-0069",
+   "category": "food",
+   "amount": "13.757",
+   "days_ago": 63
+  },
+  {
+   "id": "shopkeeper-0070",
+   "category": "business_income",
+   "amount": "48.368",
+   "days_ago": 63
+  },
+  {
+   "id": "shopkeeper-0071",
+   "category": "rent",
+   "amount": "250.000",
+   "days_ago": 62
+  },
+  {
+   "id": "shopkeeper-0072",
+   "category": "business_income",
+   "amount": "22.486",
+   "days_ago": 62
+  },
+  {
+   "id": "shopkeeper-0073",
+   "category": "business_income",
+   "amount": "31.511",
+   "days_ago": 61
+  },
+  {
+   "id": "shopkeeper-0074",
+   "category": "stock_purchase",
+   "amount": "116.189",
+   "days_ago": 61
+  },
+  {
+   "id": "shopkeeper-0075",
+   "category": "business_income",
+   "amount": "24.566",
+   "days_ago": 60
+  },
+  {
+   "id": "shopkeeper-0076",
+   "category": "business_income",
+   "amount": "41.576",
+   "days_ago": 59
+  },
+  {
+   "id": "shopkeeper-0077",
+   "category": "business_income",
+   "amount": "46.723",
+   "days_ago": 58
+  },
+  {
+   "id": "shopkeeper-0078",
+   "category": "business_income",
+   "amount": "47.373",
+   "days_ago": 57
+  },
+  {
+   "id": "shopkeeper-0079",
+   "category": "business_income",
+   "amount": "49.980",
+   "days_ago": 56
+  },
+  {
+   "id": "shopkeeper-0080",
+   "category": "business_income",
+   "amount": "33.846",
+   "days_ago": 55
+  },
+  {
+   "id": "shopkeeper-0081",
+   "category": "business_income",
+   "amount": "36.782",
+   "days_ago": 54
+  },
+  {
+   "id": "shopkeeper-0082",
+   "category": "business_income",
+   "amount": "27.629",
+   "days_ago": 53
+  },
+  {
+   "id": "shopkeeper-0083",
+   "category": "food",
+   "amount": "11.284",
+   "days_ago": 53
+  },
+  {
+   "id": "shopkeeper-0084",
+   "category": "business_income",
+   "amount": "31.900",
+   "days_ago": 52
+  },
+  {
+   "id": "shopkeeper-0085",
+   "category": "business_income",
+   "amount": "41.012",
+   "days_ago": 51
+  },
+  {
+   "id": "shopkeeper-0086",
+   "category": "business_income",
+   "amount": "42.288",
+   "days_ago": 50
+  },
+  {
+   "id": "shopkeeper-0087",
+   "category": "business_income",
+   "amount": "47.431",
+   "days_ago": 49
+  },
+  {
+   "id": "shopkeeper-0088",
+   "category": "business_income",
+   "amount": "26.831",
+   "days_ago": 48
+  },
+  {
+   "id": "shopkeeper-0089",
+   "category": "business_income",
+   "amount": "43.802",
+   "days_ago": 47
+  },
+  {
+   "id": "shopkeeper-0090",
+   "category": "stock_purchase",
+   "amount": "236.495",
+   "days_ago": 47
+  },
+  {
+   "id": "shopkeeper-0091",
+   "category": "business_income",
+   "amount": "41.052",
+   "days_ago": 46
+  },
+  {
+   "id": "shopkeeper-0092",
+   "category": "business_income",
+   "amount": "27.068",
+   "days_ago": 45
+  },
+  {
+   "id": "shopkeeper-0093",
+   "category": "business_income",
+   "amount": "46.968",
+   "days_ago": 44
+  },
+  {
+   "id": "shopkeeper-0094",
+   "category": "business_income",
+   "amount": "46.951",
+   "days_ago": 43
+  },
+  {
+   "id": "shopkeeper-0095",
+   "category": "food",
+   "amount": "16.640",
+   "days_ago": 43
+  },
+  {
+   "id": "shopkeeper-0096",
+   "category": "business_income",
+   "amount": "30.420",
+   "days_ago": 42
+  },
+  {
+   "id": "shopkeeper-0097",
+   "category": "business_income",
+   "amount": "38.553",
+   "days_ago": 41
+  },
+  {
+   "id": "shopkeeper-0098",
+   "category": "business_income",
+   "amount": "35.131",
+   "days_ago": 40
+  },
+  {
+   "id": "shopkeeper-0099",
+   "category": "business_income",
+   "amount": "38.372",
+   "days_ago": 39
+  },
+  {
+   "id": "shopkeeper-0100",
+   "category": "business_income",
+   "amount": "49.880",
+   "days_ago": 38
+  },
+  {
+   "id": "shopkeeper-0101",
+   "category": "business_income",
+   "amount": "49.030",
+   "days_ago": 37
+  },
+  {
+   "id": "shopkeeper-0102",
+   "category": "business_income",
+   "amount": "44.596",
+   "days_ago": 36
+  },
+  {
+   "id": "shopkeeper-0103",
+   "category": "business_income",
+   "amount": "40.427",
+   "days_ago": 35
+  },
+  {
+   "id": "shopkeeper-0104",
+   "category": "business_income",
+   "amount": "35.031",
+   "days_ago": 34
+  },
+  {
+   "id": "shopkeeper-0105",
+   "category": "business_income",
+   "amount": "37.767",
+   "days_ago": 33
+  },
+  {
+   "id": "shopkeeper-0106",
+   "category": "stock_purchase",
+   "amount": "1200.000",
+   "days_ago": 33
+  },
+  {
+   "id": "shopkeeper-0107",
+   "category": "food",
+   "amount": "8.202",
+   "days_ago": 33
+  },
+  {
+   "id": "shopkeeper-0108",
+   "category": "stock_purchase",
+   "amount": "294.771",
+   "days_ago": 33
+  },
+  {
+   "id": "shopkeeper-0109",
+   "category": "business_income",
+   "amount": "46.058",
+   "days_ago": 32
+  },
+  {
+   "id": "shopkeeper-0110",
+   "category": "rent",
+   "amount": "250.000",
+   "days_ago": 32
+  },
+  {
+   "id": "shopkeeper-0111",
+   "category": "business_income",
+   "amount": "35.452",
+   "days_ago": 31
+  },
+  {
+   "id": "shopkeeper-0112",
+   "category": "business_income",
+   "amount": "40.403",
+   "days_ago": 30
+  },
+  {
+   "id": "shopkeeper-0113",
+   "category": "business_income",
+   "amount": "48.762",
+   "days_ago": 29
+  },
+  {
+   "id": "shopkeeper-0114",
+   "category": "business_income",
+   "amount": "27.839",
+   "days_ago": 28
+  },
+  {
+   "id": "shopkeeper-0115",
+   "category": "business_income",
+   "amount": "42.315",
+   "days_ago": 27
+  },
+  {
+   "id": "shopkeeper-0116",
+   "category": "business_income",
+   "amount": "48.929",
+   "days_ago": 26
+  },
+  {
+   "id": "shopkeeper-0117",
+   "category": "business_income",
+   "amount": "26.165",
+   "days_ago": 25
+  },
+  {
+   "id": "shopkeeper-0118",
+   "category": "business_income",
+   "amount": "47.553",
+   "days_ago": 24
+  },
+  {
+   "id": "shopkeeper-0119",
+   "category": "business_income",
+   "amount": "48.302",
+   "days_ago": 23
+  },
+  {
+   "id": "shopkeeper-0120",
+   "category": "food",
+   "amount": "17.257",
+   "days_ago": 23
+  },
+  {
+   "id": "shopkeeper-0121",
+   "category": "business_income",
+   "amount": "46.260",
+   "days_ago": 22
+  },
+  {
+   "id": "shopkeeper-0122",
+   "category": "business_income",
+   "amount": "42.718",
+   "days_ago": 21
+  },
+  {
+   "id": "shopkeeper-0123",
+   "category": "business_income",
+   "amount": "31.265",
+   "days_ago": 20
+  },
+  {
+   "id": "shopkeeper-0124",
+   "category": "stock_purchase",
+   "amount": "161.297",
+   "days_ago": 19
+  },
+  {
+   "id": "shopkeeper-0125",
+   "category": "business_income",
+   "amount": "48.847",
+   "days_ago": 19
+  },
+  {
+   "id": "shopkeeper-0126",
+   "category": "business_income",
+   "amount": "35.778",
+   "days_ago": 18
+  },
+  {
+   "id": "shopkeeper-0127",
+   "category": "business_income",
+   "amount": "35.287",
+   "days_ago": 17
+  },
+  {
+   "id": "shopkeeper-0128",
+   "category": "business_income",
+   "amount": "47.085",
+   "days_ago": 16
+  },
+  {
+   "id": "shopkeeper-0129",
+   "category": "business_income",
+   "amount": "22.625",
+   "days_ago": 15
+  },
+  {
+   "id": "shopkeeper-0130",
+   "category": "business_income",
+   "amount": "32.435",
+   "days_ago": 14
+  },
+  {
+   "id": "shopkeeper-0131",
+   "category": "business_income",
+   "amount": "42.608",
+   "days_ago": 13
+  },
+  {
+   "id": "shopkeeper-0132",
+   "category": "food",
+   "amount": "9.624",
+   "days_ago": 13
+  },
+  {
+   "id": "shopkeeper-0133",
+   "category": "business_income",
+   "amount": "44.707",
+   "days_ago": 12
+  },
+  {
+   "id": "shopkeeper-0134",
+   "category": "business_income",
+   "amount": "21.270",
+   "days_ago": 11
+  },
+  {
+   "id": "shopkeeper-0135",
+   "category": "business_income",
+   "amount": "49.359",
+   "days_ago": 10
+  },
+  {
+   "id": "shopkeeper-0136",
+   "category": "business_income",
+   "amount": "23.117",
+   "days_ago": 9
+  },
+  {
+   "id": "shopkeeper-0137",
+   "category": "business_income",
+   "amount": "34.472",
+   "days_ago": 8
+  },
+  {
+   "id": "shopkeeper-0138",
+   "category": "business_income",
+   "amount": "38.138",
+   "days_ago": 7
+  },
+  {
+   "id": "shopkeeper-0139",
+   "category": "business_income",
+   "amount": "44.672",
+   "days_ago": 6
+  },
+  {
+   "id": "shopkeeper-0140",
+   "category": "business_income",
+   "amount": "46.079",
+   "days_ago": 5
+  },
+  {
+   "id": "shopkeeper-0141",
+   "category": "stock_purchase",
+   "amount": "174.238",
+   "days_ago": 5
+  },
+  {
+   "id": "shopkeeper-0142",
+   "category": "business_income",
+   "amount": "27.052",
+   "days_ago": 4
+  },
+  {
+   "id": "shopkeeper-0143",
+   "category": "food",
+   "amount": "8.362",
+   "days_ago": 3
+  },
+  {
+   "id": "shopkeeper-0144",
+   "category": "business_income",
+   "amount": "20.847",
+   "days_ago": 3
+  },
+  {
+   "id": "shopkeeper-0145",
+   "category": "rent",
+   "amount": "250.000",
+   "days_ago": 2
+  },
+  {
+   "id": "shopkeeper-0146",
+   "category": "business_income",
+   "amount": "35.133",
+   "days_ago": 2
+  },
+  {
+   "id": "shopkeeper-0147",
+   "category": "business_income",
+   "amount": "47.729",
+   "days_ago": 1
+  }
+ ]
+}
