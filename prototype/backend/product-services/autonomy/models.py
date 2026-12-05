@@ -1,2 +1,161 @@
-"""AUTONOMY tables (aut_*). Filled in Task 2."""
+"""AUTONOMY tables. Learning and assessment records only: no balances, transactions or goals.
+
+Must match ``prototype/database/migrations/aut_001_autonomy.sql``. Timestamps are naive UTC.
+"""
 from __future__ import annotations
+
+import uuid
+from datetime import datetime, timezone
+
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column
+
+from .db import Base
+
+DIMENSIONS = ("awareness", "decision_making", "planning", "risk_management", "independent_judgment")
+STAGES = ("none", "discover", "apply", "master")
+STAGE_RANK = {s: i for i, s in enumerate(STAGES)}
+LANGUAGES = ("fr", "ar", "tn")
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _uuid() -> str:
+    return str(uuid.uuid4())
+
+
+class LearnerProfile(Base):
+    __tablename__ = "aut_learner_profiles"
+
+    user_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    language: Mapped[str] = mapped_column(String(2), default="fr")
+    onboarding_state: Mapped[str] = mapped_column(String(24), default="new")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class Consent(Base):
+    __tablename__ = "aut_consents"
+    __table_args__ = (UniqueConstraint("user_id", "scope", name="uq_aut_consent_user_scope"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    scope: Mapped[str] = mapped_column(String(64))
+    granted: Mapped[bool] = mapped_column(Boolean, default=True)
+    granted_at: Mapped[datetime | None] = mapped_column(DateTime)
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class Attempt(Base):
+    __tablename__ = "aut_attempts"
+    __table_args__ = (UniqueConstraint("user_id", "kind", "idempotency_key", name="uq_aut_attempt_idem"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    kind: Mapped[str] = mapped_column(String(16))  # lesson_check | assessment | simulation
+    content_id: Mapped[str] = mapped_column(String(64))
+    content_version: Mapped[int] = mapped_column(Integer, default=1)
+    assessment_form: Mapped[str | None] = mapped_column(String(16))
+    status: Mapped[str] = mapped_column(String(12), default="open")  # open | submitted
+    assisted: Mapped[bool] = mapped_column(Boolean, default=False)
+    hints_used: Mapped[int] = mapped_column(Integer, default=0)
+    idempotency_key: Mapped[str | None] = mapped_column(String(128))
+    request_hash: Mapped[str | None] = mapped_column(String(64))
+    result: Mapped[dict | None] = mapped_column(JSON)
+    started_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
+class AttemptResponse(Base):
+    __tablename__ = "aut_attempt_responses"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    attempt_id: Mapped[str] = mapped_column(ForeignKey("aut_attempts.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    item_id: Mapped[str] = mapped_column(String(64))
+    concept_id: Mapped[str | None] = mapped_column(String(64))
+    answer: Mapped[dict] = mapped_column(JSON)
+    correct: Mapped[bool | None] = mapped_column(Boolean)
+    score: Mapped[float] = mapped_column(Float, default=0.0)
+    rubric_version: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class SimulationSession(Base):
+    __tablename__ = "aut_simulation_sessions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    attempt_id: Mapped[str] = mapped_column(ForeignKey("aut_attempts.id", ondelete="CASCADE"), unique=True)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    scenario_id: Mapped[str] = mapped_column(String(64))
+    is_transfer: Mapped[bool] = mapped_column(Boolean, default=False)
+    inputs: Mapped[dict] = mapped_column(JSON, default=dict)  # {name: {value, origin, source, as_of}}
+    decisions: Mapped[dict | None] = mapped_column(JSON)
+    outputs: Mapped[dict | None] = mapped_column(JSON)
+    engine: Mapped[str] = mapped_column(String(32))
+    engine_version: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class CapabilityEvidence(Base):
+    __tablename__ = "aut_capability_evidence"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    dimension: Mapped[str] = mapped_column(String(32))
+    layer: Mapped[str] = mapped_column(String(16))  # knowledge | application | transfer
+    passed: Mapped[bool] = mapped_column(Boolean)
+    score: Mapped[float] = mapped_column(Float)
+    independent: Mapped[bool] = mapped_column(Boolean)
+    hints_used: Mapped[int] = mapped_column(Integer, default=0)
+    attempt_id: Mapped[str] = mapped_column(ForeignKey("aut_attempts.id", ondelete="CASCADE"), index=True)
+    content_id: Mapped[str] = mapped_column(String(64))
+    rule_version: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class StageChange(Base):
+    __tablename__ = "aut_capability_stage_history"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    dimension: Mapped[str] = mapped_column(String(32))
+    from_stage: Mapped[str] = mapped_column(String(12))
+    to_stage: Mapped[str] = mapped_column(String(12))
+    rule_version: Mapped[str] = mapped_column(String(32))
+    evidence_ids: Mapped[list] = mapped_column(JSON, default=list)
+    changed_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class Recommendation(Base):
+    __tablename__ = "aut_recommendations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    kind: Mapped[str] = mapped_column(String(24))  # take_baseline | lesson | scenario | take_reassessment
+    target_id: Mapped[str] = mapped_column(String(64))
+    reason_code: Mapped[str] = mapped_column(String(40))
+    trigger_evidence_ids: Mapped[list] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String(12), default="open")  # open | dismissed | snoozed | done
+    snoozed_until: Mapped[datetime | None] = mapped_column(DateTime)
+    rule_version: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class MentorInteraction(Base):
+    """Audit of mentor turns: mode, tool names and outcome only. Never message text."""
+
+    __tablename__ = "aut_mentor_interactions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    mode: Mapped[str] = mapped_column(String(12))
+    outcome: Mapped[str] = mapped_column(String(16))
+    used_llm: Mapped[bool] = mapped_column(Boolean, default=False)
+    tool_calls: Mapped[list] = mapped_column(JSON, default=list)
+    simulation_id: Mapped[str | None] = mapped_column(String(36))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
