@@ -6,6 +6,7 @@ Branch: `feature/4-quality-security` · Owner: point 4 · Keep this file updated
 
 | Date | Change |
 |---|---|
+| 2026-12-05 | v4.2: for dimension 1 (USSD, branch `feature/1-access-ussd`): `set_user_language(user_id, lang, via)` so a language chosen on USSD also changes the app language (audited), and `notify_user` type `account_security` (USSD PIN locked, transfers blocked, PIN changed, activation), not gated and ignoring quiet hours like our security alerts. 64 tests, no schema change. |
 | 2026-12-05 | v4.1: added section 8, a cleanup reminder to delete stand-ins (dev server, dev-token fallback, duplicated helpers, simulated channels) once the real pieces exist. No code change. |
 | 2026-12-05 | v4: `notify_user` accepts the dimension 2 types `escrow_update`, `reward_earned`, `payment_reminder` (branch `feature/2-usage`). Those types aren't gated by a preference here (the user opted in on the dimension 2 side). Decision 3 settled: pillar 2 reuses our duplicate rule. 61 tests, still 13 tables (no schema change). |
 | 2026-12-05 | v3: AUTONOMY contract (points 5–6) implemented on our side: `notify_user` + opt-in `learning_suggestions` (C5), `get_user_language` (C2), shared `FINFORALL_DEV_TOKENS` (C1). Added: signed and replay-protected event intake, user-visible audit log, consent withdrawal erases stored signals. Demo categories aligned (`groceries`). 58 tests, 13 tables. |
@@ -17,8 +18,8 @@ Branch: `feature/4-quality-security` · Owner: point 4 · Keep this file updated
 ### New files (cannot conflict)
 | Path | What |
 |---|---|
-| `prototype/backend/product-services/notifications/` | The whole module. `router.py` + `security_router.py` (API), `service.py` (event pipeline, thresholds, delivery, `notify_user`, `get_user_language`), `risk.py` (security rules), `security.py` (reports, contacts, history, metrics), `audit.py` (activity log), `models.py`, `schemas.py`, `templates.py` (FR/AR), `channels.py`, `auth.py`, `idempotency.py`, `db.py`, `config.py`, `money.py`, `periods.py`, `dev_app.py`, `demo.py`, `requirements.txt`, `README.md` |
-| `prototype/tests/product/quality_safety/` | 61 tests: `conftest.py`, `test_ntf_service.py`, `test_ntf_api.py`, `test_ntf_security.py`, `test_ntf_contracts.py` |
+| `prototype/backend/product-services/notifications/` | The whole module. `router.py` + `security_router.py` (API), `service.py` (event pipeline, thresholds, delivery, `notify_user`, `get_user_language`, `set_user_language`), `risk.py` (security rules), `security.py` (reports, contacts, history, metrics), `audit.py` (activity log), `models.py`, `schemas.py`, `templates.py` (FR/AR), `channels.py`, `auth.py`, `idempotency.py`, `db.py`, `config.py`, `money.py`, `periods.py`, `dev_app.py`, `demo.py`, `requirements.txt`, `README.md` |
+| `prototype/tests/product/quality_safety/` | 64 tests: `conftest.py`, `test_ntf_service.py`, `test_ntf_api.py`, `test_ntf_security.py`, `test_ntf_contracts.py` |
 | `prototype/database/migrations/ntf_001_notifications_thresholds.sql` | 13 PostgreSQL tables, all prefixed `ntf_` (checked against the models) |
 | `prototype/docs/merge-dimension-4.md` | This file |
 
@@ -41,7 +42,7 @@ git merge --no-ff origin/feature/4-quality-security
 # conflicts only possible in the 3 shared files above → resolve as described, then:
 git add <files>
 git commit
-python -m pytest prototype/tests/product/quality_safety -q   # expect 61 passed
+python -m pytest prototype/tests/product/quality_safety -q   # expect 64 passed
 ```
 Merge branches one at a time and run the tests after each merge.
 
@@ -76,6 +77,11 @@ Run `prototype/database/migrations/ntf_001_notifications_thresholds.sql` on Post
 
 ### c) Wallet integration (Fineract adapter) and USSD (point 1)
 After each **final** transaction (completed / failed / reversed), call `handle_transaction_event(TransactionEvent(...))`, or POST to `/api/v1/internal/transaction-events` with `X-Internal-Token`. It never raises and never blocks the payment. Field reference: `docs/api-contracts.md`. USSD sends `source="ussd_simulator"`. A reversal reuses the **same `txn_id`** with `status="reversed"`.
+
+USSD (`feature/1-access-ussd`, see `merge-dimension-1.md`) is wired with `ussd.hooks.wire_notifications()`, which uses three things from here when they are importable:
+- `handle_transaction_event`: receipt alerts for the sender and the recipient of each USSD transfer;
+- `get_user_language` / `set_user_language(user_id, lang, via="ussd")`: one language for the app, the alerts and USSD;
+- `notify_user(type="account_security")`: PIN locked after 3 tries, transfers blocked or unblocked, PIN changed, USSD activated or activation cancelled. No amounts, PINs or full phone numbers in the text.
 
 ### d) Points 5–6 (AUTONOMY: learning + simulation)
 Replies to their contract *"AUTONOMY — Teammate Integration Contracts"*:
@@ -126,7 +132,7 @@ SECURITY_MAX_TRUSTED_CONTACTS=2
 Python deps (`notifications/requirements.txt`): fastapi, pydantic v2, sqlalchemy 2, psycopg (Postgres), plus uvicorn/pytest/httpx for dev. Merge them into the backend's main requirements file.
 
 ## 6. Post-merge checklist
-- [ ] `python -m pytest prototype/tests/product/quality_safety -q` → 61 passed
+- [ ] `python -m pytest prototype/tests/product/quality_safety -q` → 64 passed
 - [ ] The other teams' tests still pass
 - [ ] Gateway `/docs` lists the notifications, thresholds and `/security` routes
 - [ ] `python -m notifications.demo` (from `backend/product-services`) prints the full story
@@ -135,6 +141,7 @@ Python deps (`notifications/requirements.txt`): fastapi, pydantic v2, sqlalchemy
 - [ ] Decisions 1–7 above are answered
 - [ ] AUTONOMY's `notify_user` call creates a nudge only after the user opts in
 - [ ] A protected purchase (dimension 2) produces `escrow_update` notifications in `/api/v1/notifications`
+- [ ] A USSD transfer (dimension 1) produces receipts for both people; 3 wrong PINs produce an `account_security` notice; choosing Arabic on USSD switches the app language
 - [ ] "Simulé" labels show in the UI and the docs
 
 ## 7. Known limitations

@@ -183,3 +183,44 @@ def test_dimension2_types_are_not_gated_by_learning_opt_in(session, ntype):
     assert r.status == "created"  # learning_suggestions is still off
     assert notify_user(_nudge(type=ntype, dedupe_key=f"esc:o1:{ntype}", rule_version="escrow-v1"),
                        session).status == "duplicate"
+
+
+# ---------------------------------------------------------------- dimension 1 (USSD)
+def test_account_security_not_gated_and_ignores_quiet_hours(client, hdr, session, monkeypatch):
+    from notifications import notify_user, service
+    from notifications.models import Delivery
+
+    client.post("/api/v1/notifications/preferences", headers=hdr["baya"],
+                json={"quiet_hours_start": "21:00", "quiet_hours_end": "08:00"})
+    monkeypatch.setattr(service, "utcnow", lambda: datetime(2026, 12, 2, 22, 0, tzinfo=timezone.utc))  # 23:00 Tunis
+    req = _nudge(type="account_security", title="Code PIN USSD bloqué",
+                 body="3 essais incorrects. Accès USSD bloqué 15 min.", dedupe_key="ussd:pin_locked:a1",
+                 data={"action": "pin_locked"}, rule_version="ussd-v1")
+    assert notify_user(req, session).status == "created"  # learning_suggestions is off: not gated
+    push = session.scalar(select(Delivery).where(Delivery.channel == "push_simulated"))
+    assert push.status != "suppressed"
+    assert notify_user(req, session).status == "duplicate"
+
+
+def test_set_user_language_syncs_and_is_audited(client, hdr, session):
+    from notifications import get_user_language, set_user_language
+
+    assert set_user_language("baya", "ar", via="ussd", session=session) is True
+    assert get_user_language("baya", session) == "ar"
+    assert client.get("/api/v1/notifications/preferences", headers=hdr["baya"]).json()["language"] == "ar"
+    log = client.get("/api/v1/security/audit", headers=hdr["baya"]).json()["items"]
+    assert log[0]["action"] == "preferences.updated" and log[0]["details"] == {"fields": ["language"], "via": "ussd"}
+    assert set_user_language("baya", "ar", via="ussd", session=session) is True  # no change, no new audit row
+    assert client.get("/api/v1/security/audit", headers=hdr["baya"]).json()["total"] == 1
+    assert set_user_language("baya", "en", via="ussd", session=session) is False
+    assert set_user_language("baya", "fr", via="bad via!", session=session) is False
+    assert get_user_language("baya", session) == "ar"
+
+
+def test_set_user_language_never_raises(monkeypatch):
+    from notifications import service
+
+    def boom(*a, **k):
+        raise RuntimeError("db down")
+    monkeypatch.setattr(service, "get_preferences", boom)
+    assert service.set_user_language("baya", "fr", via="ussd") is False
