@@ -14,7 +14,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, Tool
 from langchain_core.tools import BaseTool
 from langgraph.graph import END, START, StateGraph
 
-from .guards import pre_guard, unsupported_numbers
+from .guards import leaks_tool_syntax, pre_guard, unsupported_numbers
 from .prompts import correction
 from .state import MentorState
 
@@ -94,14 +94,20 @@ def build_graph(llm: BaseChatModel | None, tools: list[BaseTool], *, system_prom
     def grounding_node(state: MentorState) -> dict:
         text = _text(state["messages"][-1])
         bad = unsupported_numbers(text, state["tool_results"], state["user_message"])
-        if text.strip() and not bad:
+        leaked = leaks_tool_syntax(text, by_name)
+        if text.strip() and not bad and not leaked:
             return {"outcome": "answer", "answer": text}
         failures = state["guard_failures"] + 1
         if failures >= MAX_GROUNDING_FAILURES:
             return {"guard_failures": failures, "outcome": "fallback"}
-        return {"guard_failures": failures,
-                "messages": [HumanMessage(correction(sorted(str(n) for n in bad)) if bad
-                                          else "Your answer was empty. Answer the learner.")]}
+        if bad:
+            note = correction(sorted(str(n) for n in bad))
+        elif leaked:
+            note = ("Do not write tool calls, tool names or JSON in your answer. Call the tool for real, "
+                    "or answer the learner in plain words.")
+        else:
+            note = "Your answer was empty. Answer the learner."
+        return {"guard_failures": failures, "messages": [HumanMessage(note)]}
 
     def after_grounding(state: MentorState) -> str:
         return {"answer": "finalize", "fallback": "fallback"}.get(state.get("outcome"), "agent")

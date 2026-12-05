@@ -62,3 +62,12 @@ def unsupported_numbers(text: str, tool_results: list, user_message: str = "") -
 
 def grounding_ok(text: str, tool_results: list, user_message: str = "") -> bool:
     return bool(text.strip()) and not unsupported_numbers(text, tool_results, user_message)
+
+
+_JSON_CALL = re.compile(r'\{\s*"(?:name|tool|function)"\s*:', re.IGNORECASE)
+
+
+def leaks_tool_syntax(text: str, tool_names) -> bool:
+    """The model wrote a tool call (or a tool name) as text instead of calling it."""
+    lowered = text.lower()
+    return any(name.lower() in lowered for name in tool_names) or bool(_JSON_CALL.search(text))

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FINFORALL · Autonomie</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <strong>FINFORALL</strong>
+      <span id="brand-sub" class="muted"></span>
+    </div>
+    <div class="controls">
+      <label class="field-inline">
+        <span id="persona-label" class="sr-only">Persona</span>
+        <select id="persona" aria-labelledby="persona-label">
+          <option value="demo-baya">Baya</option>
+          <option value="demo-amine">Amine</option>
+        </select>
+      </label>
+      <div class="lang" role="group" aria-label="Langue / اللغة">
+        <button type="button" data-lang="fr">FR</button>
+        <button type="button" data-lang="ar">عربي</button>
+        <button type="button" data-lang="tn">تونسي</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="path" id="tab-path"></button>
+    <button role="tab" data-tab="missions" id="tab-missions"></button>
+    <button role="tab" data-tab="progress" id="tab-progress"></button>
+  </nav>
+
+  <div class="layout">
+    <main id="app" tabindex="-1" aria-live="polite"></main>
+
+    <aside id="mentor" class="mentor" aria-labelledby="mentor-title">
+      <button type="button" class="mentor-toggle" id="mentor-toggle" aria-expanded="false" aria-controls="mentor-body"></button>
+      <div id="mentor-body" class="mentor-body" hidden>
+        <h2 id="mentor-title"></h2>
+        <p id="mentor-status" class="muted small"></p>
+        <label class="consent">
+          <input type="checkbox" id="mentor-consent">
+          <span id="mentor-consent-text"></span>
+        </label>
+        <div class="modes" role="group" id="mentor-modes"></div>
+        <ol id="mentor-log" class="log"></ol>
+        <form id="mentor-form" class="ask">
+          <label for="mentor-input" class="sr-only" id="mentor-input-label"></label>
+          <textarea id="mentor-input" rows="2" maxlength="2000"></textarea>
+          <button type="submit" id="mentor-send"></button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <p class="footnote small muted" id="footnote"></p>
+  <script src="app.js"></script>
+</body>
+</html>

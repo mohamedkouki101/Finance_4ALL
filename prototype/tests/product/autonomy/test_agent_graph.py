@@ -166,3 +166,10 @@ def test_status_reports_configuration(client, baya_headers):
     body = client.get(f"{BASE}/mentor/status", headers=baya_headers).json()
     assert body == {"llm_configured": False, "model": None, "consent": False, "keys_configured": 0, "keys_available": 0,
                     "derja_renderer": "groq", "provider": "groq"}
+
+
+def test_tool_call_written_as_text_is_rejected(client, baya_headers, consent, use_model):
+    model = use_model(say('Essayez encore. suggest_activity({"kind":"scenario","target_id":"harvest_income"})'),
+                      say("Essayez encore avec une dépense plus basse."))
+    body = chat(client, baya_headers, "Que faire ?")
+    assert body["outcome"] == "answer" and "suggest_activity" not in body["text"] and model.calls == 2
