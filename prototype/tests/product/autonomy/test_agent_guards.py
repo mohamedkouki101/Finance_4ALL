@@ -60,3 +60,13 @@ def test_numbers_extracted_with_normalisation():
     from autonomy.agent.guards import numbers_in
 
     assert numbers_in("12.500 DT, 12,5 DT et ١٢") == {Decimal("12.5"), Decimal("12")}
+
+
+def test_leaked_tool_syntax_detected():
+    from autonomy.agent.guards import leaks_tool_syntax
+
+    names = ["suggest_activity", "what_if"]
+    assert leaks_tool_syntax('Voilà. suggest_activity({"kind": "lesson"})', names)
+    assert leaks_tool_syntax("what_if (scenario_id=harvest_income)", names)
+    assert leaks_tool_syntax('{"name": "what_if", "arguments": {}}', names)
+    assert not leaks_tool_syntax("Essayez une autre dépense pour voir ce qui se passe.", names)

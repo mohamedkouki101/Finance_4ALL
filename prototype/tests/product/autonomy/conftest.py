@@ -1,10 +1,14 @@
 """Fixtures for AUTONOMY (dimensions 5-6). Self-contained: SQLite temp DB, synthetic dev users."""
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 import pytest
+
+# Never let dev_app pull real keys from prototype/.env into the test process.
+os.environ["AUTONOMY_SKIP_DOTENV"] = "1"
 
 PRODUCT_SERVICES = Path(__file__).resolve().parents[3] / "backend" / "product-services"
 sys.path.insert(0, str(PRODUCT_SERVICES))
