@@ -1,39 +1,49 @@
-# Dimension 4: Quality & safety (trust in digital finance)
+# Dimension 4: Quality & security (build trust proactively)
 
-**Feature:** notifications + user-set spending thresholds.
-**Status:** in-app notifications are **implemented**. Push and SMS are **simulated** (nothing leaves the system). Events come from a **synthetic** source until the wallet integration emits real ones.
+Source of the ideas: *FinALL Feature Brainstorm & Developer Brief*, pillar 4. The table below covers all seven features in that pillar.
+
+| Brief feature | What is built here | Status |
+|---|---|---|
+| Real-time transaction notifications | A receipt for every completed, failed or reversed transaction: amount, merchant/recipient, date/time, status, plus fee and balance when the wallet supplies them. **Lock-screen privacy:** push/SMS hide details by default. | in-app **implemented**, push/SMS **simulated** |
+| Spending thresholds | User-set `single_transaction` and `day`/`week`/`month` limits, optionally per category, with an early warning (`warn_at_percent`) and a "reached" alert. **Never blocks** a payment. | **implemented** |
+| Anomaly detection | A rules-based, explainable risk engine covering unusual amount, velocity, repeated failures, new device, new region, failed authentication and possible duplicates. Output is a score, a level, reasons, the checks that passed and a recommended action. It is an indicator, not a fraud verdict. | **implemented** (rules; no ML) |
+| Additional verification | The engine recommends provider step-up verification for medium/high risk. The wallet would control it, and no integration exists, so it shows as `suggested_not_supported_simulated`. | **simulated** |
+| Emergency freeze / support | A fraud-report workflow ("not me", suspicious message, lost phone…) that returns a `FIN-XXXXXX` reference, the support contact route and next steps. A freeze is **recorded as a request only**: FinALL cannot freeze an external wallet, and it says so. | report **implemented**, freeze **simulated** |
+| Trusted contact alerts | Up to 2 nominated contacts get a simulated SMS on a high-risk alert or a fraud report. The text has no amounts and gives **no account access**. The user can see exactly what was sent. | **simulated** |
+| Transparent transaction history | `GET /security/transactions/{txn_id}` shows the status timeline in plain FR/AR, the fee, the counterparty, the wallet-provided balance snapshot, the risk assessment and notifications sent, and **lists the missing fields** explicitly. | **implemented** (from received events) |
+| Security metrics (brief §17) | Duplicate events ignored, alerts by level, alert latency, a false-positive proxy (alerts the user marked "it was me"), reports. Labelled as prototype results. | **implemented** (internal) |
 
 ## Feature card (CLAUDE.md §11.3)
 
 | | |
 |---|---|
-| **Barrier** | **Trust**: people who are new to digital money worry about invisible debits, mistakes and losing track of cash. **Control**: the user sets their own limits. |
-| **Dimension** | 4. Quality & safety |
-| **Owning layer** | `backend/product-services/notifications` (FastAPI router + service). No Kotlin/UI code and no AI here. |
-| **Data and source** | Transaction events emitted *after* a Fineract operation is final (wallet integration, USSD simulator, or synthetic seed). We keep only the derived data needed to evaluate thresholds (`ntf_observed_spending`, keyed by Fineract `txn_id`). **No balances, no ledger copy.** |
-| **API** | See [API](#api) below and `docs/api-contracts.md`. |
-| **Security / consent** | User id always comes from auth (never the body/query). Every query is scoped to that user, and other users' resources return 404. Thresholds and channels are opt-in or opt-out by the user. Logs carry ids only (no amounts, text or phone numbers). |
-| **Failure handling** | `handle_transaction_event()` **never raises**, so a notification failure can never fail a payment. Events go to a DB inbox (`ntf_event_inbox`) and are retryable. Each channel delivery is tracked and retryable. Alerts are **informational only** and never block, delay or reverse a transaction. |
-| **Idempotency** | `event_id` dedupes events, `(user_id, txn_id)` dedupes spending, and `(user_id, dedupe_key)` dedupes alerts (one warning and one "reached" per threshold per period). `Idempotency-Key` header on `POST /spending-thresholds`. |
-| **Tests** | `prototype/tests/product/quality_safety/` (23 tests) |
+| **Barrier** | **Trust.** People new to digital money fear invisible debits, fraud and mistakes. **Control.** The user sets limits, contacts and consent. |
+| **Owning layer** | `backend/product-services/notifications` (FastAPI routers + services). No Kotlin/UI and no LLM. |
+| **Data** | Transaction events emitted *after* the ledger operation is final. Only derived data needed for thresholds and rules is stored (keyed by Fineract `txn_id`). **No balances, no ledger copy.** A wallet-provided `balance_after` is shown as a dated snapshot only. |
+| **Consent / privacy** | Device and region signals are used **only with `security_signals_consent`**. They are hashed (salted SHA-256) before storage, or dropped without consent. Push/SMS hide amounts and names unless the user sets `lock_screen_details`. Logs carry ids only. Trusted contacts get no amounts and no access. |
+| **Fairness** | Short history is **never** a penalty: the amount check is skipped until 5 past payments exist, and says so. Everyday amounts are never flagged (≥ 4× the user's median **and** ≥ 100 DT). No credit, income or sensitive-trait inference. |
+| **Failure handling** | `handle_transaction_event()` **never raises**, so a notification or security failure cannot fail a payment. A DB inbox plus retries handle failures, and each delivery is tracked. Alerts never block, delay or reverse anything. |
+| **Idempotency** | `event_id` (event), `(user_id, txn_id)` (spending, risk assessment), `(user_id, dedupe_key)` (notification), `(contact, source)` (contact alert), and an `Idempotency-Key` header on `POST /spending-thresholds` and `POST /security/reports`. |
+| **Tests** | `prototype/tests/product/quality_safety/`: 45 tests |
 
-## What the user gets
+## Security rules (`risk.py`, version `risk-rules-v1`)
 
-1. **Transaction receipt** on every completed debit or credit, with a *"Ce n'est pas vous ? Signalez-le"* line. This builds trust because every movement is visible.
-2. **Failed transaction** notice: *"Aucun montant n'a été débité"*, so people don't worry about a lost payment.
-3. **Reversal** notice. The reversed amount is removed from threshold totals.
-4. **Spending thresholds** the user chooses:
-   - `single_transaction`: alert when one debit ≥ limit (also a light "was this you?" safety check).
-   - `period_total`: alert when debits in a `day` / `week` / `month` reach the limit, with an optional early warning at `warn_at_percent` (50–95%). Optional `category` filter.
-5. Messages in **French and Arabic** (`language` preference). The tone is non-judgmental. Each threshold alert reminds the user that they set the limit, that they can change it, and that **nothing is blocked**.
+| Rule | Triggers when | Points |
+|---|---|---|
+| `amount_deviation` | amount ≥ 4× the median of the last 90 days of completed payments **and** ≥ 100 DT. Skipped with < 5 past payments. | 35 |
+| `velocity` | ≥ 4 completed payments within 10 min | 30 |
+| `possible_duplicate` | same amount + same counterparty, different `txn_id`, within ±5 min | 30 |
+| `new_device` | consented `device_id` not seen before (the first device is just recorded) | 30 |
+| `repeated_failures` | ≥ 3 failed debits within 15 min | 25 |
+| `failed_auth` | wallet reports ≥ 2 failed authentication attempts | 25 |
+| `new_region` | consented coarse region (e.g. governorate) not seen before | 20 |
 
-Periods use Tunisia local time (UTC+1, no DST) and weeks start on Monday. Amounts are TND, stored as integer millimes and shown as `12.500 DT`.
+Levels: **high** ≥ 70 → alert, trusted contacts, suggest provider verification · **medium** ≥ 30 → "Was this you?" alert · **low** → recorded, visible in `/security/alerts` · **none**.
+Example from the brief: unusual amount + unfamiliar region, known device = 55 → **medium**, explained as *"Moyen — montant 4.8× plus élevé que d'habitude… ; région inhabituelle. Sans anomalie : fréquence, doublon, échecs répétés, appareil."*
 
 ## Integration contract (for the other branches)
 
 ### 1. Wallet integration / USSD: emit an event after each final transaction
-
-In-process (preferred once merged):
 
 ```python
 from notifications import TransactionEvent, handle_transaction_event
@@ -42,77 +52,69 @@ handle_transaction_event(TransactionEvent(
     event_id="fineract-txn-8812-completed",   # unique per event: replay-safe
     txn_id="8812",                            # Fineract transaction id
     user_id="<backend-resolved owner>",       # NEVER from the client
-    direction="debit",                        # debit | credit
-    txn_type="merchant_payment",
+    direction="debit", txn_type="merchant_payment",
     amount=Decimal("12.500"), currency="TND",
     status="completed",                       # completed | pending | failed | reversed
     occurred_at=datetime(..., tzinfo=timezone.utc),
-    category="groceries",                     # optional, from the categorization module
-    counterparty_label="Épicerie",            # optional, generic label
+    category="food",                          # optional, from points 5/6 categorization
+    counterparty_label="Épicerie",            # optional
+    fee=Decimal("0.500"),                     # optional, if the wallet provides it
+    balance_after=Decimal("120.250"),         # optional wallet snapshot (display only)
+    device_id="<opaque id>", location_region="Kairouan",  # optional; used only with user consent
+    auth_failed_attempts=0,                   # optional
     source="fineract", simulated=False,
 ))  # returns EventResult, never raises
 ```
 
-Over HTTP: `POST /api/v1/internal/transaction-events` with header `X-Internal-Token: $NOTIFICATIONS_INTERNAL_TOKEN` and the same JSON body.
+Over HTTP: `POST /api/v1/internal/transaction-events` with `X-Internal-Token`.
 
-### 2. API gateway: mount the router
+### 2. API gateway: mount one router
 
 ```python
-import sys; sys.path.insert(0, "<prototype>/backend/product-services")   # or PYTHONPATH
-import notifications
-
-notifications.configure(shared_engine_or_url)   # optional: defaults to DATABASE_URL
-notifications.init_db()                          # dev only; Postgres uses database/migrations/ntf_001_*.sql
-app.include_router(notifications.router)
+import notifications                      # with backend/product-services on sys.path / PYTHONPATH
+notifications.configure()                 # DATABASE_URL, or pass the shared engine
+app.include_router(notifications.router)  # includes the /security routes
 ```
+Auth: the gateway middleware sets `request.state.user_id`, or overrides `notifications.auth.get_current_user_id`.
 
-Auth: set `request.state.user_id` in the gateway auth middleware, or override the dependency with `app.dependency_overrides[notifications.auth.get_current_user_id] = ...`. The dev bearer tokens only work when `FINFORALL_ENV=dev`.
+## API (all under `/api/v1`)
 
-### 3. Spending tracker (dimensions 5/6)
+| Method | Path | Status |
+|---|---|---|
+| GET | `/notifications?page=&page_size=&unread_only=` | functional |
+| POST | `/notifications/{id}/read` | functional |
+| GET / POST | `/notifications/preferences` | functional (push/SMS **simulated**) |
+| POST / GET | `/spending-thresholds` | functional |
+| GET | `/spending-thresholds/status` | functional (observed, indicative) |
+| PATCH / DELETE | `/spending-thresholds/{id}` | functional |
+| GET | `/security/alerts?min_level=&page=&page_size=` | functional |
+| GET | `/security/alerts/{id}` | functional |
+| POST | `/security/alerts/{id}/feedback` `{recognized, request_freeze}` | functional (freeze **simulated**) |
+| POST / GET | `/security/reports` · GET `/security/reports/{id}` | functional, routing to support **simulated** |
+| POST / GET | `/security/trusted-contacts` · DELETE `/security/trusted-contacts/{id}` | functional |
+| GET | `/security/trusted-contacts/alerts` | functional (SMS **simulated**) |
+| GET | `/security/transactions/{txn_id}` | functional |
+| POST | `/internal/transaction-events` | internal |
+| POST | `/internal/notifications/retry` | internal |
+| GET | `/internal/security/metrics` | internal |
 
-Fill `category` in the event if categorization is available. Thresholds with a `category` only match events carrying that category.
-
-## API
-
-| Method | Path | Status | Purpose |
-|---|---|---|---|
-| GET | `/api/v1/notifications?page=&page_size=&unread_only=` | functional | Paginated in-app notifications (`total`, `unread`) |
-| POST | `/api/v1/notifications/{id}/read` | functional | Mark as read (idempotent) |
-| GET | `/api/v1/notifications/preferences` | functional | Current preferences (defaults if unset) |
-| POST | `/api/v1/notifications/preferences` | functional (push/SMS **simulated**) | Partial update: `language`, `transaction_receipts`, `threshold_alerts`, `push_simulated`, `sms_simulated` |
-| POST | `/api/v1/spending-thresholds` | functional | Create (supports `Idempotency-Key`) |
-| GET | `/api/v1/spending-thresholds?include_inactive=` | functional | List my thresholds |
-| GET | `/api/v1/spending-thresholds/status` | functional | Current-period progress (observed, indicative) |
-| PATCH | `/api/v1/spending-thresholds/{id}` | functional | Change amount / warn / label / active |
-| DELETE | `/api/v1/spending-thresholds/{id}` | functional | Deactivate (soft delete) |
-| POST | `/api/v1/internal/transaction-events` | internal | Event ingestion (service token) |
-| POST | `/api/v1/internal/notifications/retry` | internal | Retry failed events and deliveries |
-
-Errors: `{"detail": {"code": "...", "message": "..."}}` with 401 / 403 / 404 / 409 / 422. Validation errors use FastAPI's standard 422 body.
+Errors: `{"detail": {"code", "message"}}` with 401/403/404/409/422.
 
 ## Run it alone
 
 ```bash
 cd prototype/backend/product-services
 pip install -r notifications/requirements.txt
-
-# demo story in the terminal (synthetic persona Baya)
-python -m notifications.demo            # or --lang ar
-
-# dev server: http://localhost:8004/docs
+python -m notifications.demo            # full synthetic story (or --lang ar)
 FINFORALL_ENV=dev NOTIFICATIONS_DEV_TOKENS="demo-token-baya:demo-baya" \
-NOTIFICATIONS_INTERNAL_TOKEN=change-me uvicorn notifications.dev_app:app --port 8004
-
-# tests (from prototype/)
-python -m pytest tests/product/quality_safety -q
+NOTIFICATIONS_INTERNAL_TOKEN=change-me uvicorn notifications.dev_app:app --port 8004   # /docs
+cd ../.. && python -m pytest tests/product/quality_safety -q
 ```
-
-For PostgreSQL use `DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/finforall`.
 
 ## Limitations
 
-- In-process handling plus a DB inbox, with no broker. An event lost before it is written to the inbox is not recovered. A scheduled call to `/internal/notifications/retry` (or `process_pending_events()`) covers failed events.
-- Threshold totals are based on **observed** events since tracking started, not on the Fineract ledger. The API labels them as indicative.
-- The "Signalez-le" (report it) action is only a message for now. There is no dispute flow yet.
-- Push and SMS are **simulated**. There is no telecom or push provider.
-- Anomaly / fraud detection is **planned** (P3, `ai-engine/anomaly_detection`, flag-only) and is not part of this module.
+- Rules only. ML anomaly detection needs real labelled data and evaluation (brief: "rules first").
+- Step-up verification, wallet freeze and support routing are **simulated**: no provider integration.
+- Threshold totals and rule baselines use events observed since tracking started, not the Fineract ledger.
+- Reports stay in `submitted`. There is no back-office workflow.
+- In-process handling plus a DB inbox, no broker.

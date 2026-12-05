@@ -18,6 +18,9 @@ class Settings:
     dev_tokens: dict[str, str]
     max_delivery_attempts: int
     max_thresholds_per_user: int
+    max_trusted_contacts: int
+    signal_salt: str
+    support_contact: str
 
     @property
     def dev_auth_enabled(self) -> bool:
@@ -43,4 +46,10 @@ def get_settings() -> Settings:
         dev_tokens=_parse_dev_tokens(os.getenv("NOTIFICATIONS_DEV_TOKENS", "")),
         max_delivery_attempts=int(os.getenv("NOTIFICATIONS_MAX_DELIVERY_ATTEMPTS", "5")),
         max_thresholds_per_user=int(os.getenv("NOTIFICATIONS_MAX_THRESHOLDS_PER_USER", "20")),
+        max_trusted_contacts=int(os.getenv("SECURITY_MAX_TRUSTED_CONTACTS", "2")),
+        # Salt for hashing device ids / regions. Set a random value outside dev.
+        signal_salt=os.getenv("SECURITY_SIGNAL_SALT", "dev-only-salt-change-me"),
+        support_contact=os.getenv(
+            "SECURITY_SUPPORT_CONTACT", "Service client de votre portefeuille électronique (simulé)"
+        ),
     )

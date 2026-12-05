@@ -1,26 +1,32 @@
-# Merge guide: Dimension 4 (Quality & safety)
+# Merge guide: Dimension 4 (Quality & security)
 
-Branch: `feature/4-quality-security` · Feature: notifications + user-set spending thresholds
-Status: in-app notifications **implemented**, push/SMS **simulated**, events **synthetic** until the wallet integration emits real ones.
+Branch: `feature/4-quality-security` · Owner: point 4 · Keep this file updated on every change to the branch.
+
+## Changelog
+
+| Date | Change |
+|---|---|
+| 2026-12-05 | v2: covers the whole pillar 4 from the FinALL brief: rules-based anomaly detection, "was this you?" feedback, fraud report + freeze request (simulated), trusted contacts (simulated SMS), transparent transaction history, lock-screen privacy, quiet hours, security metrics. 45 tests. |
+| 2026-12-05 | v1: notifications + user-set spending thresholds, event inbox, FR/AR messages. 23 tests. |
 
 ## 1. What this branch adds
 
 ### New files (cannot conflict)
 | Path | What |
 |---|---|
-| `prototype/backend/product-services/notifications/` | The whole module: `router.py` (API), `service.py` (logic), `models.py` (tables), `schemas.py`, `templates.py` (FR/AR texts), `channels.py`, `auth.py`, `db.py`, `config.py`, `money.py`, `periods.py`, `dev_app.py`, `demo.py`, `requirements.txt`, `README.md` |
-| `prototype/tests/product/quality_safety/` | 23 tests (`conftest.py`, `test_ntf_service.py`, `test_ntf_api.py`) |
-| `prototype/database/migrations/ntf_001_notifications_thresholds.sql` | PostgreSQL tables, all prefixed `ntf_` |
+| `prototype/backend/product-services/notifications/` | The whole module. `router.py` + `security_router.py` (API), `service.py` (event pipeline, thresholds, delivery), `risk.py` (security rules), `security.py` (reports, contacts, history, metrics), `models.py`, `schemas.py`, `templates.py` (FR/AR), `channels.py`, `auth.py`, `idempotency.py`, `db.py`, `config.py`, `money.py`, `periods.py`, `dev_app.py`, `demo.py`, `requirements.txt`, `README.md` |
+| `prototype/tests/product/quality_safety/` | 45 tests: `conftest.py`, `test_ntf_service.py`, `test_ntf_api.py`, `test_ntf_security.py` |
+| `prototype/database/migrations/ntf_001_notifications_thresholds.sql` | 12 PostgreSQL tables, all prefixed `ntf_` (checked against the models) |
 | `prototype/docs/merge-dimension-4.md` | This file |
 
 ### Shared files modified (possible conflicts, all easy)
 | File | Change | If it conflicts |
 |---|---|---|
-| `.gitignore` (repo root, **new**) | `.env`, `__pycache__/`, `.pytest_cache/`, venvs, `*.db` | Keep **all** lines from both sides (union). Keep `!.env.example` |
-| `prototype/.env.example` | Shared block (`FINFORALL_ENV`, `DATABASE_URL`) + `NOTIFICATIONS_*` block | Keep both sides. Keep only one copy of `FINFORALL_ENV` / `DATABASE_URL` |
+| `.gitignore` (repo root, **new**) | `.env`, `__pycache__/`, `.pytest_cache/`, venvs, `*.db` | Keep **all** lines from both sides. Keep `!.env.example` |
+| `prototype/.env.example` | Shared block (`FINFORALL_ENV`, `DATABASE_URL`) + `NOTIFICATIONS_*` and `SECURITY_*` blocks | Keep both sides. Keep only one copy of `FINFORALL_ENV` / `DATABASE_URL` |
 | `prototype/docs/api-contracts.md` | Header + section "Dimension 4" | Keep both sides. Keep one header, then each dimension's section |
 
-Nothing else outside these paths was touched: no `main.py`, no `mifos-integration/`, no other product service.
+Nothing else outside these paths was touched: no `main.py`, no `mifos-integration/`, no other product service, no `CLAUDE.md`.
 
 ## 2. Merge commands (on the merge PC)
 
@@ -29,73 +35,88 @@ git fetch origin
 git checkout main
 git pull origin main
 git merge --no-ff origin/feature/4-quality-security
-# if conflicts: only the 3 shared files above. Resolve as described, then:
+# conflicts only possible in the 3 shared files above → resolve as described, then:
 git add <files>
 git commit
+python -m pytest prototype/tests/product/quality_safety -q   # expect 45 passed
 ```
+Merge branches one at a time and run the tests after each merge.
 
-Tip: merge branches one at a time and run the tests after each merge.
+## 3. Decisions to settle at merge time
 
-## 3. Wiring after merge (needs the other branches)
+| # | Topic | Who | What to decide |
+|---|---|---|---|
+| 1 | **Anomaly detection placement** | product owner | `CLAUDE.md` lists anomaly detection as P3 in `ai-engine/anomaly_detection`. The brief rates "security engine: explainable rules-based anomaly detection" as **Critical** for pillar 4, so it is built here as deterministic rules (no AI). Decide whether to keep it here (recommended) and update `CLAUDE.md`, or move `risk.py` to `ai-engine/`. |
+| 2 | **Category slugs** | points 5–6 + 4 | Per-category thresholds match the event's `category` exactly (lowercase slug). Points 5–6 sent a contract (Claude Docs link) that point 4 could not open. Align the slug list with it (the demo uses `food`, `transport`, `shopping_online`, `food_dining`, `income`, `family`). |
+| 3 | **Duplicate detection overlap** | points 1–2 + 4 | Pillar 2 lists "failed/duplicate transaction detection". Point 4 has a `possible_duplicate` *security* rule (same amount + counterparty within 5 min). Pillar 2 should reuse it (`ntf_risk_assessments`, code `possible_duplicate`) or keep its own explanation. Don't build two detectors that disagree. |
+| 4 | **Optional event fields** | e-wallet integration | `fee`, `balance_after`, `device_id`, `location_region`, `auth_failed_attempts` are optional. Send them if Fineract/Mifos Pay can provide them. Missing ones are shown as "not provided", and the related rules are skipped. |
+| 5 | **Shared auth** | backend skeleton owner | The gateway must set `request.state.user_id`. Dev tokens only work with `FINFORALL_ENV=dev`. |
 
-These are the only touch points with the other teams' code.
+## 4. Wiring after the merge
 
-### a) API gateway (`backend/api-gateway/app/main.py`), owner: whoever builds the backend skeleton
+### a) API gateway (`backend/api-gateway/app/main.py`)
 ```python
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "product-services"))  # or set PYTHONPATH
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "product-services"))  # or PYTHONPATH
 
 import notifications
-
-notifications.configure()          # uses DATABASE_URL, or pass the shared SQLAlchemy engine
-app.include_router(notifications.router)
+notifications.configure()                 # DATABASE_URL, or pass the shared SQLAlchemy engine
+app.include_router(notifications.router)  # one include = notifications + thresholds + /security
 ```
-- **Auth:** the gateway's auth middleware must set `request.state.user_id` (the backend-resolved user, never a client value). Alternative: `app.dependency_overrides[notifications.auth.get_current_user_id] = <gateway dependency>`.
-- **Route clash check:** this module owns `/api/v1/notifications*`, `/api/v1/spending-thresholds*`, `/api/v1/internal/transaction-events` and `/api/v1/internal/notifications/retry`. Make sure no other branch defines them.
-- `/health` is in `dev_app.py` only. The gateway keeps its own `/health`.
+This module owns these paths, so check that no other branch defines them: `/api/v1/notifications*`, `/api/v1/spending-thresholds*`, `/api/v1/security/*`, `/api/v1/internal/transaction-events`, `/api/v1/internal/notifications/retry` and `/api/v1/internal/security/metrics`. `/health` is in `dev_app.py` only.
 
 ### b) Database
-- PostgreSQL: run `prototype/database/migrations/ntf_001_notifications_thresholds.sql` once. If the team uses another migration tool, port it there.
-- Dev/SQLite: `notifications.init_db()` creates the `ntf_*` tables.
-- The tables don't reference other teams' tables, so migration order doesn't matter.
+Run `prototype/database/migrations/ntf_001_notifications_thresholds.sql` on PostgreSQL once. In dev/SQLite, `notifications.init_db()` creates the tables. There are no foreign keys to other teams' tables, so migration order doesn't matter.
 
-### c) Wallet integration (Fineract adapter / USSD), owner: e-wallet integration and points 1–2
-Call this **after** a Fineract transaction is final (completed, failed or reversed):
-```python
-from notifications import TransactionEvent, handle_transaction_event
-handle_transaction_event(TransactionEvent(...))   # never raises, never blocks the payment
+### c) Wallet integration (Fineract adapter) and USSD (point 1)
+After each **final** transaction (completed / failed / reversed), call `handle_transaction_event(TransactionEvent(...))`, or POST to `/api/v1/internal/transaction-events` with `X-Internal-Token`. It never raises and never blocks the payment. Field reference: `docs/api-contracts.md`. USSD sends `source="ussd_simulator"`. A reversal reuses the **same `txn_id`** with `status="reversed"`.
+
+### d) Points 5–6 (spending tracker, coach)
+- Fill `category` in events (decision 2).
+- The coach can explain security alerts using `GET /api/v1/security/alerts` (deterministic `explanation` field). Don't let an LLM re-compute risk.
+- The brief's "contextual education → scams after a suspicious message" can link from a `fraud_report` with `reason="suspicious_message"`.
+
+### e) Points 1–2 (rewards)
+The brief rewards "enabling security features". A reward rule can read `security_signals_consent`, trusted contacts or `lock_screen_details` from this module's tables, read-only.
+
+### f) Mobile (Mifos Pay)
+Screens needed:
+- notification list
+- "my limits" (thresholds + `/status`)
+- security alerts with **"C'était moi" / "Ce n'était pas moi"** buttons (→ `/feedback`)
+- report form
+- trusted contacts
+- transaction detail (`/security/transactions/{txn_id}`)
+- settings (preferences, quiet hours, consent)
+
+Show a **"simulé"** badge on push/SMS, trusted-contact SMS, freeze and provider verification.
+
+## 5. Environment variables for the real `.env`
 ```
-Or POST the same JSON to `/api/v1/internal/transaction-events` with `X-Internal-Token`. The fields are in `docs/api-contracts.md` (Dimension 4). Rules:
-- `event_id` must be unique per event (replays are ignored). `txn_id` is the Fineract transaction id.
-- `user_id` is resolved by the backend from the account owner.
-- Use `status="reversed"` with the **same `txn_id`** to cancel a debit.
-
-### d) Spending tracker / categorization, owner: points 5–6
-Optional: put the category in the event's `category` field (lowercase slug, e.g. `groceries`). Per-category thresholds only work when it's filled. Agree on the category list with points 5–6.
-
-### e) Mobile (Mifos Pay)
-The screens are not built yet. The app needs: a notification list (`GET /notifications`), a "my limits" screen (`GET/POST/PATCH/DELETE /spending-thresholds`, `GET /spending-thresholds/status`) and settings (`/notifications/preferences`). Show a **"simulé"** badge on push/SMS.
-
-## 4. Environment variables to add to the real `.env`
-```
-NOTIFICATIONS_INTERNAL_TOKEN=<random string>
-NOTIFICATIONS_DEV_TOKENS=          # dev only, e.g. demo-token-baya:demo-baya
+NOTIFICATIONS_INTERNAL_TOKEN=<random>
+NOTIFICATIONS_DEV_TOKENS=                 # dev only
 NOTIFICATIONS_MAX_DELIVERY_ATTEMPTS=5
 NOTIFICATIONS_MAX_THRESHOLDS_PER_USER=20
+SECURITY_SIGNAL_SALT=<random>             # hashes device ids / regions
+SECURITY_SUPPORT_CONTACT=                 # generic support route text
+SECURITY_MAX_TRUSTED_CONTACTS=2
 ```
-Python deps (`notifications/requirements.txt`): fastapi, pydantic v2, sqlalchemy 2, psycopg (Postgres), plus uvicorn/pytest/httpx for dev. Merge them into the backend's main requirements file if there is one.
+Python deps (`notifications/requirements.txt`): fastapi, pydantic v2, sqlalchemy 2, psycopg (Postgres), plus uvicorn/pytest/httpx for dev. Merge them into the backend's main requirements file.
 
-## 5. Post-merge checklist
-- [ ] `python -m pytest prototype/tests/product/quality_safety -q` → 23 passed
-- [ ] The full test suite still passes (other teams' tests)
-- [ ] The gateway starts, and `/docs` lists the notification and threshold routes
-- [ ] A real or synthetic transaction produces a receipt in `GET /api/v1/notifications`
-- [ ] Turn off the push channel (or make it fail) and the payment still succeeds
-- [ ] The push/SMS "simulated" label shows in the UI and the docs
+## 6. Post-merge checklist
+- [ ] `python -m pytest prototype/tests/product/quality_safety -q` → 45 passed
+- [ ] The other teams' tests still pass
+- [ ] Gateway `/docs` lists the notifications, thresholds and `/security` routes
+- [ ] `python -m notifications.demo` (from `backend/product-services`) prints the full story
+- [ ] A synthetic transaction produces a receipt. A large one from a new device produces a security alert
+- [ ] Make the push channel fail and check the payment still succeeds
+- [ ] Decisions 1–5 above are answered
+- [ ] "Simulé" labels show in the UI and the docs
 
-## 6. Known limitations
-- In-process handling plus a DB inbox, no broker. Retry with `POST /api/v1/internal/notifications/retry`, or schedule it.
-- Threshold totals come from observed events, not from the Fineract ledger. They are labelled as indicative.
-- "Signalez-le" is only text; there is no dispute flow.
-- Anomaly/fraud detection is not included (P3, `ai-engine`).
+## 7. Known limitations
+- Rules only: ML needs labelled data and evaluation.
+- Step-up verification, wallet freeze, support routing, push/SMS and trusted-contact SMS are **simulated**.
+- Thresholds and rule baselines use events observed since tracking started, not the ledger.
+- Reports stay `submitted` (no back office).
+- In-process handling plus a DB inbox, no broker.

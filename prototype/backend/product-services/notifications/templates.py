@@ -95,3 +95,109 @@ def sms_text(title: str, body: str) -> str:
     """Single simulated SMS segment."""
     text = f"{title}: {body}"
     return text if len(text) <= SMS_MAX_CHARS else text[: SMS_MAX_CHARS - 1] + "…"
+
+
+# ------------------------------------------------------------------ security
+SECURITY_TEMPLATES: dict[str, dict[str, tuple[str, str]]] = {
+    "fr": {
+        "security_alert": (
+            "Vérification de sécurité",
+            "Opération de {amount}{counterparty} le {date} jugée inhabituelle (niveau {level}) : {reasons}. "
+            "Était-ce vous ? Confirmez ou signalez-la dans l'application. Aucune opération n'a été bloquée.",
+        ),
+        "fraud_report_received": (
+            "Signalement reçu",
+            "Votre signalement {reference} est enregistré. Contactez aussi : {support}. {freeze}",
+        ),
+    },
+    "ar": {
+        "security_alert": (
+            "تحقق أمني",
+            "العملية بقيمة {amount}{counterparty} بتاريخ {date} تبدو غير معتادة (المستوى {level}): {reasons}. "
+            "هل كنت أنت؟ أكّد أو أبلغ عنها من التطبيق. لم يتم حظر أي عملية.",
+        ),
+        "fraud_report_received": (
+            "تم استلام البلاغ",
+            "تم تسجيل بلاغك {reference}. تواصل أيضًا مع: {support}. {freeze}",
+        ),
+    },
+}
+
+RISK_LEVELS = {
+    "fr": {"low": "faible", "medium": "moyen", "high": "élevé"},
+    "ar": {"low": "منخفض", "medium": "متوسط", "high": "مرتفع"},
+}
+
+REASONS = {
+    "fr": {
+        "amount_deviation": "montant {ratio}× plus élevé que d'habitude (médiane {median})",
+        "velocity": "{count} paiements en {minutes} minutes",
+        "repeated_failures": "{count} opérations échouées en {minutes} minutes",
+        "new_device": "nouvel appareil",
+        "new_region": "région inhabituelle",
+        "failed_auth": "{count} échecs d'authentification",
+        "possible_duplicate": "possible doublon d'une opération identique il y a moins de {minutes} minutes",
+    },
+    "ar": {
+        "amount_deviation": "مبلغ أعلى بـ {ratio} مرة من المعتاد (الوسيط {median})",
+        "velocity": "{count} عمليات دفع خلال {minutes} دقائق",
+        "repeated_failures": "{count} عمليات فاشلة خلال {minutes} دقيقة",
+        "new_device": "جهاز جديد",
+        "new_region": "منطقة غير معتادة",
+        "failed_auth": "{count} محاولات تحقق فاشلة",
+        "possible_duplicate": "احتمال تكرار عملية مماثلة منذ أقل من {minutes} دقائق",
+    },
+}
+
+FREEZE_TEXT = {
+    "fr": "FinALL ne peut pas geler votre portefeuille : demandez le blocage directement au support du portefeuille.",
+    "ar": "لا يمكن لـ FinALL تجميد محفظتك: اطلب التجميد مباشرة من خدمة دعم المحفظة.",
+}
+
+LOCK_SCREEN = {
+    "fr": "FinALL : nouvelle notification. Ouvrez l'application pour voir les détails.",
+    "ar": "FinALL: إشعار جديد. افتح التطبيق للاطلاع على التفاصيل.",
+}
+
+TRUSTED_CONTACT = {
+    "fr": {
+        "security_alert_high": "FinALL (simulé) : {alias} a reçu une alerte de sécurité. Prenez de ses nouvelles. "
+        "Vous n'avez aucun accès à son compte.",
+        "fraud_report": "FinALL (simulé) : {alias} a signalé une opération suspecte. Prenez de ses nouvelles. "
+        "Vous n'avez aucun accès à son compte.",
+    },
+    "ar": {
+        "security_alert_high": "FinALL (محاكاة): تلقّى {alias} تنبيهًا أمنيًا. اطمئن عليه. ليس لديك أي وصول إلى حسابه.",
+        "fraud_report": "FinALL (محاكاة): أبلغ {alias} عن عملية مشبوهة. اطمئن عليه. ليس لديك أي وصول إلى حسابه.",
+    },
+}
+
+STATUS_MEANING = {
+    "fr": {
+        "completed": "Opération terminée : le portefeuille l'a exécutée.",
+        "pending": "En attente : le portefeuille ne l'a pas encore confirmée.",
+        "failed": "Échouée : aucun montant n'a été débité.",
+        "reversed": "Annulée : le montant a été restitué.",
+    },
+    "ar": {
+        "completed": "عملية منتهية: نفّذتها المحفظة.",
+        "pending": "قيد الانتظار: لم تؤكدها المحفظة بعد.",
+        "failed": "فاشلة: لم يتم خصم أي مبلغ.",
+        "reversed": "ملغاة: تمت إعادة المبلغ.",
+    },
+}
+
+
+def render_security(lang: str, key: str, **params: str) -> tuple[str, str]:
+    lang = lang if lang in SECURITY_TEMPLATES else "fr"
+    title, body = SECURITY_TEMPLATES[lang][key]
+    return title, body.format(**params)
+
+
+def reason_text(lang: str, code: str, params: dict) -> str:
+    lang = lang if lang in REASONS else "fr"
+    return REASONS[lang][code].format(**params)
+
+
+def join_reasons(lang: str, details: list[str]) -> str:
+    return ("؛ " if lang == "ar" else " ; ").join(details)

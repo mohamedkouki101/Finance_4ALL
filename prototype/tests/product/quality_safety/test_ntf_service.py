@@ -149,7 +149,7 @@ def test_arabic_and_preferences_respected(session, ev):
 def test_channel_failure_never_fails_event_and_is_retryable(session, ev, monkeypatch):
     from notifications import channels, handle_transaction_event, retry_failed_deliveries
 
-    def boom(_):
+    def boom(*_):
         raise ConnectionError("push provider down")
 
     monkeypatch.setitem(channels.CHANNELS, "push_simulated", boom)
@@ -159,7 +159,7 @@ def test_channel_failure_never_fails_event_and_is_retryable(session, ev, monkeyp
     push = [d for d in n.deliveries if d.channel == "push_simulated"][0]
     assert push.status == "failed" and push.last_error == "ConnectionError"
 
-    monkeypatch.setitem(channels.CHANNELS, "push_simulated", lambda _: None)
+    monkeypatch.setitem(channels.CHANNELS, "push_simulated", lambda *_: None)
     assert retry_failed_deliveries(session) == {"retried": 1, "sent": 1, "still_failed": 0}
 
 

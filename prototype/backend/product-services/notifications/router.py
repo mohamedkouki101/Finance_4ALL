@@ -5,19 +5,16 @@ Every user route derives the user from auth and filters by it (ownership check).
 """
 from __future__ import annotations
 
-import hashlib
-import json
-
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import money, service
+from . import idempotency, money, service
 from .auth import get_current_user_id, require_internal_token
 from .config import get_settings
 from .db import get_session
-from .models import IdempotencyRecord, Notification, SpendingThreshold
+from .models import Notification, SpendingThreshold
 from .periods import from_naive_utc, to_naive_utc, utcnow
 from .schemas import (
     DeliveryOut,
@@ -75,7 +72,10 @@ def _notification_out(n: Notification) -> NotificationOut:
         simulated=n.simulated,
         created_at=from_naive_utc(n.created_at),
         read_at=from_naive_utc(n.read_at),
-        deliveries=[DeliveryOut(channel=d.channel, status=d.status, simulated=d.simulated) for d in n.deliveries],
+        deliveries=[
+            DeliveryOut(channel=d.channel, status=d.status, simulated=d.simulated, rendered_text=d.rendered_text)
+            for d in n.deliveries
+        ],
     )
 
 
@@ -86,6 +86,10 @@ def _prefs_out(p) -> PreferencesOut:
         threshold_alerts=p.threshold_alerts,
         push_simulated=p.push_simulated,
         sms_simulated=p.sms_simulated,
+        lock_screen_details=bool(p.lock_screen_details),
+        quiet_hours_start=p.quiet_hours_start,
+        quiet_hours_end=p.quiet_hours_end,
+        security_signals_consent=bool(p.security_signals_consent),
     )
 
 
@@ -149,7 +153,9 @@ def set_preferences(
     session: Session = Depends(get_session),
 ) -> PreferencesOut:
     prefs = service.get_preferences(session, user_id)
-    for field, value in body.model_dump(exclude_none=True).items():
+    for field, value in body.model_dump(exclude_unset=True).items():
+        if value is None and field not in ("quiet_hours_start", "quiet_hours_end"):
+            continue  # booleans/language can't be cleared; quiet hours can (null = off)
         setattr(prefs, field, value)
     session.add(prefs)
     session.commit()
@@ -167,20 +173,11 @@ def create_threshold(
     user_id: str = Depends(get_current_user_id),
     session: Session = Depends(get_session),
 ) -> ThresholdOut:
-    request_hash = hashlib.sha256(json.dumps(body.model_dump(mode="json"), sort_keys=True).encode()).hexdigest()
-    if idempotency_key:
-        prior = session.scalar(
-            select(IdempotencyRecord).where(
-                IdempotencyRecord.user_id == user_id,
-                IdempotencyRecord.scope == "spending-thresholds:create",
-                IdempotencyRecord.key == idempotency_key,
-            )
-        )
-        if prior:
-            if prior.request_hash != request_hash:
-                raise _error(409, "idempotency_conflict", "Idempotency-Key reused with a different request body")
-            response.headers["Idempotent-Replayed"] = "true"
-            return ThresholdOut.model_validate(prior.response)
+    scope = "spending-thresholds:create"
+    prior = idempotency.replay(session, user_id, scope, idempotency_key, body)
+    if prior is not None:
+        response.headers["Idempotent-Replayed"] = "true"
+        return ThresholdOut.model_validate(prior)
 
     active = session.scalar(
         select(func.count()).where(SpendingThreshold.user_id == user_id, SpendingThreshold.active.is_(True))
@@ -201,16 +198,7 @@ def create_threshold(
     session.add(t)
     session.flush()
     out = _threshold_out(t)
-    if idempotency_key:
-        session.add(
-            IdempotencyRecord(
-                user_id=user_id,
-                scope="spending-thresholds:create",
-                key=idempotency_key,
-                request_hash=request_hash,
-                response=out.model_dump(mode="json"),
-            )
-        )
+    idempotency.remember(session, user_id, scope, idempotency_key, body, out.model_dump(mode="json"))
     try:
         session.commit()
     except IntegrityError:
@@ -313,3 +301,11 @@ def retry(session: Session = Depends(get_session)) -> dict:
     events = service.process_pending_events(session)
     deliveries = service.retry_failed_deliveries(session)
     return {"events_retried": len(events), "deliveries": deliveries}
+
+
+# Security routes (anomaly alerts, reports, trusted contacts, history) share the /api/v1 prefix.
+from .security_router import router as _security_router  # noqa: E402
+from .security_router import router_internal as _security_internal  # noqa: E402
+
+router.include_router(_security_router)
+router.include_router(_security_internal)

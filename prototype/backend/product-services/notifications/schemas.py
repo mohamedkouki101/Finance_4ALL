@@ -10,6 +10,8 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validato
 # TND: at most 3 decimals (millimes), positive, capped for a low-limit prototype.
 Amount = Annotated[Decimal, Field(gt=0, le=Decimal("1000000"), max_digits=10, decimal_places=3)]
 Category = Annotated[str, Field(max_length=40, pattern=r"^[a-z0-9_]+$")]
+NonNegAmount = Annotated[Decimal, Field(ge=0, le=Decimal("10000000"), max_digits=11, decimal_places=3)]
+HHMM = Annotated[str, Field(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")]
 
 
 class TransactionEvent(BaseModel):
@@ -35,6 +37,13 @@ class TransactionEvent(BaseModel):
     counterparty_label: str | None = Field(default=None, max_length=60)
     source: Literal["fineract", "synthetic", "ussd_simulator"] = "synthetic"
     simulated: bool = True
+    # Optional, only when the wallet provides them (shown as "not provided" otherwise)
+    fee: NonNegAmount | None = None
+    balance_after: NonNegAmount | None = Field(default=None, description="Wallet-provided snapshot, never authoritative")
+    # Optional security signals: used ONLY with the user's consent, stored only as salted hashes
+    device_id: str | None = Field(default=None, max_length=128)
+    location_region: str | None = Field(default=None, max_length=40, description="Coarse region, e.g. governorate")
+    auth_failed_attempts: int | None = Field(default=None, ge=0, le=20)
 
 
 class EventResult(BaseModel):
@@ -105,6 +114,10 @@ class PreferencesIn(BaseModel):
     threshold_alerts: bool | None = None
     push_simulated: bool | None = None
     sms_simulated: bool | None = None
+    lock_screen_details: bool | None = None
+    quiet_hours_start: HHMM | None = None
+    quiet_hours_end: HHMM | None = None
+    security_signals_consent: bool | None = None
 
 
 class PreferencesOut(BaseModel):
@@ -113,8 +126,13 @@ class PreferencesOut(BaseModel):
     threshold_alerts: bool
     push_simulated: bool
     sms_simulated: bool
+    lock_screen_details: bool
+    quiet_hours_start: str | None
+    quiet_hours_end: str | None
+    security_signals_consent: bool
     channels_note: str = (
-        "in_app is functional. push_simulated and sms_simulated are SIMULATED: no message leaves the system."
+        "in_app is functional. push_simulated and sms_simulated are SIMULATED: no message leaves the system. "
+        "Security alerts are always kept in-app and ignore quiet hours."
     )
 
 
@@ -122,6 +140,7 @@ class DeliveryOut(BaseModel):
     channel: str
     status: str
     simulated: bool
+    rendered_text: str | None = None
 
 
 class NotificationOut(BaseModel):
@@ -146,3 +165,127 @@ class NotificationPage(BaseModel):
     page_size: int
     total: int
     unread: int
+
+
+# ------------------------------------------------------------------ security
+class RiskReason(BaseModel):
+    code: str
+    points: int
+    detail: str
+
+
+class RiskCheck(BaseModel):
+    code: str
+    result: Literal["triggered", "passed", "skipped"]
+    note: str | None = None
+
+
+class RiskAssessmentOut(BaseModel):
+    id: str
+    txn_id: str
+    risk_score: int
+    risk_level: Literal["none", "low", "medium", "high"]
+    reasons: list[RiskReason]
+    checks: list[RiskCheck]
+    explanation: str
+    recommended_action: str
+    provider_verification: str
+    rule_version: str
+    user_feedback: str | None
+    assessed_at: datetime
+    disclaimer: str = "Risk indicator from transparent rules, not a fraud verdict. No transaction was blocked."
+
+
+class AlertPage(BaseModel):
+    items: list[RiskAssessmentOut]
+    page: int
+    page_size: int
+    total: int
+
+
+class AlertFeedbackIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    recognized: bool
+    request_freeze: bool = False
+
+
+class FraudReportIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reason: Literal["not_me", "suspicious_message", "lost_phone", "wrong_amount", "other"]
+    txn_id: str | None = Field(default=None, max_length=128)
+    description: str | None = Field(default=None, max_length=500)
+    request_freeze: bool = False
+
+
+class FreezeInfo(BaseModel):
+    requested: bool
+    supported: bool = False
+    message: str
+
+
+class FraudReportOut(BaseModel):
+    id: str
+    reference: str
+    reason: str
+    txn_id: str | None
+    status: str
+    freeze: FreezeInfo
+    support_contact: str
+    next_steps: list[str]
+    simulated: bool
+    created_at: datetime
+
+
+class TrustedContactIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    display_name: str = Field(min_length=1, max_length=60)
+    phone: str = Field(pattern=r"^\+216[0-9]{8}$", description="Tunisian number, +216XXXXXXXX")
+    user_alias: str = Field(default="Votre proche", min_length=1, max_length=40)
+    language: Literal["fr", "ar"] = "fr"
+    events: list[Literal["security_alert_high", "fraud_report"]] = Field(
+        default_factory=lambda: ["security_alert_high", "fraud_report"], min_length=1
+    )
+
+
+class TrustedContactOut(BaseModel):
+    id: str
+    display_name: str
+    phone_masked: str
+    user_alias: str
+    language: str
+    events: list[str]
+    created_at: datetime
+    access_note: str = "Alerts only (simulated SMS). The contact has no account access and sees no amounts."
+
+
+class StatusStep(BaseModel):
+    status: str
+    at: datetime
+    meaning: str
+
+
+class TransactionExplanation(BaseModel):
+    txn_id: str
+    direction: str
+    txn_type: str
+    amount: str
+    amount_display: str
+    currency: str = "TND"
+    fee_display: str | None
+    counterparty: str | None
+    category: str | None
+    balance_after_display: str | None
+    balance_note: str | None
+    occurred_at: datetime
+    current_status: str
+    status_meaning: str
+    timeline: list[StatusStep]
+    missing_fields: list[str]
+    risk: RiskAssessmentOut | None
+    notifications: list[str]
+    source: str
+    simulated: bool
+    data_note: str = "Built from events sent by the wallet integration. The wallet ledger remains the source of truth."
