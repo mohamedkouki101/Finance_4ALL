@@ -33,6 +33,7 @@ class LearnerProfile(Base):
     user_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     language: Mapped[str] = mapped_column(String(2), default="fr")
     onboarding_state: Mapped[str] = mapped_column(String(24), default="new")
+    nudges_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 
@@ -212,3 +213,29 @@ class GoalEntry(Base):
     idempotency_key: Mapped[str | None] = mapped_column(String(128))
     request_hash: Mapped[str | None] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class NudgeDismissal(Base):
+    """A suggestion the user dismissed; that key is never suggested again."""
+
+    __tablename__ = "aut_nudge_dismissals"
+    __table_args__ = (UniqueConstraint("user_id", "nudge_key", name="uq_aut_nudge_dismissal"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    nudge_key: Mapped[str] = mapped_column(String(128))
+    dismissed_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class SelfReport(Base):
+    """The user's own weekly check-in (self-reported behaviour, one row per ISO week)."""
+
+    __tablename__ = "aut_self_reports"
+    __table_args__ = (UniqueConstraint("user_id", "week_start", name="uq_aut_self_report_week"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    week_start: Mapped[date] = mapped_column(Date)
+    answers: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)

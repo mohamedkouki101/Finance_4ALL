@@ -48,4 +48,26 @@ CREATE TABLE IF NOT EXISTS aut_goal_entries (
 CREATE INDEX IF NOT EXISTS ix_aut_goal_entries_goal_id ON aut_goal_entries (goal_id);
 CREATE INDEX IF NOT EXISTS ix_aut_goal_entries_user_id ON aut_goal_entries (user_id);
 
+ALTER TABLE aut_learner_profiles ADD COLUMN IF NOT EXISTS nudges_enabled BOOLEAN NOT NULL DEFAULT TRUE;
+
+CREATE TABLE IF NOT EXISTS aut_nudge_dismissals (
+    id            VARCHAR(36)  PRIMARY KEY,
+    user_id       VARCHAR(64)  NOT NULL,
+    nudge_key     VARCHAR(128) NOT NULL,                     -- e.g. explain_mistakes:<attempt id>
+    dismissed_at  TIMESTAMP    NOT NULL,
+    CONSTRAINT uq_aut_nudge_dismissal UNIQUE (user_id, nudge_key)
+);
+CREATE INDEX IF NOT EXISTS ix_aut_nudge_dismissals_user_id ON aut_nudge_dismissals (user_id);
+
+CREATE TABLE IF NOT EXISTS aut_self_reports (
+    id          VARCHAR(36)  PRIMARY KEY,                    -- self-reported behaviour, one row per ISO week
+    user_id     VARCHAR(64)  NOT NULL,
+    week_start  DATE         NOT NULL,                       -- Monday
+    answers     JSON         NOT NULL,                       -- {tracked_spending, kept_budget, set_aside, checked_offer}
+    created_at  TIMESTAMP    NOT NULL,
+    updated_at  TIMESTAMP    NOT NULL,
+    CONSTRAINT uq_aut_self_report_week UNIQUE (user_id, week_start)
+);
+CREATE INDEX IF NOT EXISTS ix_aut_self_reports_user_id ON aut_self_reports (user_id);
+
 COMMIT;

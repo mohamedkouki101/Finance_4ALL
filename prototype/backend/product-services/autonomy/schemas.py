@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Language = Literal["fr", "ar", "tn"]
 
@@ -14,7 +14,14 @@ class Strict(BaseModel):
 
 
 class ProfileUpdate(Strict):
-    language: Language
+    language: Language | None = None
+    nudges_enabled: bool | None = None
+
+    @model_validator(mode="after")
+    def _not_empty(self):
+        if self.language is None and self.nudges_enabled is None:
+            raise ValueError("give language or nudges_enabled")
+        return self
 
 
 class ProfileOut(BaseModel):
@@ -22,6 +29,7 @@ class ProfileOut(BaseModel):
     language: Language
     language_experimental: bool
     onboarding_state: str
+    nudges_enabled: bool
     stages: dict[str, str]
 
 

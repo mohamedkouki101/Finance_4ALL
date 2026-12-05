@@ -12,6 +12,7 @@ from . import consent as consent_svc
 from . import goals as goals_svc
 from . import lab as lab_svc
 from . import learning as learning_svc
+from . import nudges as nudges_svc
 from . import recommendations as reco_svc
 from .auth import get_current_user_id
 from .content import load_content
@@ -33,7 +34,8 @@ Db = Depends(get_session)
 def _profile_out(session: Session, user_id: str) -> ProfileOut:
     profile = consent_svc.get_or_create_profile(session, user_id)
     return ProfileOut(user_id=user_id, language=profile.language, language_experimental=profile.language == "tn",
-                      onboarding_state=profile.onboarding_state, stages=current_stages(session, user_id))
+                      onboarding_state=profile.onboarding_state, nudges_enabled=profile.nudges_enabled,
+                      stages=current_stages(session, user_id))
 
 
 @router.get("/me", response_model=ProfileOut)
@@ -43,7 +45,10 @@ def get_me(user_id: str = UserId, session: Session = Db) -> ProfileOut:
 
 @router.patch("/me", response_model=ProfileOut)
 def patch_me(body: ProfileUpdate, user_id: str = UserId, session: Session = Db) -> ProfileOut:
-    consent_svc.set_language(session, user_id, body.language)
+    if body.language is not None:
+        consent_svc.set_language(session, user_id, body.language)
+    if body.nudges_enabled is not None:
+        nudges_svc.set_enabled(session, user_id, body.nudges_enabled)
     return _profile_out(session, user_id)
 
 
@@ -243,3 +248,14 @@ def lab_preview(body: LabPreview, user_id: str = UserId, session: Session = Db) 
 @router.post("/lab/compare")
 def lab_compare(body: LabCompare, user_id: str = UserId, session: Session = Db) -> dict:
     return lab_svc.compare(session, user_id, body.scenario_id, body.options, body.event_ids, body.simulation_id)
+
+
+# --- Nudges (deterministic suggestions, dismissible, can be turned off in PATCH /me) ----------------
+@router.get("/nudges")
+def nudges_list(user_id: str = UserId, session: Session = Db) -> list[dict]:
+    return nudges_svc.list_nudges(session, user_id)
+
+
+@router.post("/nudges/{key}/dismiss")
+def nudges_dismiss(key: str, user_id: str = UserId, session: Session = Db) -> dict:
+    return nudges_svc.dismiss(session, user_id, key)
