@@ -90,3 +90,39 @@ def compare(session: Session, user_id: str, scenario_id: str, options: list[dict
         best = (max(ranked, key=lambda vi: (vi[0], -vi[1])) if goal == "max" else min(ranked))[1]
     return {"results": results, "highlights": [{"metric": metric, "goal": goal, "best_index": best,
                                                 "values": values}]}
+
+
+
+# --- Season replay: change month N onward on a copy, see both timelines. Nothing saved. ----------------
+
+def season_replay(session: Session, user_id: str, run_id: str, from_month: int, decisions: list[dict]) -> dict:
+    from . import seasons
+    from .content import get_season, season_params
+    from .simulation.engines import season as engine
+
+    run = seasons.get_run(session, user_id, run_id)
+    if run.independent:
+        raise api_error(403, "independent_challenge", "An independent season cannot be explored in the lab")
+    if not 1 <= from_month <= run.months_played:
+        raise api_error(422, "invalid_month", "Replay starts from a month you have already played")
+    if not decisions or from_month - 1 + len(decisions) > seasons.MONTHS:
+        raise api_error(422, "invalid_decision", "Give one decision per month to replay, up to month 12")
+    season = get_season(run.season_id)
+    if season.version != run.season_version:
+        raise api_error(409, "season_updated", "This season was updated; start a new run")
+    new = []
+    for offset, d in enumerate(decisions):
+        month = season.months[from_month - 1 + offset]
+        option_id = d.get("option_id")
+        if not any(o.id == option_id for o in month.event.options):
+            raise api_error(422, "invalid_decision", f"Unknown option for month {month.month}")
+        new.append({"option_id": option_id, "set_aside": seasons.parse_set_aside(d.get("set_aside", 0))})
+    params = season_params(season)
+    original = engine.run(params, {"months": run.decisions})
+    replayed = engine.run(params, {"months": [*run.decisions[:from_month - 1], *new]})
+    metric, goal, read = METRICS["season"]
+    return {"run_id": run.id, "from_month": from_month,
+            "original": {"months": original["months"], "summary": original["summary"]},
+            "replay": {"months": replayed["months"], "summary": replayed["summary"]},
+            "highlight": {"metric": metric, "goal": goal, "values": [read(original), read(replayed)]},
+            "saved": False, "data_label": "fictional", "engine_version": ENGINE_VERSION}

@@ -135,3 +135,14 @@ class SeasonPredictionIn(Strict):
     option_id: str = Field(min_length=1, max_length=64)
     set_aside: str | int
     answer: Literal["yes", "no"]
+
+
+class SeasonReplayDecision(Strict):
+    option_id: str = Field(min_length=1, max_length=64)
+    set_aside: str | int = 0
+
+
+class SeasonReplayIn(Strict):
+    run_id: str = Field(min_length=1, max_length=36)
+    from_month: int = Field(ge=1, le=12)
+    decisions: list[SeasonReplayDecision] = Field(min_length=1, max_length=12)

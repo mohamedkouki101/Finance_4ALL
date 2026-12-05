@@ -23,7 +23,7 @@ from .db import get_session
 from .errors import api_error
 from .progression import current_stages, get_progress
 from .schemas import (AnswersIn, AssessmentStart, ConsentIn, ConsentOut, MentorChatIn, ProfileOut, ProfileUpdate,
-                      CategoryCorrection, GoalEntryIn, GoalIn, GoalUpdate, LabCompare, LabPreview, RecommendationAction, SeasonMonthIn, SeasonPredictionIn, SelfReportIn, SimulationStart, SimulationSubmit)
+                      CategoryCorrection, GoalEntryIn, GoalIn, GoalUpdate, LabCompare, LabPreview, RecommendationAction, SeasonMonthIn, SeasonPredictionIn, SeasonReplayIn, SelfReportIn, SimulationStart, SimulationSubmit)
 from .simulation import service as sim_svc
 from .spending import service as spending_svc
 
@@ -322,3 +322,9 @@ def season_hint(run_id: str, user_id: str = UserId, session: Session = Db) -> di
 @router.post("/season-runs/{run_id}/predictions")
 def season_predict(run_id: str, body: SeasonPredictionIn, user_id: str = UserId, session: Session = Db) -> dict:
     return season_svc.predict(session, user_id, run_id, body.month, body.option_id, body.set_aside, body.answer)
+
+
+@router.post("/lab/season-replay")
+def lab_season_replay(body: SeasonReplayIn, user_id: str = UserId, session: Session = Db) -> dict:
+    return lab_svc.season_replay(session, user_id, body.run_id, body.from_month,
+                                 [d.model_dump() for d in body.decisions])
