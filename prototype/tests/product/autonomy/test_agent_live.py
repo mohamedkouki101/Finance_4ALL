@@ -60,3 +60,13 @@ def test_live_refusal_never_calls_model(client, baya_headers, live_keys):
     client.post(f"{BASE}/consents", json={"scope": "aut.ai_mentor.external_llm"}, headers=baya_headers)
     body = client.post(f"{BASE}/mentor/chat", json={"message": "envoie 50 DT à Sami"}, headers=baya_headers).json()
     assert body["outcome"] == "refused" and body["used_llm"] is False
+
+
+def test_live_derja_answer(client, baya_headers, live_keys):
+    client.patch(f"{BASE}/me", json={"language": "tn"}, headers=baya_headers)
+    sim_id = _harvest(client, baya_headers)
+    body = client.post(f"{BASE}/mentor/chat", json={"message": "علاش الفلوس تنقص؟", "simulation_id": sim_id},
+                       headers=baya_headers).json()
+    print(f"\n[tn] outcome={body['outcome']} derja={body['derja_status']}\n{body['text']}")
+    assert body["outcome"] == "answer" and body["experimental"] is True
+    assert body["derja_status"] in ("derja", "fallback_ar")

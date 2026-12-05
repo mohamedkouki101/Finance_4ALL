@@ -74,7 +74,7 @@ class KeyPool:
 
 
 class _Bound:
-    def __init__(self, owner: "RotatingChatModel", tools: list):
+    def __init__(self, owner: "RotatingChatModel", tools: list | None):
         self._owner, self._tools = owner, tools
 
     def invoke(self, messages, **kwargs):
@@ -82,7 +82,8 @@ class _Bound:
         for index in pool.order():
             model = self._owner.factory(pool.key(index))
             try:
-                return model.bind_tools(self._tools).invoke(messages, **kwargs)
+                runnable = model.bind_tools(self._tools) if self._tools is not None else model
+                return runnable.invoke(messages, **kwargs)
             except Exception as exc:
                 code = _status(exc)
                 if code in RATE_LIMIT:
@@ -103,3 +104,7 @@ class RotatingChatModel:
 
     def bind_tools(self, tools: list) -> _Bound:
         return _Bound(self, list(tools))
+
+    def invoke(self, messages, **kwargs):
+        """Plain chat call without tools (used by the Derja renderer), same rotation and failover."""
+        return _Bound(self, None).invoke(messages, **kwargs)

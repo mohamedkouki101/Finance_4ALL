@@ -15,12 +15,22 @@ REFUSAL = {
           "يمكنني مساعدتك على فحص عرض أو اكتشاف محاولة تحيّل.",
 }
 
+REFUSAL["tn"] = ("ما نجمش نبعث فلوس ولا نخلّص: أنا موجّه للتعلّم برك. "
+                 "باش تبعث ولا تخلّص استعمل شاشة الخلاص في المحفظة متاعك. "
+                 "أما نجم نعاونك تثبّت في عرض ولا تكشف تحيّل.")
+
 HANDOFF = {
     "fr": "Pour vos propres dépenses, votre solde ou vos transactions, demandez au Copilot (onglet Copilot) : "
           "il lit vos données réelles. Ici, je vous aide à apprendre avec des situations d'entraînement.",
     "ar": "لمصاريفك أو رصيدك أو معاملاتك، اسأل المساعد Copilot (تبويب Copilot): "
           "هو يقرأ بياناتك الحقيقية. هنا أساعدك على التعلّم بوضعيات تدريبية.",
 }
+
+HANDOFF["tn"] = ("باش تعرف قدّاش صرفت ولا قدّاش عندك في الحساب، اسأل الـCopilot (تبويب Copilot): "
+                 "هو يقرا المعطيات الحقيقية متاعك. هوني نعاونك تتعلّم بوضعيات تدريب.")
+
+# Shown before the Arabic answer when Derja rendering failed or is not configured.
+DERJA_FALLBACK_NOTE = "ما نجمتش نجاوب بالتونسي توّا، هاذي الإجابة بالعربية:"
 
 OFFLINE = {
     "fr": "Le mentor IA n'est pas disponible pour le moment (mode hors-ligne). "

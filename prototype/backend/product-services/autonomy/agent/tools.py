@@ -52,9 +52,9 @@ def _guard(fn):
 
 
 DATA_NOTES = {
-    ("fictional", "fr"): "Les chiffres de la situation sont fictives (entraînement). Les montants choisis sont la "
-                         "décision de l'apprenant.",
-    ("fictional", "ar"): "أرقام الوضعية خيالية (للتدريب). المبالغ المختارة هي قرار المتعلّم.",
+    ("fictional", "fr"): "Les chiffres de la situation sont fictifs (entraînement) : l'apprenant ne les a pas "
+                         "saisis. Les montants choisis sont la décision de l'apprenant.",
+    ("fictional", "ar"): "أرقام الوضعية خيالية (للتدريب) ولم يُدخلها المتعلّم. المبالغ المختارة هي قرار المتعلّم.",
     ("personal", "fr"): "Les montants de départ ont été saisis par l'apprenant ou viennent de son objectif. "
                         "Les montants choisis sont sa décision.",
     ("personal", "ar"): "المبالغ الأولية أدخلها المتعلّم أو تأتي من هدفه. المبالغ المختارة هي قراره.",

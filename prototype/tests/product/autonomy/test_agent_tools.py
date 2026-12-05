@@ -101,4 +101,4 @@ def test_results_carry_localised_data_note(session):
     assert "خيالية" in out["data_note"]
     out = tools_by_name(session, "baya")["what_if"].invoke(
         {"scenario_id": "harvest_income", "decisions": {"monthly_spend": "200.000"}})
-    assert "fictives" in out["data_note"] and "décision" in out["data_note"]
+    assert "fictifs" in out["data_note"] and "décision" in out["data_note"]
