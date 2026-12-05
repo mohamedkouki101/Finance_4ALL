@@ -92,7 +92,7 @@ def test_assessment_by_dimension_pct(client, baya_headers):
     body = client.post(f"{BASE}/assessments/{a['attempt_id']}/submit", json={"answers": answers},
                        headers=baya_headers).json()
     assert body["by_dimension"]["planning"] == {"correct": 1, "total": 2, "pct": 50}
-    assert body["by_dimension"]["awareness"]["pct"] == 100
+    assert body["by_dimension"]["knowledge"]["pct"] == 100
 
 
 def test_assessment_submit_idempotent(client, baya_headers, session):

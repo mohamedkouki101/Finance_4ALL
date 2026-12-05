@@ -2,7 +2,7 @@
   {
     "id": "a_interest_cost",
     "version": 1,
-    "dimension": "awareness",
+    "dimension": "knowledge",
     "concept_id": "interest_cost",
     "lesson_id": "credit_cost_and_scams",
     "type": "numeric",
@@ -20,7 +20,7 @@
   {
     "id": "b_interest_cost",
     "version": 1,
-    "dimension": "awareness",
+    "dimension": "knowledge",
     "concept_id": "interest_cost",
     "lesson_id": "credit_cost_and_scams",
     "type": "numeric",
@@ -38,7 +38,7 @@
   {
     "id": "a_scam_signs",
     "version": 1,
-    "dimension": "awareness",
+    "dimension": "knowledge",
     "concept_id": "scam_signs",
     "lesson_id": "credit_cost_and_scams",
     "type": "single_choice",
@@ -78,7 +78,7 @@
   {
     "id": "b_scam_signs",
     "version": 1,
-    "dimension": "awareness",
+    "dimension": "knowledge",
     "concept_id": "scam_signs",
     "lesson_id": "credit_cost_and_scams",
     "type": "single_choice",
@@ -350,7 +350,7 @@
   {
     "id": "a_emergency_buffer",
     "version": 1,
-    "dimension": "risk_management",
+    "dimension": "risk_awareness",
     "concept_id": "emergency_buffer",
     "lesson_id": "budget_irregular_income",
     "type": "single_choice",
@@ -390,7 +390,7 @@
   {
     "id": "b_emergency_buffer",
     "version": 1,
-    "dimension": "risk_management",
+    "dimension": "risk_awareness",
     "concept_id": "emergency_buffer",
     "lesson_id": "budget_irregular_income",
     "type": "single_choice",
@@ -430,7 +430,7 @@
   {
     "id": "a_pin_secrecy",
     "version": 1,
-    "dimension": "risk_management",
+    "dimension": "risk_awareness",
     "concept_id": "pin_secrecy",
     "lesson_id": "credit_cost_and_scams",
     "type": "single_choice",
@@ -470,7 +470,7 @@
   {
     "id": "b_pin_secrecy",
     "version": 1,
-    "dimension": "risk_management",
+    "dimension": "risk_awareness",
     "concept_id": "pin_secrecy",
     "lesson_id": "credit_cost_and_scams",
     "type": "single_choice",
@@ -510,7 +510,7 @@
   {
     "id": "a_verify_before_acting",
     "version": 1,
-    "dimension": "independent_judgment",
+    "dimension": "confidence_independence",
     "concept_id": "verify_before_acting",
     "lesson_id": "saving_goals",
     "type": "single_choice",
@@ -550,7 +550,7 @@
   {
     "id": "b_verify_before_acting",
     "version": 1,
-    "dimension": "independent_judgment",
+    "dimension": "confidence_independence",
     "concept_id": "verify_before_acting",
     "lesson_id": "saving_goals",
     "type": "single_choice",
@@ -590,7 +590,7 @@
   {
     "id": "a_tradeoff_reasoning",
     "version": 1,
-    "dimension": "independent_judgment",
+    "dimension": "confidence_independence",
     "concept_id": "tradeoff_reasoning",
     "lesson_id": "saving_goals",
     "type": "single_choice",
@@ -630,7 +630,7 @@
   {
     "id": "b_tradeoff_reasoning",
     "version": 1,
-    "dimension": "independent_judgment",
+    "dimension": "confidence_independence",
     "concept_id": "tradeoff_reasoning",
     "lesson_id": "saving_goals",
     "type": "single_choice",
@@ -670,7 +670,7 @@
   {
     "id": "l_interest_rate_meaning",
     "version": 1,
-    "dimension": "awareness",
+    "dimension": "knowledge",
     "concept_id": "interest_rate",
     "lesson_id": "interest_basics",
     "type": "numeric",
@@ -727,7 +727,7 @@
   {
     "id": "l_fees_count",
     "version": 1,
-    "dimension": "awareness",
+    "dimension": "knowledge",
     "concept_id": "fees_in_cost",
     "lesson_id": "interest_basics",
     "type": "single_choice",
@@ -760,7 +760,7 @@
   {
     "id": "l_debt_ratio",
     "version": 1,
-    "dimension": "risk_management",
+    "dimension": "risk_awareness",
     "concept_id": "repayment_capacity",
     "lesson_id": "debt_management",
     "type": "numeric",
@@ -817,7 +817,7 @@
   {
     "id": "l_new_loan_to_repay",
     "version": 1,
-    "dimension": "risk_management",
+    "dimension": "risk_awareness",
     "concept_id": "debt_spiral",
     "lesson_id": "debt_management",
     "type": "single_choice",
@@ -867,7 +867,7 @@
   {
     "id": "l_buffer_use",
     "version": 1,
-    "dimension": "risk_management",
+    "dimension": "risk_awareness",
     "concept_id": "emergency_use",
     "lesson_id": "emergency_fund",
     "type": "single_choice",
@@ -933,7 +933,7 @@
   {
     "id": "l_code_sharing",
     "version": 1,
-    "dimension": "risk_management",
+    "dimension": "risk_awareness",
     "concept_id": "never_share_code",
     "lesson_id": "protect_my_account",
     "type": "single_choice",
@@ -966,7 +966,7 @@
   {
     "id": "l_duplicate_check",
     "version": 1,
-    "dimension": "independent_judgment",
+    "dimension": "confidence_independence",
     "concept_id": "check_duplicates",
     "lesson_id": "protect_my_account",
     "type": "single_choice",
@@ -999,7 +999,7 @@
   {
     "id": "l_urgency_signal",
     "version": 1,
-    "dimension": "independent_judgment",
+    "dimension": "confidence_independence",
     "concept_id": "urgency_pressure",
     "lesson_id": "protect_my_account",
     "type": "single_choice",
@@ -1082,7 +1082,7 @@
   {
     "id": "l_plan_review",
     "version": 1,
-    "dimension": "independent_judgment",
+    "dimension": "confidence_independence",
     "concept_id": "review_plan",
     "lesson_id": "financial_planning",
     "type": "single_choice",
@@ -1115,7 +1115,7 @@
   {
     "id": "l_categories_purpose",
     "version": 1,
-    "dimension": "awareness",
+    "dimension": "knowledge",
     "concept_id": "spending_categories",
     "lesson_id": "understanding_my_spending",
     "type": "single_choice",
@@ -1148,7 +1148,7 @@
   {
     "id": "l_actual_vs_estimate",
     "version": 1,
-    "dimension": "awareness",
+    "dimension": "knowledge",
     "concept_id": "actual_vs_estimate",
     "lesson_id": "understanding_my_spending",
     "type": "single_choice",

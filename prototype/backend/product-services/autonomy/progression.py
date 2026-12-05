@@ -1,7 +1,8 @@
-"""Capability stages, rules ``progression-v1``. Deterministic; never decided by the LLM.
+"""Capability stages, rules ``progression-v2``. Deterministic; never decided by the LLM.
 
 Per dimension:
-- DISCOVER: any passed knowledge evidence (knowledge check / assessment >= 70 % on that dimension).
+- DISCOVER: any passed knowledge evidence (knowledge check / assessment >= 70 % on that dimension) or any
+            correct prediction ("predict, then run") on that dimension (v2).
 - APPLY:    DISCOVER + passed application evidence from >= 2 DISTINCT scenarios, each with <= 1 hint.
 - MASTER:   APPLY + a passed transfer scenario solved independently (mentor disabled, no hints).
 Stages never go down: a later failure is kept as evidence but does not remove a stage.
@@ -16,7 +17,8 @@ from sqlalchemy.orm import Session
 
 from .models import DIMENSIONS, STAGE_RANK, Attempt, CapabilityEvidence, StageChange
 
-RULE_VERSION = "progression-v1"
+RULE_VERSION = "progression-v2"
+DISCOVER_LAYERS = ("knowledge", "prediction")
 ASSESSMENT_DISCLAIMER = {
     "fr": "Ces résultats mesurent vos réponses dans les exercices. Ils ne prouvent pas un changement dans votre vie financière réelle.",
     "ar": "هذه النتائج تقيس إجاباتك في التمارين. لا تثبت تغييراً في حياتك المالية الحقيقية.",
@@ -26,7 +28,7 @@ ASSESSMENT_DISCLAIMER = {
 def compute_stage(evidence: Iterable) -> tuple[str, list[str]]:
     """Pure: evidence for ONE dimension -> (stage, ids of the evidence that satisfied the rule)."""
     evidence = list(evidence)
-    knowledge = [e for e in evidence if e.layer == "knowledge" and e.passed]
+    knowledge = [e for e in evidence if e.layer in DISCOVER_LAYERS and e.passed]
     if not knowledge:
         return "none", []
     used = [knowledge[0].id]

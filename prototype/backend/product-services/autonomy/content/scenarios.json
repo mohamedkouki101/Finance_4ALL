@@ -6,7 +6,7 @@
     "engine": "income_smoothing",
     "dimensions": [
       "planning",
-      "awareness"
+      "knowledge"
     ],
     "lesson_id": "budget_irregular_income",
     "title": {
@@ -96,8 +96,8 @@
     "engine": "loan_comparison",
     "dimensions": [
       "decision_making",
-      "risk_management",
-      "awareness"
+      "risk_awareness",
+      "knowledge"
     ],
     "lesson_id": "credit_cost_and_scams",
     "title": {
@@ -195,9 +195,9 @@
     "domain": "safety",
     "engine": "scam_spotting",
     "dimensions": [
-      "risk_management",
-      "awareness",
-      "independent_judgment"
+      "risk_awareness",
+      "knowledge",
+      "confidence_independence"
     ],
     "lesson_id": "credit_cost_and_scams",
     "title": {
@@ -319,7 +319,7 @@
     "dimensions": [
       "planning",
       "decision_making",
-      "independent_judgment"
+      "confidence_independence"
     ],
     "lesson_id": "saving_goals",
     "personal": true,
@@ -390,7 +390,7 @@
     "engine": "income_smoothing",
     "dimensions": [
       "planning",
-      "independent_judgment"
+      "confidence_independence"
     ],
     "is_transfer": true,
     "title": {
@@ -463,7 +463,7 @@
     "engine": "loan_comparison",
     "dimensions": [
       "decision_making",
-      "independent_judgment"
+      "confidence_independence"
     ],
     "is_transfer": true,
     "title": {
@@ -552,7 +552,7 @@
     "domain": "safety",
     "engine": "scam_spotting",
     "dimensions": [
-      "risk_management"
+      "risk_awareness"
     ],
     "is_transfer": true,
     "title": {
@@ -663,7 +663,7 @@
     "domain": "credit",
     "engine": "loan_comparison",
     "dimensions": [
-      "awareness"
+      "knowledge"
     ],
     "is_transfer": true,
     "title": {
@@ -851,7 +851,7 @@
     "engine": "budget_plan",
     "dimensions": [
       "planning",
-      "awareness"
+      "knowledge"
     ],
     "lesson_id": "financial_planning",
     "title": {
@@ -941,7 +941,7 @@
     "domain": "risk",
     "engine": "income_smoothing",
     "dimensions": [
-      "risk_management",
+      "risk_awareness",
       "planning"
     ],
     "lesson_id": "emergency_fund",
@@ -1037,8 +1037,8 @@
     "engine": "purchase_options",
     "dimensions": [
       "decision_making",
-      "awareness",
-      "risk_management"
+      "knowledge",
+      "risk_awareness"
     ],
     "lesson_id": "debt_management",
     "title": {
@@ -1145,7 +1145,7 @@
     "engine": "budget_plan",
     "dimensions": [
       "planning",
-      "independent_judgment"
+      "confidence_independence"
     ],
     "is_transfer": true,
     "title": {

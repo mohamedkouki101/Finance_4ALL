@@ -74,7 +74,7 @@ def test_submit_records_application_evidence(client, baya_headers, session):
     body = r.json()
     assert body["passed"] is True and body["outputs"]["first_shortfall_month"] is None
     assert body["outputs"]["max_safe_monthly_spend"] == 150000
-    assert evidence_count(session) == 2  # planning + awareness
+    assert evidence_count(session) == 2  # planning + knowledge
 
 
 def test_failed_decision_explained(client, baya_headers):

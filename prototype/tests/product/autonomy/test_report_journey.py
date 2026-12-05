@@ -118,16 +118,16 @@ def test_journey_challenge_locked_until_apply(client, baya_headers, session):
         assert kinds == ["lesson", "practice", "explain", "challenge"]
         assert f["steps"][-1]["status"] == "locked"
         assert f["steps"][0]["status"] == "current"
-    for dim in ("awareness", "decision_making", "planning", "risk_management"):
+    for dim in ("knowledge", "decision_making", "planning", "risk_awareness"):
         stage(session, "baya", dim, "apply")
     j = client.get(f"{BASE}/journey", headers=baya_headers).json()
-    assert [f["dimension"] for f in j["focus"]] == ["independent_judgment", "awareness"]
-    awareness = j["focus"][1]
-    assert awareness["stage"] == "apply" and awareness["steps"][-1]["status"] != "locked"
+    assert [f["dimension"] for f in j["focus"]] == ["confidence_independence", "knowledge"]
+    knowledge = j["focus"][1]
+    assert knowledge["stage"] == "apply" and knowledge["steps"][-1]["status"] != "locked"
 
 
 def test_journey_marks_done_steps(client, baya_headers, session):
-    for dim in ("awareness", "decision_making", "risk_management", "independent_judgment"):
+    for dim in ("knowledge", "decision_making", "risk_awareness", "confidence_independence"):
         stage(session, "baya", dim, "master")
     pass_lesson(client, baya_headers, "budget_irregular_income")
     passing_sim(client, baya_headers, explanation="Je garde une part pour les mois sans travail.")

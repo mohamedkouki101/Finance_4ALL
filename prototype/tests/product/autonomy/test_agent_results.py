@@ -92,8 +92,8 @@ def test_attempt_id_other_user_404(client, baya_headers, amine_headers):
 def test_levels_in_prompt():
     from autonomy.agent.prompts import system_prompt
 
-    text = system_prompt("fr", "explain", levels={"planning": "none", "awareness": "master"})
-    assert "planning: none" in text and "awareness: master" in text
+    text = system_prompt("fr", "explain", levels={"planning": "none", "knowledge": "master"})
+    assert "planning: none" in text and "knowledge: master" in text
     assert "everyday words" in text and "challenge question" in text
 
 

@@ -274,10 +274,10 @@ T.tn = Object.assign({}, T.ar, {
 });
 
 export const DIM = {
-  fr: { awareness: "Repérer les pièges", decision_making: "Choisir entre options", planning: "Planifier son argent",
-        risk_management: "Se protéger des risques", independent_judgment: "Juger par soi-même" },
-  ar: { awareness: "اكتشاف الفخاخ", decision_making: "الاختيار بين البدائل", planning: "تخطيط المال",
-        risk_management: "الحماية من المخاطر", independent_judgment: "الحكم المستقل" },
+  fr: { knowledge: "Connaissances", decision_making: "Prise de décision", planning: "Planification",
+        risk_awareness: "Conscience des risques", confidence_independence: "Confiance et autonomie" },
+  ar: { knowledge: "المعارف", decision_making: "اتخاذ القرار", planning: "التخطيط",
+        risk_awareness: "الوعي بالمخاطر", confidence_independence: "الثقة والاستقلالية" },
 };
 DIM.tn = DIM.ar;
 export const STAGE = {

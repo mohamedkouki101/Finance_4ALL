@@ -33,7 +33,7 @@ def test_stale_simulation_submit_replays(client, baya_headers, session):
         assert first.status_code == 200
         second = submit_simulation(racer, "baya", sim["simulation_id"], body["decisions"], [], "k-sim")
     assert second == first.json()
-    assert evidence_count(session) == 2  # planning + awareness, once
+    assert evidence_count(session) == 2  # planning + knowledge, once
 
 
 def test_stale_assessment_submit_replays(client, baya_headers, session):

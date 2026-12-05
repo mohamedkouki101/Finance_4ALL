@@ -13,7 +13,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base
 
-DIMENSIONS = ("awareness", "decision_making", "planning", "risk_management", "independent_judgment")
+DIMENSIONS = ("knowledge", "decision_making", "planning", "risk_awareness", "confidence_independence")
 STAGES = ("none", "discover", "apply", "master")
 STAGE_RANK = {s: i for i, s in enumerate(STAGES)}
 LANGUAGES = ("fr", "ar", "tn")
@@ -57,7 +57,7 @@ class Attempt(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     user_id: Mapped[str] = mapped_column(String(64), index=True)
-    kind: Mapped[str] = mapped_column(String(16))  # lesson_check | assessment | simulation
+    kind: Mapped[str] = mapped_column(String(16))  # lesson_check | assessment | simulation | season
     content_id: Mapped[str] = mapped_column(String(64))
     content_version: Mapped[int] = mapped_column(Integer, default=1)
     assessment_form: Mapped[str | None] = mapped_column(String(16))
@@ -146,6 +146,7 @@ class Recommendation(Base):
     status: Mapped[str] = mapped_column(String(12), default="open")  # open | dismissed | snoozed | done | expired
     snoozed_until: Mapped[datetime | None] = mapped_column(DateTime)
     rule_version: Mapped[str] = mapped_column(String(32))
+    detail: Mapped[dict | None] = mapped_column(JSON)  # {"fr", "ar"}: what was observed (reco-v3)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 
@@ -239,3 +240,57 @@ class SelfReport(Base):
     answers: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class SeasonRun(Base):
+    """One play-through of a fictional season. States are recomputed by the engine; stored for reading."""
+
+    __tablename__ = "aut_season_runs"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    attempt_id: Mapped[str] = mapped_column(ForeignKey("aut_attempts.id", ondelete="CASCADE"), unique=True)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    season_id: Mapped[str] = mapped_column(String(64))
+    season_version: Mapped[int] = mapped_column(Integer)
+    independent: Mapped[bool] = mapped_column(Boolean, default=False)
+    decisions: Mapped[list] = mapped_column(JSON, default=list)     # [{option_id, set_aside, assisted}]
+    states: Mapped[list] = mapped_column(JSON, default=list)        # engine month states
+    months_played: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(12), default="in_progress")  # in_progress | completed
+    assisted_months: Mapped[list] = mapped_column(JSON, default=list)
+    hints_by_month: Mapped[dict] = mapped_column(JSON, default=dict)
+    month_keys: Mapped[dict] = mapped_column(JSON, default=dict)    # {month: {key, hash, result}}
+    engine_version: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
+class Prediction(Base):
+    """A "predict, then run" answer, checked against the engine when given. Learning data only."""
+
+    __tablename__ = "aut_predictions"
+    __table_args__ = (UniqueConstraint("attempt_id", "month", name="uq_aut_prediction_month"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    attempt_id: Mapped[str] = mapped_column(ForeignKey("aut_attempts.id", ondelete="CASCADE"), index=True)
+    run_id: Mapped[str | None] = mapped_column(String(36))
+    month: Mapped[int | None] = mapped_column(Integer)
+    content_id: Mapped[str] = mapped_column(String(64))
+    kind: Mapped[str] = mapped_column(String(32))
+    decision: Mapped[dict] = mapped_column(JSON, default=dict)
+    answer: Mapped[dict] = mapped_column(JSON)        # {"value": ...}
+    expected: Mapped[dict] = mapped_column(JSON)      # {"value": ...}
+    correct: Mapped[bool] = mapped_column(Boolean)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class SelfCheck(Base):
+    """Confidence self-check (self-reported, not a validated scale). Never evidence, never a stage."""
+
+    __tablename__ = "aut_self_checks"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    answers: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

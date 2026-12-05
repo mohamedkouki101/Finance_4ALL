@@ -1,4 +1,7 @@
-"""Append-only capability evidence. Every record re-evaluates the dimension's stage."""
+"""Append-only capability evidence. Every record re-evaluates the dimension's stage.
+
+Layers: knowledge | application | transfer | prediction (a checked "predict, then run" answer).
+"""
 from __future__ import annotations
 
 from sqlalchemy.orm import Session

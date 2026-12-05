@@ -102,7 +102,7 @@ def test_stage_change_stores_rule_and_evidence_ids(session, make_attempt):
 
     e = ev(session, make_attempt("budget_irregular_income", kind="lesson_check"), layer="knowledge")
     row = session.scalar(select(StageChange).where(StageChange.user_id == "baya"))
-    assert row.rule_version == "progression-v1"
+    assert row.rule_version == "progression-v2"
     assert row.from_stage == "none" and row.to_stage == "discover"
     assert row.evidence_ids == [e.id]
 
@@ -124,7 +124,7 @@ def test_progress_baseline_vs_latest(client, baya_headers, session, make_attempt
     from autonomy.models import utcnow
 
     pct = lambda p: {d: {"correct": 0, "total": 2, "pct": p} for d in  # noqa: E731
-                     ("awareness", "decision_making", "planning", "risk_management", "independent_judgment")}
+                     ("knowledge", "decision_making", "planning", "risk_awareness", "confidence_independence")}
     make_attempt("baseline_a", kind="assessment", assessment_form="baseline_a", result={"by_dimension": pct(50)},
                  submitted_at=utcnow() - timedelta(days=20))
     make_attempt("baseline_b", kind="assessment", assessment_form="baseline_b", result={"by_dimension": pct(100)},

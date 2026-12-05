@@ -6,7 +6,7 @@
     "dimensions": [
       "planning",
       "decision_making",
-      "risk_management"
+      "risk_awareness"
     ],
     "concept_ids": [
       "smooth_irregular_income",
@@ -48,7 +48,7 @@
     "domain": "saving",
     "dimensions": [
       "planning",
-      "independent_judgment"
+      "confidence_independence"
     ],
     "concept_ids": [
       "goal_timeline",
@@ -89,9 +89,9 @@
     "version": 1,
     "domain": "credit_and_safety",
     "dimensions": [
-      "awareness",
+      "knowledge",
       "decision_making",
-      "risk_management"
+      "risk_awareness"
     ],
     "concept_ids": [
       "interest_cost",
@@ -131,9 +131,9 @@
   {
     "id": "interest_basics",
     "version": 1,
-    "domain": "awareness",
+    "domain": "knowledge",
     "dimensions": [
-      "awareness",
+      "knowledge",
       "decision_making"
     ],
     "concept_ids": [
@@ -176,7 +176,7 @@
     "domain": "decision_making",
     "dimensions": [
       "decision_making",
-      "risk_management"
+      "risk_awareness"
     ],
     "concept_ids": [
       "repayment_capacity",
@@ -215,9 +215,9 @@
   {
     "id": "emergency_fund",
     "version": 1,
-    "domain": "risk_management",
+    "domain": "risk_awareness",
     "dimensions": [
-      "risk_management",
+      "risk_awareness",
       "planning"
     ],
     "concept_ids": [
@@ -257,10 +257,10 @@
   {
     "id": "protect_my_account",
     "version": 1,
-    "domain": "risk_management",
+    "domain": "risk_awareness",
     "dimensions": [
-      "risk_management",
-      "independent_judgment"
+      "risk_awareness",
+      "confidence_independence"
     ],
     "concept_ids": [
       "never_share_code",
@@ -302,7 +302,7 @@
     "domain": "planning",
     "dimensions": [
       "planning",
-      "independent_judgment"
+      "confidence_independence"
     ],
     "concept_ids": [
       "plan_by_months",
@@ -341,9 +341,9 @@
   {
     "id": "understanding_my_spending",
     "version": 1,
-    "domain": "awareness",
+    "domain": "knowledge",
     "dimensions": [
-      "awareness",
+      "knowledge",
       "planning"
     ],
     "concept_ids": [
