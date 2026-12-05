@@ -1,7 +1,7 @@
 """Deterministic guards around the LLM. They run outside the model and cannot be talked out of.
 
-pre_guard: money actions are refused, questions about the user's own spending/balance go to the
-Copilot (another team's feature). grounding_ok: every number in a reply must come from a tool
+pre_guard: money actions are refused; questions about the user's own spending/balance are flagged
+"own_money" so the graph can require the wallet-data consent first. grounding_ok: every number in a reply must come from a tool
 result or the user's own message (a few tiny counts are tolerated).
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ import re
 from decimal import Decimal, InvalidOperation
 from typing import Literal
 
-Verdict = Literal["ok", "refuse_money_action", "handoff_copilot"]
+Verdict = Literal["ok", "refuse_money_action", "own_money"]
 
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 
@@ -41,7 +41,7 @@ def pre_guard(message: str) -> Verdict:
     if MONEY_ACTION.search(text):
         return "refuse_money_action"
     if OWN_SPENDING.search(text):
-        return "handoff_copilot"
+        return "own_money"
     return "ok"
 
 

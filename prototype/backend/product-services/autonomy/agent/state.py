@@ -6,7 +6,7 @@ from typing import Annotated, Literal, TypedDict
 from langchain_core.messages import AnyMessage
 from langgraph.graph.message import add_messages
 
-Outcome = Literal["answer", "refused", "handoff", "fallback"]
+Outcome = Literal["answer", "refused", "consent_needed", "fallback"]
 
 
 class MentorState(TypedDict, total=False):
@@ -20,4 +20,5 @@ class MentorState(TypedDict, total=False):
     answer: str
     fallback_text: str
     refusal_text: str
-    handoff_text: str
+    consent_text: str
+    money_allowed: bool

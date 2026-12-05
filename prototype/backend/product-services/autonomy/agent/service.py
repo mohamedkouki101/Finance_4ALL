@@ -23,11 +23,13 @@ from ..progression import current_stages
 from ..simulation import service as sim_svc
 from . import derja, templates
 from .graph import build_graph
+from .guards import pre_guard
 from .keys import KeyPool, RotatingChatModel
 from .prompts import system_prompt
 from .tools import build_tools
 
 LLM_SCOPE = "aut.ai_mentor.external_llm"
+MONEY_SCOPE = "aut.personalize.spending_summary"
 PROVIDER = "groq"
 
 # In-process conversation memory keyed by user + conversation. Resets on restart (documented limit).
@@ -75,6 +77,12 @@ def mentor_status(session: Session, user_id: str) -> dict:
 
 def _fallback(session: Session, user_id: str, req: MentorChatIn, lang: str, consent: bool) -> tuple[str, list]:
     labels: list[str] = []
+    if pre_guard(req.message) == "own_money" and has_consent(session, user_id, MONEY_SCOPE):
+        from ..spending import service as money
+
+        labels.append("simulated")
+        prefix = "" if consent else templates.NO_CONSENT[lang]
+        return prefix + templates.money_summary_text(lang, money.spending_summary(session, user_id, "month", 0)), labels
     if req.attempt_id:
         feedback = results.attempt_feedback(session, user_id, req.attempt_id, lang)
         prefix = "" if consent else templates.NO_CONSENT[lang]
@@ -120,14 +128,15 @@ def run_mentor(session: Session, user_id: str, req: MentorChatIn) -> dict:
         {"messages": [HumanMessage(req.message)], "user_message": req.message, "tool_results": [],
          "tools_called": [], "tool_rounds": 0, "guard_failures": 0, "outcome": None, "answer": "",
          "fallback_text": fallback_text, "refusal_text": templates.REFUSAL[lang],
-         "handoff_text": templates.HANDOFF[lang]},
+         "consent_text": templates.NEED_SPENDING_CONSENT[lang],
+         "money_allowed": has_consent(session, user_id, MONEY_SCOPE)},
         config={"configurable": {"thread_id": thread_key(user_id, conversation_id)}, "recursion_limit": 40},
     )
     outcome = final["outcome"]
     text, language_rendered, derja_status = final["answer"], lang, None
     if language == "tn":  # experimental Derja: fixed texts for guards, renderer + number check otherwise
-        if outcome in ("refused", "handoff"):
-            text = (templates.REFUSAL if outcome == "refused" else templates.HANDOFF)["tn"]
+        if outcome in ("refused", "consent_needed"):
+            text = (templates.REFUSAL if outcome == "refused" else templates.NEED_SPENDING_CONSENT)["tn"]
             language_rendered, derja_status = "tn", "template"
         else:
             # The renderer may call an external LLM: same consent as the mentor, or no rendering at all.
