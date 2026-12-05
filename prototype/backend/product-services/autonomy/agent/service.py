@@ -112,7 +112,7 @@ def run_mentor(session: Session, user_id: str, req: MentorChatIn) -> dict:
     if req.season_run_id:
         from .. import seasons
 
-        seasons.mark_month_assisted(session, user_id, req.season_run_id)  # 404 not owner, 403 independent
+        seasons.mark_month_assisted(session, user_id, req.season_run_id, req.season_month)  # 404, 403 independent
     if req.lesson_id:
         try:
             get_lesson(req.lesson_id)

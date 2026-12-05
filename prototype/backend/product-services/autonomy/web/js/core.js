@@ -288,6 +288,8 @@ Object.assign(T.fr, {
   noGrowth: "Jouez la même saison deux fois pour voir votre évolution.",
   selfCheckTitle: "Votre confiance (ce que vous en pensez)", selfCheckScale: ["Pas du tout", "Un peu", "Moyennement", "Plutôt", "Tout à fait"],
   selfCheckDone: "Merci. Cela ne change pas votre progression.", selfCheckNext: "Prochaine question de confiance dans quelques jours.",
+  previewAfterPredict: "Répondez à la question de prédiction (ou passez-la) pour voir l'aperçu.",
+  predLock: "Valider ma prédiction", predMonth: "Mois (0 = jamais)",
   ruleTry: "Essayer dans le labo", ruleLabel: "La règle d'or", storyLabel: "L'histoire",
   yourSeason: "Votre saison",
 });
@@ -318,6 +320,8 @@ Object.assign(T.ar, {
   noGrowth: "العب نفس الموسم مرتين لترى تطورك.",
   selfCheckTitle: "ثقتك (رأيك الشخصي)", selfCheckScale: ["إطلاقًا", "قليلًا", "متوسط", "إلى حدّ ما", "تمامًا"],
   selfCheckDone: "شكرًا. هذا لا يغيّر تقدّمك.", selfCheckNext: "سؤال الثقة القادم بعد بضعة أيام.",
+  previewAfterPredict: "أجب عن سؤال التوقّع (أو تخطَّه) لترى المعاينة.",
+  predLock: "ثبّت توقّعي", predMonth: "الشهر (0 = أبدًا)",
   ruleTry: "جرّب في المختبر", ruleLabel: "القاعدة الذهبية", storyLabel: "القصة",
   yourSeason: "موسمك",
 });

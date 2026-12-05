@@ -80,6 +80,9 @@ function predictionPanel(question, onAnswer) {
 function monthForm(view) {
   const card = view.current_card;
   const m = card.month;
+  // The mentor marks a month assisted only while its card is the one shown; after the reveal, shownMonth stays m
+  // (already played), so a reflect question does not mark the next, unseen month.
+  if (state.openSeason) state.openSeason.shownMonth = m;
   const form = h("form", { class: "sn-month" },
     h("h2", {}, t().monthCard(m, txt(card.label))),
     kv([[t().income, money(card.income)], [t().costs, `${money(card.fixed_costs)} + ${money(card.essentials)}`],

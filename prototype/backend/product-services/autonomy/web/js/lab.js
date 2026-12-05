@@ -148,6 +148,7 @@ function renderSimulation(sim, params) {
   async function runPreview() {
     const { decisions, complete, events } = collectDecisions(form, sim);
     if (!complete) { previewBox.replaceChildren(h("h2", {}, t().preview), h("p", { class: "muted" }, t().previewEmpty)); return; }
+    if (!prediction.revealed) { previewBox.replaceChildren(h("h2", {}, t().preview), h("p", { class: "muted" }, t().previewAfterPredict)); return; }
     const mine = ++seq;
     try {
       const r = await api("/lab/preview", { method: "POST", body: { scenario_id: sim.scenario_id, decisions, event_ids: events, ...personalId } });
@@ -192,6 +193,29 @@ function renderSimulation(sim, params) {
     });
   }
 
+  // "Predict, then run": asked after the decision, before the preview/result; locked once the preview shows.
+  const prediction = { revealed: !sim.prediction, answer: null, box: null };
+  if (sim.prediction) {
+    const lock = () => {
+      prediction.revealed = true;
+      prediction.box.querySelectorAll("input, button").forEach((x) => { x.disabled = true; });
+      if (lab) runPreview();
+    };
+    const field = sim.prediction.kind === "engine_passed"
+      ? h("div", { class: "form-actions" }, [["yes", t().yes], ["no", t().no]].map(([v, label]) =>
+        h("label", { class: "choice" }, h("input", { type: "radio", name: "__prediction", value: v,
+          onchange: () => { prediction.answer = v; } }), h("span", {}, label))))
+      : h("label", { class: "amount" }, h("span", {}, t().predMonth),
+        h("input", { type: "number", name: "__prediction", min: 0, max: 12, step: 1, inputmode: "numeric",
+          oninput: (ev) => { prediction.answer = ev.target.value === "" ? null : Number(ev.target.value); } }));
+    prediction.box = h("fieldset", { class: "notice sn-predict" }, h("legend", {}, t().predictTitle),
+      h("p", {}, txt(sim.prediction.question)), field,
+      h("div", { class: "form-actions" },
+        h("button", { type: "button", onclick: () => { if (prediction.answer !== null) lock(); } }, t().predLock),
+        h("button", { type: "button", class: "quiet", onclick: () => { prediction.answer = null; lock(); } }, t().skip)));
+    form.append(prediction.box);
+  }
+
   form.append(h("fieldset", {}, h("legend", {}, t().reasons),
     sim.reasons.map((r) => h("label", { class: "choice" }, h("input", { type: "checkbox", name: "__reason", value: r.id }), h("span", {}, txt(r.text))))));
   const explanation = h("textarea", { name: "__explanation", rows: 3, maxlength: 600, id: "lab-explanation" });
@@ -225,7 +249,8 @@ function renderSimulation(sim, params) {
     const text = String(fd.get("__explanation") || "").trim();
     try {
       const r = await api(`/simulations/${sim.simulation_id}/submit`, { method: "POST",
-        body: { decisions, reason_ids: fd.getAll("__reason"), event_ids: events, ...(text ? { explanation: text } : {}) },
+        body: { decisions, reason_ids: fd.getAll("__reason"), event_ids: events, ...(text ? { explanation: text } : {}),
+          ...(prediction.answer !== null ? { prediction_answer: prediction.answer } : {}) },
         headers: { "Idempotency-Key": key } });
       out.replaceChildren(renderResult(r, sim));
       form.querySelectorAll("button, input, textarea").forEach((b) => (b.disabled = true));
@@ -240,7 +265,9 @@ function renderSimulation(sim, params) {
 }
 
 function renderResult(r, sim) {
-  const parts = [h("h2", {}, r.passed ? t().passed : t().failed), renderOutputs(r.engine, r.outputs, sim)];
+  const parts = [h("h2", {}, r.passed ? t().passed : t().failed),
+    r.prediction ? h("p", {}, h("strong", {}, r.prediction.correct ? t().predRight : t().predWrong)) : null,
+    renderOutputs(r.engine, r.outputs, sim)].filter(Boolean);
   if (r.reason_feedback?.length) {
     const reasons = Object.fromEntries(sim.reasons.map((x) => [x.id, x.text]));
     parts.push(h("ul", { class: "rows" }, r.reason_feedback.map((f) =>

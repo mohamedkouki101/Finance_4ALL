@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from . import growth
 from .consent import has_consent
-from .content import get_scenario, load_content
+from .content import load_content
 from .errors import api_error
 from .models import DIMENSIONS, STAGE_RANK, Attempt, CapabilityEvidence, SelfReport, utcnow
 from .progression import ASSESSMENT_DISCLAIMER, get_progress
@@ -43,9 +43,12 @@ def _first_passes(session: Session, user_id: str, layer: str, ids: set[str] | No
 
 def _decision_quality(attempts: list[Attempt]) -> dict:
     out: dict[str, dict] = {}
+    scenarios = load_content().scenarios
     for a in attempts:
         result = a.result or {}
-        scenario = get_scenario(result.get("scenario_id") or a.content_id)
+        scenario = scenarios.get(result.get("scenario_id") or a.content_id)
+        if scenario is None:  # content removed since (history kept by aut_003): not counted
+            continue
         best = sum(r.weight for r in scenario.reasons if r.weight > 0) or 1
         score = round(max(0, result.get("reasons_score", 0)) / best, 2)
         row = out.setdefault(scenario.domain, {"first_score": score, "latest_score": score, "attempts": 0,

@@ -54,7 +54,7 @@ dimension 4 not merged (still a separate step).
 - Baseline before the work: **362 passed, 5 skipped** (the brief said 345; a later commit had added tests).
 - After each task the full suite ran green (ledger in `.superpowers/sdd/autonomy-season-plan/progress.md`,
   git-ignored): 382 → 399 → 407 → 433 → 451 → 458 → 469 → 480 → 494 → 507 → 510 → 519.
-- Final (commit `6bb92fa`): **519 passed, 5 skipped** (the 5 are the opt-in live Groq tests, `AUTONOMY_LIVE=1`).
+- Final after the task plan (commit `6bb92fa`): **519 passed, 5 skipped**; after the review fixes: see below (the 5 are the opt-in live Groq tests, `AUTONOMY_LIVE=1`).
 - New test files: `test_season_engine.py`, `test_season_content.py`, `test_dimensions_v2.py`,
   `test_season_api.py`, `test_predictions.py`, `test_season_lab.py`, `test_mistakes_reco.py`,
   `test_agent_season.py`, `test_growth_story.py`, `test_content_v2.py`; season cases added to
@@ -78,6 +78,35 @@ Run (from `prototype/`):
 - No console errors. The old demo DB (pre-rename schema) was moved to
   `prototype/autonomy_demo_complete.db.pre-season.bak` (untracked); the new one is created on start.
 - Not checked live: the Groq mentor on seasons (no keys used; tested with scripted models).
+
+## Independent review (after task 12)
+
+A fresh reviewer (most capable model) read the whole branch, ran the suite and probed the five review-focus
+inputs. No Critical. Five Important, all fixed, each with a test that failed first
+(`tests/product/autonomy/test_review_fixes.py`):
+
+1. A completed run re-ran the engine on edited content (500 or a debrief contradicting the months) → the
+   debrief is now read from what was stored at completion.
+2. `good_month_illusion` fired on months that were short or whose cash all went to repaying family →
+   it now needs income, no shortfall and cash left in the month.
+3. A mentor question asked while a month's outcome was on screen marked the next, unseen month assisted →
+   the client sends `season_month`; the server marks only the open month.
+4. Scenario "predict, then run" had no UI → the Lab asks the question after the decision, keeps the preview
+   hidden until the learner answers or skips, locks the answer and shows right/wrong in the result.
+5. Old Postgres history pointing at removed/renamed content would 500 the report → report and mentor
+   results skip unknown content; `aut_003` expires next steps to removed or renamed targets and documents
+   the lesson id map.
+
+Deferred minors (not fixed, for you to decide):
+- Replay on an in-progress run can show months not played yet (raw API / mentor `what_if` only, not the UI).
+- `set_aside` accepts `1E+2`, `1_000`, JSON `true`; rejects the decimal comma `50,5`.
+- After a failed play following a checkpoint answer, the UI does not preselect the locked choice; server
+  error messages show in English.
+- `season_updated` shows a bare error with no "start a new run" button.
+- Double click on "start season" creates two runs; double click on "hint" spends two hints.
+- Provenance: season evidence still stamps `evidence-v1`; predictions do not store the engine id.
+- `month_keys` stores a full run view per month (fine at demo scale).
+- "Patterns no longer seen" counts runs of any season.
 
 ## Limitations
 

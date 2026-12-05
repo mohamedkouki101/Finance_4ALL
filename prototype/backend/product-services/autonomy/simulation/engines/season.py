@@ -106,7 +106,10 @@ def _finish(states: list[dict]) -> dict:
             if ref["when"] == "always" or _shortfall_in(states, m, m + LOOK_AHEAD):
                 s["tags"].append(ref["tag"])
                 option_tags += 1
-        if s["_income"] > 0 and s["set_aside_applied"] == 0 and _shortfall_in(states, m + 1, m + LOOK_AHEAD):
+        # a "good month": income came in, essentials were covered and cash was left (after any family
+        # repayment), yet nothing went to the reserve before a shortfall within 3 months
+        if (s["_income"] > 0 and s["short_by"] == 0 and s["balance"] > 0 and s["set_aside_applied"] == 0
+                and _shortfall_in(states, m + 1, m + LOOK_AHEAD)):
             s["flags"].append("good_month_illusion")
         if s["short_by"] > 0 and s["_reserve_at_start"] == 0:
             s["flags"].append("empty_reserve_at_event")

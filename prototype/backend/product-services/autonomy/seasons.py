@@ -118,8 +118,9 @@ def run_view(session: Session, run: SeasonRun) -> dict:
         "predictions": [_prediction_view(p) for p in _predictions(session, run)],
         "data_label": "fictional", "engine_version": run.engine_version,
     }
-    if run.status == "completed":
-        view["debrief"] = debrief(run)
+    if run.status == "completed":  # read what was stored at completion: never re-run edited content
+        stored = (session.get(Attempt, run.attempt_id).result or {}).get("debrief")
+        view["debrief"] = stored if stored is not None else debrief(run)
     return view
 
 
@@ -328,13 +329,18 @@ def _mark(run: SeasonRun, month: int) -> None:
         run.assisted_months = sorted({*(run.assisted_months or []), month})
 
 
-def mark_month_assisted(session: Session, user_id: str, run_id: str) -> None:
-    """The mentor was used on this run: the open month counts as assisted. Independent seasons refuse it."""
+def mark_month_assisted(session: Session, user_id: str, run_id: str, shown_month: int | None = None) -> None:
+    """The mentor was used on this run: the open month counts as assisted. Independent seasons refuse it.
+
+    ``shown_month`` is the month the learner is looking at; reflecting on a month already played (its outcome
+    still on screen) does not mark the next, unseen month."""
     run = get_run(session, user_id, run_id)
     if run.status == "completed":
         return
     if run.independent:
         raise api_error(403, "independent_challenge", "The mentor is off during an independent season")
+    if shown_month is not None and shown_month != run.months_played + 1:
+        return
     _mark(run, run.months_played + 1)
     session.commit()
 

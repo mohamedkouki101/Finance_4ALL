@@ -8,7 +8,7 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .content import get_item, get_scenario
+from .content import get_item, get_scenario, load_content
 from .errors import api_error, not_found
 from .models import Attempt, AttemptResponse, SimulationSession
 
@@ -65,5 +65,8 @@ def recent_results(session: Session, user_id: str, kind: str, limit: int, lang: 
     query = select(Attempt).where(Attempt.user_id == user_id, Attempt.status == "submitted")
     if kind != "any":
         query = query.where(Attempt.kind == kind)
-    attempts = session.scalars(query.order_by(Attempt.submitted_at.desc()).limit(max(1, min(limit, 5))))
-    return [attempt_result(session, a, lang) for a in attempts]
+    scenarios = load_content().scenarios
+    attempts = session.scalars(query.order_by(Attempt.submitted_at.desc()))
+    # history may point at content removed since (aut_003 keeps old rows): skip it rather than fail
+    known = (a for a in attempts if a.kind != "simulation" or a.content_id in scenarios)
+    return [attempt_result(session, a, lang) for _, a in zip(range(max(1, min(limit, 5))), known)]

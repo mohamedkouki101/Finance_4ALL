@@ -92,6 +92,7 @@ class MentorChatIn(Strict):
     lesson_id: str | None = None
     attempt_id: str | None = Field(default=None, max_length=36)
     season_run_id: str | None = Field(default=None, max_length=36)
+    season_month: int | None = Field(default=None, ge=1, le=12)  # the month card the learner is looking at
     conversation_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,64}$")
 
 

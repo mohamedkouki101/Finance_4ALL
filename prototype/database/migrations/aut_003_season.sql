@@ -72,4 +72,17 @@ UPDATE aut_attempts SET result = replace(replace(replace(result::text,
     '"awareness"', '"knowledge"')::json
     WHERE result IS NOT NULL;
 
+-- Content v2 removed two scenarios and renamed the lessons as golden rules. History rows are kept (the report
+-- and the mentor skip unknown content ids); open next steps that point at removed or renamed content expire.
+-- Lesson id map: budget_irregular_income -> rule_pay_yourself, saving_goals -> rule_plan_big_moments,
+-- credit_cost_and_scams -> rule_never_share_code, interest_basics -> rule_total_not_monthly,
+-- debt_management -> rule_help_safely, emergency_fund -> rule_small_reserve,
+-- protect_my_account -> rule_check_before_acting, financial_planning -> rule_two_pockets,
+-- understanding_my_spending -> rule_wait_48h.
+UPDATE aut_recommendations SET status = 'expired'
+    WHERE status IN ('open', 'snoozed', 'dismissed')
+      AND target_id IN ('purchase_phone', 'phone_seller_offer_transfer', 'budget_irregular_income', 'saving_goals',
+                        'credit_cost_and_scams', 'interest_basics', 'debt_management', 'emergency_fund',
+                        'protect_my_account', 'financial_planning', 'understanding_my_spending');
+
 COMMIT;

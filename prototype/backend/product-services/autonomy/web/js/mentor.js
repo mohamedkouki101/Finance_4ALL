@@ -65,6 +65,8 @@ export async function askMentor(message, ctx = {}) {
     ...(mentor.conversationId ? { conversation_id: mentor.conversationId } : {}),
     ...(simId ? { simulation_id: simId } : {}),
     ...(seasonId ? { season_run_id: seasonId } : {}),
+    ...(seasonId && (ctx.season_month || state.openSeason?.shownMonth)
+      ? { season_month: ctx.season_month || state.openSeason.shownMonth } : {}),
     ...(ctx.attempt_id ? { attempt_id: ctx.attempt_id } : {}),
     ...(ctx.lesson_id ? { lesson_id: ctx.lesson_id } : {}) };
   try {
