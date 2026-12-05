@@ -1,0 +1,308 @@
+{
+ "persona": "parent",
+ "simulated": true,
+ "seed": 20261205,
+ "description": "Day work paid weekly, pays school fees at the start of each term.",
+ "transactions": [
+  {
+   "id": "parent-0001",
+   "category": "cash_in",
+   "amount": "50.000",
+   "days_ago": 120
+  },
+  {
+   "id": "parent-0002",
+   "category": "income_daily",
+   "amount": "87.299",
+   "days_ago": 119
+  },
+  {
+   "id": "parent-0003",
+   "category": "food",
+   "amount": "12.505",
+   "days_ago": 116
+  },
+  {
+   "id": "parent-0004",
+   "category": "income_daily",
+   "amount": "89.260",
+   "days_ago": 112
+  },
+  {
+   "id": "parent-0005",
+   "category": "food",
+   "amount": "22.121",
+   "days_ago": 111
+  },
+  {
+   "id": "parent-0006",
+   "category": "food",
+   "amount": "22.878",
+   "days_ago": 106
+  },
+  {
+   "id": "parent-0007",
+   "category": "income_daily",
+   "amount": "71.299",
+   "days_ago": 105
+  },
+  {
+   "id": "parent-0008",
+   "category": "utilities",
+   "amount": "12.778",
+   "days_ago": 105
+  },
+  {
+   "id": "parent-0009",
+   "category": "food",
+   "amount": "17.131",
+   "days_ago": 101
+  },
+  {
+   "id": "parent-0010",
+   "category": "income_daily",
+   "amount": "87.633",
+   "days_ago": 98
+  },
+  {
+   "id": "parent-0011",
+   "category": "food",
+   "amount": "26.552",
+   "days_ago": 96
+  },
+  {
+   "id": "parent-0012",
+   "category": "income_daily",
+   "amount": "74.170",
+   "days_ago": 91
+  },
+  {
+   "id": "parent-0013",
+   "category": "food",
+   "amount": "12.589",
+   "days_ago": 91
+  },
+  {
+   "id": "parent-0014",
+   "category": "food",
+   "amount": "22.188",
+   "days_ago": 86
+  },
+  {
+   "id": "parent-0015",
+   "category": "income_daily",
+   "amount": "77.735",
+   "days_ago": 84
+  },
+  {
+   "id": "parent-0016",
+   "category": "food",
+   "amount": "16.286",
+   "days_ago": 81
+  },
+  {
+   "id": "parent-0017",
+   "category": "school",
+   "amount": "65.913",
+   "days_ago": 80
+  },
+  {
+   "id": "parent-0018",
+   "category": "income_daily",
+   "amount": "88.046",
+   "days_ago": 77
+  },
+  {
+   "id": "parent-0019",
+   "category": "food",
+   "amount": "11.436",
+   "days_ago": 76
+  },
+  {
+   "id": "parent-0020",
+   "category": "utilities",
+   "amount": "17.472",
+   "days_ago": 75
+  },
+  {
+   "id": "parent-0021",
+   "category": "food",
+   "amount": "10.660",
+   "days_ago": 71
+  },
+  {
+   "id": "parent-0022",
+   "category": "income_daily",
+   "amount": "80.011",
+   "days_ago": 70
+  },
+  {
+   "id": "parent-0023",
+   "category": "food",
+   "amount": "20.627",
+   "days_ago": 66
+  },
+  {
+   "id": "parent-0024",
+   "category": "income_daily",
+   "amount": "89.490",
+   "days_ago": 63
+  },
+  {
+   "id": "parent-0025",
+   "category": "food",
+   "amount": "28.767",
+   "days_ago": 61
+  },
+  {
+   "id": "parent-0026",
+   "category": "food",
+   "amount": "26.115",
+   "days_ago": 56
+  },
+  {
+   "id": "parent-0027",
+   "category": "income_daily",
+   "amount": "86.566",
+   "days_ago": 56
+  },
+  {
+   "id": "parent-0028",
+   "category": "food",
+   "amount": "23.649",
+   "days_ago": 51
+  },
+  {
+   "id": "parent-0029",
+   "category": "income_daily",
+   "amount": "74.676",
+   "days_ago": 49
+  },
+  {
+   "id": "parent-0030",
+   "category": "food",
+   "amount": "11.584",
+   "days_ago": 46
+  },
+  {
+   "id": "parent-0031",
+   "category": "utilities",
+   "amount": "10.101",
+   "days_ago": 45
+  },
+  {
+   "id": "parent-0032",
+   "category": "uncategorized",
+   "amount": "6.676",
+   "days_ago": 44
+  },
+  {
+   "id": "parent-0033",
+   "category": "income_daily",
+   "amount": "82.142",
+   "days_ago": 42
+  },
+  {
+   "id": "parent-0034",
+   "category": "food",
+   "amount": "13.515",
+   "days_ago": 41
+  },
+  {
+   "id": "parent-0035",
+   "category": "food",
+   "amount": "29.387",
+   "days_ago": 36
+  },
+  {
+   "id": "parent-0036",
+   "category": "income_daily",
+   "amount": "85.192",
+   "days_ago": 35
+  },
+  {
+   "id": "parent-0037",
+   "category": "food",
+   "amount": "27.700",
+   "days_ago": 31
+  },
+  {
+   "id": "parent-0038",
+   "category": "income_daily",
+   "amount": "84.688",
+   "days_ago": 28
+  },
+  {
+   "id": "parent-0039",
+   "category": "food",
+   "amount": "24.866",
+   "days_ago": 26
+  },
+  {
+   "id": "parent-0040",
+   "category": "income_daily",
+   "amount": "65.436",
+   "days_ago": 21
+  },
+  {
+   "id": "parent-0041",
+   "category": "food",
+   "amount": "13.906",
+   "days_ago": 21
+  },
+  {
+   "id": "parent-0042",
+   "category": "school",
+   "amount": "45.550",
+   "days_ago": 20
+  },
+  {
+   "id": "parent-0043",
+   "category": "food",
+   "amount": "16.647",
+   "days_ago": 16
+  },
+  {
+   "id": "parent-0044",
+   "category": "utilities",
+   "amount": "19.710",
+   "days_ago": 15
+  },
+  {
+   "id": "parent-0045",
+   "category": "income_daily",
+   "amount": "84.732",
+   "days_ago": 14
+  },
+  {
+   "id": "parent-0046",
+   "category": "uncategorized",
+   "amount": "10.476",
+   "days_ago": 12
+  },
+  {
+   "id": "parent-0047",
+   "category": "food",
+   "amount": "28.417",
+   "days_ago": 11
+  },
+  {
+   "id": "parent-0048",
+   "category": "income_daily",
+   "amount": "73.800",
+   "days_ago": 7
+  },
+  {
+   "id": "parent-0049",
+   "category": "food",
+   "amount": "14.080",
+   "days_ago": 6
+  },
+  {
+   "id": "parent-0050",
+   "category": "food",
+   "amount": "14.232",
+   "days_ago": 1
+  }
+ ]
+}

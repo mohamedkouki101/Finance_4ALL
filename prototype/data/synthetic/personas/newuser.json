@@ -1,0 +1,50 @@
+{
+ "persona": "newuser",
+ "simulated": true,
+ "seed": 20261205,
+ "description": "Opened the wallet two weeks ago: a short history must never be a penalty.",
+ "transactions": [
+  {
+   "id": "newuser-0001",
+   "category": "cash_in",
+   "amount": "80.000",
+   "days_ago": 13
+  },
+  {
+   "id": "newuser-0002",
+   "category": "food",
+   "amount": "12.105",
+   "days_ago": 12
+  },
+  {
+   "id": "newuser-0003",
+   "category": "food",
+   "amount": "11.197",
+   "days_ago": 9
+  },
+  {
+   "id": "newuser-0004",
+   "category": "food",
+   "amount": "5.447",
+   "days_ago": 6
+  },
+  {
+   "id": "newuser-0005",
+   "category": "food",
+   "amount": "14.344",
+   "days_ago": 3
+  },
+  {
+   "id": "newuser-0006",
+   "category": "transport",
+   "amount": "2.000",
+   "days_ago": 2
+  },
+  {
+   "id": "newuser-0007",
+   "category": "food",
+   "amount": "9.631",
+   "days_ago": 1
+  }
+ ]
+}

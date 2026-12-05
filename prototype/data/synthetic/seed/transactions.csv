@@ -1,0 +1,321 @@
+id,persona,days_ago,time,type,direction,amount,currency,status,category,description,counterparty,reverses,tags,simulated
+baya-0001,baya,120,07:46,deposit,credit,60.000,TND,completed,cash_in,Dépôt chez un agent,"Agent de quartier, Kairouan",,,True
+baya-0002,baya,113,17:48,merchant_payment,debit,10.732,TND,completed,food,Courses,Épicerie du quartier,,,True
+baya-0003,baya,106,17:38,merchant_payment,debit,13.569,TND,completed,food,Courses,Épicerie du quartier,,,True
+baya-0004,baya,105,20:10,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0005,baya,102,07:01,transfer_in,credit,361.177,TND,completed,income_seasonal,Paie de récolte,Exploitation agricole (employeur saisonnier),,seasonal|irregular,True
+baya-0006,baya,100,13:28,transfer_in,credit,395.468,TND,completed,income_seasonal,Paie de récolte,Exploitation agricole (employeur saisonnier),,seasonal|irregular,True
+baya-0007,baya,100,18:40,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0008,baya,99,18:20,merchant_payment,debit,6.089,TND,completed,food,Courses,Épicerie du quartier,,,True
+baya-0009,baya,95,16:50,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0010,baya,95,17:17,merchant_payment,debit,8.039,TND,completed,pharmacy,Pharmacie,Pharmacie de quartier,,,True
+baya-0011,baya,93,13:19,bill_payment,debit,5.000,TND,completed,telecom,Recharge téléphonique,Opérateur mobile,,recurring,True
+baya-0012,baya,92,16:36,merchant_payment,debit,9.873,TND,completed,food,Courses,Épicerie du quartier,,,True
+baya-0013,baya,58,10:06,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0014,baya,57,08:30,merchant_payment,debit,9.430,TND,completed,food,Courses,Épicerie du quartier,,,True
+baya-0015,baya,55,15:30,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0016,baya,52,09:59,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0017,baya,50,15:33,withdrawal,debit,16.862,TND,completed,uncategorized,Retrait,Agent de quartier,,,True
+baya-0018,baya,50,15:43,merchant_payment,debit,14.261,TND,completed,food,Courses,Épicerie du quartier,,,True
+baya-0019,baya,49,18:29,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0020,baya,46,20:15,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0021,baya,45,07:52,merchant_payment,debit,11.494,TND,completed,pharmacy,Pharmacie,Pharmacie de quartier,,,True
+baya-0022,baya,43,14:14,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0023,baya,43,16:12,merchant_payment,debit,13.642,TND,completed,food,Courses,Épicerie du quartier,,,True
+baya-0024,baya,40,11:53,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0025,baya,37,16:38,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0026,baya,36,12:33,merchant_payment,debit,8.509,TND,completed,food,Courses,Épicerie du quartier,,,True
+baya-0027,baya,34,10:27,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0028,baya,33,09:26,bill_payment,debit,5.000,TND,completed,telecom,Recharge téléphonique,Opérateur mobile,,recurring,True
+baya-0029,baya,33,19:52,withdrawal,debit,38.652,TND,completed,uncategorized,Retrait,Agent de quartier,,,True
+baya-0030,baya,32,18:15,merchant_payment,debit,9.500,TND,completed,food,Courses (montant erroné),Épicerie du quartier,,,True
+baya-0031,baya,31,10:27,reversal,credit,9.500,TND,completed,reversal,Annulation paiement erroné,Épicerie du quartier,baya-0030,,True
+baya-0032,baya,31,12:13,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0033,baya,30,18:51,refund,credit,12.000,TND,completed,refund,Remboursement article,Épicerie du quartier,,,True
+baya-0034,baya,29,10:53,merchant_payment,debit,6.392,TND,completed,food,Courses,Épicerie du quartier,,,True
+baya-0035,baya,28,18:37,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0036,baya,25,08:55,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0037,baya,22,12:06,merchant_payment,debit,13.106,TND,completed,food,Courses,Épicerie du quartier,,,True
+baya-0038,baya,22,19:57,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0039,baya,20,12:26,merchant_payment,debit,11.734,TND,completed,pharmacy,Pharmacie,Pharmacie de quartier,,,True
+baya-0040,baya,19,15:48,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0041,baya,18,19:32,withdrawal,debit,11.007,TND,completed,uncategorized,Retrait,Agent de quartier,,,True
+baya-0042,baya,16,09:07,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0043,baya,15,13:21,merchant_payment,debit,9.930,TND,completed,food,Courses,Épicerie du quartier,,,True
+baya-0044,baya,14,09:06,transfer_in,credit,437.426,TND,completed,income_seasonal,Paie de récolte,Exploitation agricole (employeur saisonnier),,seasonal|irregular,True
+baya-0045,baya,13,07:12,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0046,baya,12,20:35,transfer_in,credit,378.642,TND,completed,income_seasonal,Paie de récolte,Exploitation agricole (employeur saisonnier),,seasonal|irregular,True
+baya-0047,baya,10,08:59,transfer_in,credit,398.397,TND,completed,income_seasonal,Paie de récolte,Exploitation agricole (employeur saisonnier),,seasonal|irregular,True
+baya-0048,baya,10,14:26,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0049,baya,8,07:25,merchant_payment,debit,7.271,TND,completed,food,Courses,Épicerie du quartier,,,True
+baya-0050,baya,8,18:47,transfer_out,debit,50.000,TND,failed,family_transfer,Envoi à la famille,Proche,,,True
+baya-0051,baya,7,07:22,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0052,baya,5,11:05,withdrawal,debit,19.512,TND,completed,uncategorized,Retrait,Agent de quartier,,,True
+baya-0053,baya,4,06:41,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,duplicate_looking,True
+baya-0054,baya,4,06:43,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,duplicate_looking,True
+baya-0055,baya,4,10:04,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0056,baya,3,09:46,bill_payment,debit,5.000,TND,completed,telecom,Recharge téléphonique,Opérateur mobile,,recurring,True
+baya-0057,baya,1,15:29,merchant_payment,debit,2.500,TND,completed,transport,Louage vers la ferme,Station de louage,,,True
+baya-0058,baya,1,17:16,merchant_payment,debit,11.629,TND,completed,food,Courses,Épicerie du quartier,,,True
+baya-0059,baya,0,15:29,transfer_out,debit,30.000,TND,pending,family_transfer,Envoi à la famille,Proche,,,True
+producer-0001,producer,150,07:02,deposit,credit,200.000,TND,completed,cash_in,Dépôt chez un agent,"Agent de quartier, Sidi Bouzid",,,True
+producer-0002,producer,146,11:51,merchant_payment,debit,10.195,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0003,producer,140,19:59,merchant_payment,debit,18.308,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0004,producer,134,14:38,merchant_payment,debit,13.479,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0005,producer,130,12:02,bill_payment,debit,43.398,TND,completed,utilities,Facture d'électricité,Distributeur d'électricité,,recurring,True
+producer-0006,producer,128,19:37,merchant_payment,debit,23.063,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0007,producer,122,15:30,merchant_payment,debit,21.872,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0008,producer,116,07:30,merchant_payment,debit,18.147,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0009,producer,110,09:38,merchant_payment,debit,20.920,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0010,producer,104,07:09,merchant_payment,debit,24.636,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0011,producer,100,16:06,transfer_in,credit,1500.000,TND,completed,income_seasonal,Vente d'olives,Huilerie,,seasonal,True
+producer-0012,producer,100,19:44,bill_payment,debit,33.558,TND,completed,utilities,Facture d'électricité,Distributeur d'électricité,,recurring,True
+producer-0013,producer,98,18:50,merchant_payment,debit,20.416,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0014,producer,92,18:46,merchant_payment,debit,10.698,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0015,producer,86,08:17,merchant_payment,debit,23.874,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0016,producer,85,09:18,merchant_payment,debit,600.000,TND,completed,agri_inputs,Semences et engrais,Magasin agricole,,spike,True
+producer-0017,producer,80,12:21,merchant_payment,debit,16.823,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0018,producer,74,10:51,merchant_payment,debit,18.703,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0019,producer,70,13:27,merchant_payment,debit,74.186,TND,completed,agri_inputs,Semences et engrais,Magasin agricole,,,True
+producer-0020,producer,70,19:08,bill_payment,debit,26.396,TND,completed,utilities,Facture d'électricité,Distributeur d'électricité,,recurring,True
+producer-0021,producer,68,12:06,merchant_payment,debit,17.335,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0022,producer,62,17:53,merchant_payment,debit,17.407,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0023,producer,60,08:02,merchant_payment,debit,39.063,TND,completed,livestock_care,Aliment et vétérinaire,Vétérinaire du village,,,True
+producer-0024,producer,56,16:07,merchant_payment,debit,21.634,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0025,producer,50,20:04,merchant_payment,debit,13.495,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0026,producer,44,07:02,merchant_payment,debit,15.870,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0027,producer,41,20:54,bill_payment,debit,38.000,TND,failed,utilities,Facture d'électricité,Distributeur d'électricité,,,True
+producer-0028,producer,40,16:40,bill_payment,debit,43.984,TND,completed,utilities,Facture d'électricité,Distributeur d'électricité,,recurring,True
+producer-0029,producer,40,19:31,merchant_payment,debit,96.169,TND,completed,agri_inputs,Semences et engrais,Magasin agricole,,,True
+producer-0030,producer,38,10:27,merchant_payment,debit,22.390,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0031,producer,35,13:34,merchant_payment,debit,3.000,TND,completed,transport,Transport au souk,Station de louage,,,True
+producer-0032,producer,32,20:18,merchant_payment,debit,11.330,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0033,producer,29,09:40,transfer_in,credit,41.202,TND,completed,business_income,Vente au souk,Client du souk,,irregular,True
+producer-0034,producer,27,20:48,transfer_in,credit,72.474,TND,completed,business_income,Vente au souk,Client du souk,,irregular,True
+producer-0035,producer,26,12:55,merchant_payment,debit,23.393,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0036,producer,25,07:02,transfer_in,credit,79.669,TND,completed,business_income,Vente au souk,Client du souk,,irregular,True
+producer-0037,producer,25,14:43,merchant_payment,debit,47.266,TND,completed,livestock_care,Aliment et vétérinaire,Vétérinaire du village,,,True
+producer-0038,producer,23,15:49,transfer_in,credit,74.487,TND,completed,business_income,Vente au souk,Client du souk,,irregular,True
+producer-0039,producer,21,15:27,transfer_in,credit,35.387,TND,completed,business_income,Vente au souk,Client du souk,,irregular,True
+producer-0040,producer,20,19:48,merchant_payment,debit,16.310,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0041,producer,19,20:12,transfer_in,credit,57.585,TND,completed,business_income,Vente au souk,Client du souk,,irregular,True
+producer-0042,producer,17,18:25,transfer_in,credit,57.036,TND,completed,business_income,Vente au souk,Client du souk,,irregular,True
+producer-0043,producer,15,08:32,merchant_payment,debit,40.579,TND,completed,agri_inputs,Semences et engrais,Magasin agricole,,,True
+producer-0044,producer,15,20:54,transfer_in,credit,45.095,TND,completed,business_income,Vente au souk,Client du souk,,irregular,True
+producer-0045,producer,14,10:24,merchant_payment,debit,14.060,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0046,producer,13,19:30,transfer_in,credit,59.634,TND,completed,business_income,Vente au souk,Client du souk,,irregular,True
+producer-0047,producer,11,11:27,transfer_in,credit,54.868,TND,completed,business_income,Vente au souk,Client du souk,,irregular,True
+producer-0048,producer,10,14:35,bill_payment,debit,42.058,TND,completed,utilities,Facture d'électricité,Distributeur d'électricité,,recurring,True
+producer-0049,producer,9,15:40,transfer_in,credit,54.199,TND,completed,business_income,Vente au souk,Client du souk,,irregular,True
+producer-0050,producer,8,17:10,merchant_payment,debit,17.005,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0051,producer,7,07:06,merchant_payment,debit,3.000,TND,completed,transport,Transport au souk,Station de louage,,,True
+producer-0052,producer,7,09:27,transfer_in,credit,27.302,TND,completed,business_income,Vente au souk,Client du souk,,irregular,True
+producer-0053,producer,5,14:52,transfer_in,credit,51.512,TND,completed,business_income,Vente au souk,Client du souk,,irregular,True
+producer-0054,producer,3,11:21,transfer_in,credit,17.011,TND,completed,business_income,Vente au souk,Client du souk,,irregular,True
+producer-0055,producer,2,10:54,merchant_payment,debit,24.738,TND,completed,food,Courses,Épicerie du village,,,True
+producer-0056,producer,1,19:07,transfer_in,credit,18.778,TND,completed,business_income,Vente au souk,Client du souk,,irregular,True
+shopkeeper-0001,shopkeeper,120,12:24,deposit,credit,1000.000,TND,completed,cash_in,Dépôt d'ouverture,"Agent de quartier, Sfax",,,True
+shopkeeper-0002,shopkeeper,119,08:27,transfer_in,credit,20.813,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0003,shopkeeper,118,12:29,transfer_in,credit,39.107,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0004,shopkeeper,117,09:23,merchant_payment,debit,177.751,TND,completed,stock_purchase,Achat de stock,Grossiste,,,True
+shopkeeper-0005,shopkeeper,117,19:53,transfer_in,credit,39.231,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0006,shopkeeper,116,11:56,transfer_in,credit,21.716,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0007,shopkeeper,115,16:48,transfer_in,credit,32.924,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0008,shopkeeper,114,15:47,transfer_in,credit,23.312,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0009,shopkeeper,113,13:19,transfer_in,credit,24.778,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0010,shopkeeper,113,18:03,merchant_payment,debit,15.493,TND,completed,food,Courses,Supermarché,,,True
+shopkeeper-0011,shopkeeper,112,13:53,transfer_in,credit,45.042,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0012,shopkeeper,111,12:23,transfer_in,credit,44.011,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0013,shopkeeper,110,08:37,transfer_in,credit,42.978,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0014,shopkeeper,109,09:49,transfer_in,credit,38.592,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0015,shopkeeper,108,17:25,transfer_in,credit,36.710,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0016,shopkeeper,107,08:08,transfer_in,credit,27.435,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0017,shopkeeper,106,15:32,transfer_in,credit,48.949,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0018,shopkeeper,105,08:50,transfer_in,credit,36.798,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0019,shopkeeper,104,10:28,transfer_in,credit,48.898,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0020,shopkeeper,103,13:02,merchant_payment,debit,167.240,TND,completed,stock_purchase,Achat de stock,Grossiste,,,True
+shopkeeper-0021,shopkeeper,103,17:09,merchant_payment,debit,11.146,TND,completed,food,Courses,Supermarché,,,True
+shopkeeper-0022,shopkeeper,103,19:08,transfer_in,credit,34.113,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0023,shopkeeper,102,14:03,transfer_in,credit,28.784,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0024,shopkeeper,101,12:21,transfer_in,credit,48.791,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0025,shopkeeper,100,07:40,merchant_payment,debit,450.000,TND,completed,electronics,Téléphone pour la boutique,Magasin d'électronique,,,True
+shopkeeper-0026,shopkeeper,100,17:40,transfer_in,credit,25.758,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0027,shopkeeper,99,08:18,transfer_in,credit,23.540,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0028,shopkeeper,98,19:25,transfer_in,credit,23.178,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0029,shopkeeper,97,12:39,transfer_in,credit,41.957,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0030,shopkeeper,96,18:01,transfer_in,credit,47.371,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0031,shopkeeper,95,14:43,transfer_in,credit,47.165,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0032,shopkeeper,94,10:37,transfer_in,credit,28.551,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0033,shopkeeper,93,19:03,merchant_payment,debit,17.355,TND,completed,food,Courses,Supermarché,,,True
+shopkeeper-0034,shopkeeper,93,20:21,transfer_in,credit,43.632,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0035,shopkeeper,92,17:52,transfer_in,credit,34.661,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0036,shopkeeper,92,20:35,bill_payment,debit,250.000,TND,completed,rent,Loyer du local,Propriétaire,,recurring,True
+shopkeeper-0037,shopkeeper,91,16:35,transfer_in,credit,21.783,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0038,shopkeeper,90,19:29,transfer_in,credit,41.367,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0039,shopkeeper,89,16:06,merchant_payment,debit,144.366,TND,completed,stock_purchase,Achat de stock,Grossiste,,,True
+shopkeeper-0040,shopkeeper,89,18:29,transfer_in,credit,38.471,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0041,shopkeeper,88,19:09,transfer_in,credit,22.360,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0042,shopkeeper,87,18:36,transfer_in,credit,29.844,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0043,shopkeeper,86,09:55,transfer_in,credit,28.927,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0044,shopkeeper,85,07:17,transfer_in,credit,45.403,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0045,shopkeeper,84,16:28,transfer_in,credit,23.381,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0046,shopkeeper,83,15:33,merchant_payment,debit,8.354,TND,completed,food,Courses,Supermarché,,,True
+shopkeeper-0047,shopkeeper,83,17:47,transfer_in,credit,21.521,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0048,shopkeeper,82,10:49,transfer_in,credit,35.001,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0049,shopkeeper,81,14:41,transfer_in,credit,36.461,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0050,shopkeeper,80,09:48,transfer_in,credit,48.541,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0051,shopkeeper,79,08:40,transfer_in,credit,36.652,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0052,shopkeeper,78,13:51,transfer_in,credit,44.697,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0053,shopkeeper,77,09:12,transfer_in,credit,25.952,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0054,shopkeeper,76,08:24,transfer_in,credit,29.071,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0055,shopkeeper,75,17:38,transfer_in,credit,49.171,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0056,shopkeeper,75,18:43,merchant_payment,debit,123.590,TND,completed,stock_purchase,Achat de stock,Grossiste,,,True
+shopkeeper-0057,shopkeeper,74,08:00,transfer_in,credit,42.197,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0058,shopkeeper,73,12:32,merchant_payment,debit,13.030,TND,completed,food,Courses,Supermarché,,,True
+shopkeeper-0059,shopkeeper,73,20:40,transfer_in,credit,39.085,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0060,shopkeeper,72,16:30,transfer_in,credit,49.641,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0061,shopkeeper,71,07:10,transfer_in,credit,40.241,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0062,shopkeeper,70,19:31,transfer_in,credit,29.362,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0063,shopkeeper,69,14:30,transfer_in,credit,40.992,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0064,shopkeeper,68,19:05,transfer_in,credit,25.861,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0065,shopkeeper,67,14:28,transfer_in,credit,23.692,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0066,shopkeeper,66,15:43,transfer_in,credit,43.891,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0067,shopkeeper,65,12:55,transfer_in,credit,40.633,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0068,shopkeeper,64,19:49,transfer_in,credit,20.525,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0069,shopkeeper,63,08:44,merchant_payment,debit,13.757,TND,completed,food,Courses,Supermarché,,,True
+shopkeeper-0070,shopkeeper,63,12:01,transfer_in,credit,48.368,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0071,shopkeeper,62,07:25,bill_payment,debit,250.000,TND,completed,rent,Loyer du local,Propriétaire,,recurring,True
+shopkeeper-0072,shopkeeper,62,13:30,transfer_in,credit,22.486,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0073,shopkeeper,61,10:42,transfer_in,credit,31.511,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0074,shopkeeper,61,16:42,merchant_payment,debit,116.189,TND,completed,stock_purchase,Achat de stock,Grossiste,,,True
+shopkeeper-0075,shopkeeper,60,10:31,transfer_in,credit,24.566,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0076,shopkeeper,59,09:22,transfer_in,credit,41.576,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0077,shopkeeper,58,07:42,transfer_in,credit,46.723,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0078,shopkeeper,57,17:22,transfer_in,credit,47.373,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0079,shopkeeper,56,13:05,transfer_in,credit,49.980,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0080,shopkeeper,55,18:38,transfer_in,credit,33.846,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0081,shopkeeper,54,17:30,transfer_in,credit,36.782,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0082,shopkeeper,53,14:06,transfer_in,credit,27.629,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0083,shopkeeper,53,18:46,merchant_payment,debit,11.284,TND,completed,food,Courses,Supermarché,,,True
+shopkeeper-0084,shopkeeper,52,19:39,transfer_in,credit,31.900,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0085,shopkeeper,51,09:13,transfer_in,credit,41.012,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0086,shopkeeper,50,13:55,transfer_in,credit,42.288,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0087,shopkeeper,49,08:55,transfer_in,credit,47.431,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0088,shopkeeper,48,12:06,transfer_in,credit,26.831,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0089,shopkeeper,47,13:13,transfer_in,credit,43.802,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0090,shopkeeper,47,20:19,merchant_payment,debit,236.495,TND,completed,stock_purchase,Achat de stock,Grossiste,,,True
+shopkeeper-0091,shopkeeper,46,15:57,transfer_in,credit,41.052,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0092,shopkeeper,45,07:11,transfer_in,credit,27.068,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0093,shopkeeper,44,18:18,transfer_in,credit,46.968,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0094,shopkeeper,43,12:13,transfer_in,credit,46.951,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0095,shopkeeper,43,19:11,merchant_payment,debit,16.640,TND,completed,food,Courses,Supermarché,,,True
+shopkeeper-0096,shopkeeper,42,13:17,transfer_in,credit,30.420,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0097,shopkeeper,41,16:13,transfer_in,credit,38.553,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0098,shopkeeper,40,10:10,transfer_in,credit,35.131,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0099,shopkeeper,39,13:23,transfer_in,credit,38.372,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0100,shopkeeper,38,09:49,transfer_in,credit,49.880,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0101,shopkeeper,37,16:59,transfer_in,credit,49.030,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0102,shopkeeper,36,15:52,transfer_in,credit,44.596,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0103,shopkeeper,35,11:28,transfer_in,credit,40.427,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0104,shopkeeper,34,17:05,transfer_in,credit,35.031,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0105,shopkeeper,33,08:18,transfer_in,credit,37.767,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0106,shopkeeper,33,12:03,merchant_payment,debit,1200.000,TND,completed,stock_purchase,Achat de stock (fêtes),Grossiste,,spike,True
+shopkeeper-0107,shopkeeper,33,12:04,merchant_payment,debit,8.202,TND,completed,food,Courses,Supermarché,,,True
+shopkeeper-0108,shopkeeper,33,15:30,merchant_payment,debit,294.771,TND,completed,stock_purchase,Achat de stock,Grossiste,,,True
+shopkeeper-0109,shopkeeper,32,17:17,transfer_in,credit,46.058,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0110,shopkeeper,32,20:41,bill_payment,debit,250.000,TND,completed,rent,Loyer du local,Propriétaire,,recurring,True
+shopkeeper-0111,shopkeeper,31,17:18,transfer_in,credit,35.452,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0112,shopkeeper,30,14:16,transfer_in,credit,40.403,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0113,shopkeeper,29,10:46,transfer_in,credit,48.762,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0114,shopkeeper,28,13:11,transfer_in,credit,27.839,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0115,shopkeeper,27,07:18,transfer_in,credit,42.315,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0116,shopkeeper,26,07:34,transfer_in,credit,48.929,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0117,shopkeeper,25,11:55,transfer_in,credit,26.165,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0118,shopkeeper,24,18:21,transfer_in,credit,47.553,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0119,shopkeeper,23,11:55,transfer_in,credit,48.302,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0120,shopkeeper,23,13:02,merchant_payment,debit,17.257,TND,completed,food,Courses,Supermarché,,,True
+shopkeeper-0121,shopkeeper,22,18:44,transfer_in,credit,46.260,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0122,shopkeeper,21,12:11,transfer_in,credit,42.718,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0123,shopkeeper,20,15:12,transfer_in,credit,31.265,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0124,shopkeeper,19,07:56,merchant_payment,debit,161.297,TND,completed,stock_purchase,Achat de stock,Grossiste,,,True
+shopkeeper-0125,shopkeeper,19,19:07,transfer_in,credit,48.847,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0126,shopkeeper,18,20:48,transfer_in,credit,35.778,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0127,shopkeeper,17,07:56,transfer_in,credit,35.287,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0128,shopkeeper,16,18:52,transfer_in,credit,47.085,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0129,shopkeeper,15,07:26,transfer_in,credit,22.625,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0130,shopkeeper,14,08:31,transfer_in,credit,32.435,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0131,shopkeeper,13,08:48,transfer_in,credit,42.608,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0132,shopkeeper,13,13:39,merchant_payment,debit,9.624,TND,completed,food,Courses,Supermarché,,,True
+shopkeeper-0133,shopkeeper,12,17:46,transfer_in,credit,44.707,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0134,shopkeeper,11,11:20,transfer_in,credit,21.270,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0135,shopkeeper,10,07:18,transfer_in,credit,49.359,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0136,shopkeeper,9,14:10,transfer_in,credit,23.117,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0137,shopkeeper,8,20:23,transfer_in,credit,34.472,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0138,shopkeeper,7,10:21,transfer_in,credit,38.138,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0139,shopkeeper,6,18:31,transfer_in,credit,44.672,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0140,shopkeeper,5,12:59,transfer_in,credit,46.079,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0141,shopkeeper,5,20:37,merchant_payment,debit,174.238,TND,completed,stock_purchase,Achat de stock,Grossiste,,,True
+shopkeeper-0142,shopkeeper,4,12:41,transfer_in,credit,27.052,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0143,shopkeeper,3,13:40,merchant_payment,debit,8.362,TND,completed,food,Courses,Supermarché,,,True
+shopkeeper-0144,shopkeeper,3,20:20,transfer_in,credit,20.847,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0145,shopkeeper,2,14:57,bill_payment,debit,250.000,TND,completed,rent,Loyer du local,Propriétaire,,recurring,True
+shopkeeper-0146,shopkeeper,2,16:33,transfer_in,credit,35.133,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0147,shopkeeper,1,10:14,transfer_in,credit,47.729,TND,completed,business_income,Paiement client,Client,,irregular,True
+shopkeeper-0148,shopkeeper,0,07:50,transfer_in,credit,40.000,TND,pending,business_income,Paiement client,Client,,,True
+parent-0001,parent,120,18:27,deposit,credit,50.000,TND,completed,cash_in,Dépôt chez un agent,"Agent de quartier, Gafsa",,,True
+parent-0002,parent,119,07:35,transfer_in,credit,87.299,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0003,parent,116,09:43,merchant_payment,debit,12.505,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0004,parent,112,20:13,transfer_in,credit,89.260,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0005,parent,111,11:29,merchant_payment,debit,22.121,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0006,parent,106,20:34,merchant_payment,debit,22.878,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0007,parent,105,13:01,transfer_in,credit,71.299,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0008,parent,105,20:23,bill_payment,debit,12.778,TND,completed,utilities,Facture d'eau,Distributeur d'eau,,recurring,True
+parent-0009,parent,101,17:33,merchant_payment,debit,17.131,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0010,parent,98,17:07,transfer_in,credit,87.633,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0011,parent,96,16:51,merchant_payment,debit,26.552,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0012,parent,91,16:37,transfer_in,credit,74.170,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0013,parent,91,18:10,merchant_payment,debit,12.589,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0014,parent,86,09:07,merchant_payment,debit,22.188,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0015,parent,84,12:44,transfer_in,credit,77.735,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0016,parent,81,16:46,merchant_payment,debit,16.286,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0017,parent,80,09:04,bill_payment,debit,65.913,TND,completed,school,Frais de scolarité,École primaire,,,True
+parent-0018,parent,77,18:32,transfer_in,credit,88.046,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0019,parent,76,16:48,merchant_payment,debit,11.436,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0020,parent,75,07:27,bill_payment,debit,17.472,TND,completed,utilities,Facture d'eau,Distributeur d'eau,,recurring,True
+parent-0021,parent,71,20:21,merchant_payment,debit,10.660,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0022,parent,70,19:03,transfer_in,credit,80.011,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0023,parent,66,16:01,merchant_payment,debit,20.627,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0024,parent,63,20:43,transfer_in,credit,89.490,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0025,parent,61,15:28,merchant_payment,debit,28.767,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0026,parent,56,07:46,merchant_payment,debit,26.115,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0027,parent,56,09:50,transfer_in,credit,86.566,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0028,parent,51,18:23,merchant_payment,debit,23.649,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0029,parent,49,15:18,transfer_in,credit,74.676,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0030,parent,46,16:05,merchant_payment,debit,11.584,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0031,parent,45,18:32,bill_payment,debit,10.101,TND,completed,utilities,Facture d'eau,Distributeur d'eau,,recurring,True
+parent-0032,parent,44,08:14,merchant_payment,debit,6.676,TND,completed,uncategorized,Paiement,Commerçant,,,True
+parent-0033,parent,42,07:46,transfer_in,credit,82.142,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0034,parent,41,18:01,merchant_payment,debit,13.515,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0035,parent,36,16:37,merchant_payment,debit,29.387,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0036,parent,35,20:29,transfer_in,credit,85.192,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0037,parent,31,08:03,merchant_payment,debit,27.700,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0038,parent,28,10:13,transfer_in,credit,84.688,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0039,parent,26,18:46,merchant_payment,debit,24.866,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0040,parent,21,15:09,transfer_in,credit,65.436,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0041,parent,21,18:13,merchant_payment,debit,13.906,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0042,parent,20,12:12,bill_payment,debit,45.550,TND,completed,school,Frais de scolarité,École primaire,,,True
+parent-0043,parent,16,12:30,merchant_payment,debit,16.647,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0044,parent,15,14:02,bill_payment,debit,19.710,TND,completed,utilities,Facture d'eau,Distributeur d'eau,,recurring,True
+parent-0045,parent,14,20:19,transfer_in,credit,84.732,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0046,parent,12,18:01,merchant_payment,debit,10.476,TND,completed,uncategorized,Paiement,Commerçant,,,True
+parent-0047,parent,11,07:19,merchant_payment,debit,28.417,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0048,parent,7,13:49,transfer_in,credit,73.800,TND,completed,income_daily,Paie de la semaine,Chantier,,irregular,True
+parent-0049,parent,6,18:24,merchant_payment,debit,14.080,TND,completed,food,Courses,Épicerie du quartier,,,True
+parent-0050,parent,1,13:03,merchant_payment,debit,14.232,TND,completed,food,Courses,Épicerie du quartier,,,True
+newuser-0001,newuser,13,07:52,deposit,credit,80.000,TND,completed,cash_in,Premier dépôt,"Agent de quartier, Tunis",,,True
+newuser-0002,newuser,12,11:02,merchant_payment,debit,12.105,TND,completed,food,Courses,Supérette,,,True
+newuser-0003,newuser,9,13:39,merchant_payment,debit,11.197,TND,completed,food,Courses,Supérette,,,True
+newuser-0004,newuser,6,09:31,merchant_payment,debit,5.447,TND,completed,food,Courses,Supérette,,,True
+newuser-0005,newuser,3,16:41,merchant_payment,debit,14.344,TND,completed,food,Courses,Supérette,,,True
+newuser-0006,newuser,2,12:15,merchant_payment,debit,2.000,TND,completed,transport,Bus,Transport public,,,True
+newuser-0007,newuser,1,10:00,merchant_payment,debit,9.631,TND,completed,food,Courses,Supérette,,,True

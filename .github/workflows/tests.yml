@@ -1,0 +1,36 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    services:
+      postgres:  # throwaway database so the PostgreSQL store tests run too
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: finforall_test
+          POSTGRES_USER: finforall
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U finforall -d finforall_test"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      FINFORALL_TEST_DATABASE_URL: postgresql://finforall:ci-only-password@localhost:5432/finforall_test
+    defaults:
+      run:
+        working-directory: prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r backend/requirements-dev.txt
+      - name: Run tests
+        run: pytest -q

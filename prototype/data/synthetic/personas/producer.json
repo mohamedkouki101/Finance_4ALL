@@ -1,0 +1,338 @@
+{
+ "persona": "producer",
+ "simulated": true,
+ "seed": 20261205,
+ "description": "Olives and a few sheep. Sells at the weekly souk, buys seeds and fertilizer each season.",
+ "transactions": [
+  {
+   "id": "producer-0001",
+   "category": "cash_in",
+   "amount": "200.000",
+   "days_ago": 150
+  },
+  {
+   "id": "producer-0002",
+   "category": "food",
+   "amount": "10.195",
+   "days_ago": 146
+  },
+  {
+   "id": "producer-0003",
+   "category": "food",
+   "amount": "18.308",
+   "days_ago": 140
+  },
+  {
+   "id": "producer-0004",
+   "category": "food",
+   "amount": "13.479",
+   "days_ago": 134
+  },
+  {
+   "id": "producer-0005",
+   "category": "utilities",
+   "amount": "43.398",
+   "days_ago": 130
+  },
+  {
+   "id": "producer-0006",
+   "category": "food",
+   "amount": "23.063",
+   "days_ago": 128
+  },
+  {
+   "id": "producer-0007",
+   "category": "food",
+   "amount": "21.872",
+   "days_ago": 122
+  },
+  {
+   "id": "producer-0008",
+   "category": "food",
+   "amount": "18.147",
+   "days_ago": 116
+  },
+  {
+   "id": "producer-0009",
+   "category": "food",
+   "amount": "20.920",
+   "days_ago": 110
+  },
+  {
+   "id": "producer-0010",
+   "category": "food",
+   "amount": "24.636",
+   "days_ago": 104
+  },
+  {
+   "id": "producer-0011",
+   "category": "income_seasonal",
+   "amount": "1500.000",
+   "days_ago": 100
+  },
+  {
+   "id": "producer-0012",
+   "category": "utilities",
+   "amount": "33.558",
+   "days_ago": 100
+  },
+  {
+   "id": "producer-0013",
+   "category": "food",
+   "amount": "20.416",
+   "days_ago": 98
+  },
+  {
+   "id": "producer-0014",
+   "category": "food",
+   "amount": "10.698",
+   "days_ago": 92
+  },
+  {
+   "id": "producer-0015",
+   "category": "food",
+   "amount": "23.874",
+   "days_ago": 86
+  },
+  {
+   "id": "producer-0016",
+   "category": "agri_inputs",
+   "amount": "600.000",
+   "days_ago": 85
+  },
+  {
+   "id": "producer-0017",
+   "category": "food",
+   "amount": "16.823",
+   "days_ago": 80
+  },
+  {
+   "id": "producer-0018",
+   "category": "food",
+   "amount": "18.703",
+   "days_ago": 74
+  },
+  {
+   "id": "producer-0019",
+   "category": "agri_inputs",
+   "amount": "74.186",
+   "days_ago": 70
+  },
+  {
+   "id": "producer-0020",
+   "category": "utilities",
+   "amount": "26.396",
+   "days_ago": 70
+  },
+  {
+   "id": "producer-0021",
+   "category": "food",
+   "amount": "17.335",
+   "days_ago": 68
+  },
+  {
+   "id": "producer-0022",
+   "category": "food",
+   "amount": "17.407",
+   "days_ago": 62
+  },
+  {
+   "id": "producer-0023",
+   "category": "livestock_care",
+   "amount": "39.063",
+   "days_ago": 60
+  },
+  {
+   "id": "producer-0024",
+   "category": "food",
+   "amount": "21.634",
+   "days_ago": 56
+  },
+  {
+   "id": "producer-0025",
+   "category": "food",
+   "amount": "13.495",
+   "days_ago": 50
+  },
+  {
+   "id": "producer-0026",
+   "category": "food",
+   "amount": "15.870",
+   "days_ago": 44
+  },
+  {
+   "id": "producer-0028",
+   "category": "utilities",
+   "amount": "43.984",
+   "days_ago": 40
+  },
+  {
+   "id": "producer-0029",
+   "category": "agri_inputs",
+   "amount": "96.169",
+   "days_ago": 40
+  },
+  {
+   "id": "producer-0030",
+   "category": "food",
+   "amount": "22.390",
+   "days_ago": 38
+  },
+  {
+   "id": "producer-0031",
+   "category": "transport",
+   "amount": "3.000",
+   "days_ago": 35
+  },
+  {
+   "id": "producer-0032",
+   "category": "food",
+   "amount": "11.330",
+   "days_ago": 32
+  },
+  {
+   "id": "producer-0033",
+   "category": "business_income",
+   "amount": "41.202",
+   "days_ago": 29
+  },
+  {
+   "id": "producer-0034",
+   "category": "business_income",
+   "amount": "72.474",
+   "days_ago": 27
+  },
+  {
+   "id": "producer-0035",
+   "category": "food",
+   "amount": "23.393",
+   "days_ago": 26
+  },
+  {
+   "id": "producer-0036",
+   "category": "business_income",
+   "amount": "79.669",
+   "days_ago": 25
+  },
+  {
+   "id": "producer-0037",
+   "category": "livestock_care",
+   "amount": "47.266",
+   "days_ago": 25
+  },
+  {
+   "id": "producer-0038",
+   "category": "business_income",
+   "amount": "74.487",
+   "days_ago": 23
+  },
+  {
+   "id": "producer-0039",
+   "category": "business_income",
+   "amount": "35.387",
+   "days_ago": 21
+  },
+  {
+   "id": "producer-0040",
+   "category": "food",
+   "amount": "16.310",
+   "days_ago": 20
+  },
+  {
+   "id": "producer-0041",
+   "category": "business_income",
+   "amount": "57.585",
+   "days_ago": 19
+  },
+  {
+   "id": "producer-0042",
+   "category": "business_income",
+   "amount": "57.036",
+   "days_ago": 17
+  },
+  {
+   "id": "producer-0043",
+   "category": "agri_inputs",
+   "amount": "40.579",
+   "days_ago": 15
+  },
+  {
+   "id": "producer-0044",
+   "category": "business_income",
+   "amount": "45.095",
+   "days_ago": 15
+  },
+  {
+   "id": "producer-0045",
+   "category": "food",
+   "amount": "14.060",
+   "days_ago": 14
+  },
+  {
+   "id": "producer-0046",
+   "category": "business_income",
+   "amount": "59.634",
+   "days_ago": 13
+  },
+  {
+   "id": "producer-0047",
+   "category": "business_income",
+   "amount": "54.868",
+   "days_ago": 11
+  },
+  {
+   "id": "producer-0048",
+   "category": "utilities",
+   "amount": "42.058",
+   "days_ago": 10
+  },
+  {
+   "id": "producer-0049",
+   "category": "business_income",
+   "amount": "54.199",
+   "days_ago": 9
+  },
+  {
+   "id": "producer-0050",
+   "category": "food",
+   "amount": "17.005",
+   "days_ago": 8
+  },
+  {
+   "id": "producer-0051",
+   "category": "transport",
+   "amount": "3.000",
+   "days_ago": 7
+  },
+  {
+   "id": "producer-0052",
+   "category": "business_income",
+   "amount": "27.302",
+   "days_ago": 7
+  },
+  {
+   "id": "producer-0053",
+   "category": "business_income",
+   "amount": "51.512",
+   "days_ago": 5
+  },
+  {
+   "id": "producer-0054",
+   "category": "business_income",
+   "amount": "17.011",
+   "days_ago": 3
+  },
+  {
+   "id": "producer-0055",
+   "category": "food",
+   "amount": "24.738",
+   "days_ago": 2
+  },
+  {
+   "id": "producer-0056",
+   "category": "business_income",
+   "amount": "18.778",
+   "days_ago": 1
+  }
+ ]
+}

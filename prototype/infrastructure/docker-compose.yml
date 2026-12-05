@@ -1,0 +1,72 @@
+# FINFORALL local infrastructure. Synthetic data only.
+# Run from prototype/:  docker compose --env-file .env -f infrastructure/docker-compose.yml up -d
+name: finforall
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-finforall}
+      POSTGRES_USER: ${POSTGRES_USER:-finforall}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in prototype/.env}
+    ports:
+      - "127.0.0.1:55432:5432"   # local only; 55432 avoids clashing with another PostgreSQL
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # --- Apache Fineract: the ledger and source of truth (REST only) ---------------------------
+  # Env names verified against apache/fineract config/docker/env/*.env (develop branch).
+  fineract-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fineract_admin
+      POSTGRES_PASSWORD: ${FINERACT_DB_PASSWORD:?set FINERACT_DB_PASSWORD in prototype/.env}
+      FINERACT_DB_USER: fineract
+      FINERACT_DB_PASS: ${FINERACT_DB_PASSWORD}
+    volumes:
+      - ./config/fineract-db/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+      - fineractdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -d postgres -U fineract_admin"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  fineract:
+    image: apache/fineract:latest   # dev/test image, not production-ready (Docker Hub notice)
+    depends_on:
+      fineract-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8443:8443"       # HTTPS with a self-signed certificate (Fineract default)
+    environment:
+      FINERACT_NODE_ID: "1"
+      FINERACT_SERVER_SSL_ENABLED: "true"
+      FINERACT_HIKARI_DRIVER_SOURCE_CLASS_NAME: org.postgresql.Driver
+      FINERACT_HIKARI_JDBC_URL: jdbc:postgresql://fineract-db:5432/fineract_tenants
+      FINERACT_HIKARI_USERNAME: fineract
+      FINERACT_HIKARI_PASSWORD: ${FINERACT_DB_PASSWORD}
+      FINERACT_DEFAULT_TENANTDB_HOSTNAME: fineract-db
+      FINERACT_DEFAULT_TENANTDB_PORT: "5432"
+      FINERACT_DEFAULT_TENANTDB_UID: fineract
+      FINERACT_DEFAULT_TENANTDB_PWD: ${FINERACT_DB_PASSWORD}
+      FINERACT_DEFAULT_TENANTDB_CONN_PARAMS: ""
+      FINERACT_DEFAULT_TENANTDB_IDENTIFIER: default
+      FINERACT_DEFAULT_TENANTDB_NAME: fineract_default
+      FINERACT_DEFAULT_TENANTDB_DESCRIPTION: FINFORALL local demo tenant
+      FINERACT_DEFAULT_TENANTDB_TIMEZONE: Africa/Tunis
+      FINERACT_DEFAULT_MASTER_PASSWORD: ${FINERACT_MASTER_PASSWORD:?set FINERACT_MASTER_PASSWORD in prototype/.env}
+      FINERACT_MANAGEMENT_ENDPOINT_WEB_EXPOSURE_INCLUDE: health,info
+      FINERACT_CONTENT_FILESYSTEM_ROOT_FOLDER: /tmp
+      JAVA_TOOL_OPTIONS: "-Xmx1G -XX:MinRAMPercentage=25 -XX:MaxRAMPercentage=80 -XX:+UseContainerSupport"
+    tmpfs:
+      - /tmp:rw,nosuid,size=256m
+
+volumes:
+  pgdata:
+  fineractdata:

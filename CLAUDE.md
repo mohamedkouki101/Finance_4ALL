@@ -25,9 +25,11 @@ Hackathon prototype for financial inclusion: an enhanced **e-wallet** plus an in
 
 Hard rules:
 - Never read or write Fineract's DB directly. Never duplicate the ledger. Never store a second authoritative balance.
-- All Fineract calls go through `backend/mifos-integration/`. Never invent Fineract endpoints, fields, or config; verify them against the running API or official spec.
+- All Fineract calls from FINFORALL backend code go through `backend/mifos_integration/`. **Only exception:** Mifos Pay keeps its native upstream Fineract calls for core wallet screens (login, balance, transfers, history). Never invent Fineract endpoints, fields, or config; verify them against the running API or official spec.
 - Don't couple AI to Kotlin UI code.
 - Don't use Redis, Qdrant, Kafka, or RabbitMQ unless a demonstrated need is explained first.
+- Backend folders use underscores (`api_gateway`, `ai_engine`, `mifos_integration`, `product_services`) because they are Python packages of **one** FastAPI service.
+- External services: a USSD aggregator **sandbox** is accepted for testing (the web simulator page stays the default). Push services (e.g. ntfy) are **not** accepted: alerts are in-app only (`GET /notifications`), labelled simulated.
 - Derived records store provenance: source txn/event IDs, rule/model + version, timestamp, confidence, and `simulated` flag.
 - Don't name, integrate with, or copy the branding of any commercial wallet provider. Use generic terms: e-wallet, digital wallet, user, merchant.
 
@@ -43,7 +45,9 @@ Hard rules:
 | 5 | Education | **Assistant + daily debrief** | French and Arabic; Tunisian Derja is **experimental**. Non-judgmental. Says "insufficient data" instead of inventing a profile |
 | 6 | Autonomy | **Spending tracker + savings goal** | Categories, weekly/monthly summaries, explainable and correctable categories, actual vs estimate clearly separated |
 
-**Community feature: OPEN DECISION.** Souk / **Circles (recommended, not confirmed)** / Value Chain. Implement **none** of them until the product owner confirms. If Circles is chosen: participation is voluntary, visibility rules are clear, and group history is never used as a credit or insurance signal.
+**Community feature: Circles** (decided 2026-12-05). The circle creator picks a mode: **rotating pot** (tontine-style, one member receives the pot each round) or **shared savings goal**. Simulated and tracked outside the ledger. Participation is voluntary, visibility rules are clear, and group history is never used as a credit or insurance signal.
+
+**Feature decisions (2026-12-05):** USSD v1 menu = `1` balance · `2` send money · `0` language (FR/AR); the daily debrief is in the app only · Escrow roles = buyer, seller, admin/mediator · Rewards v1 = points for saving toward a goal · Alerts v1 = large single transaction, low balance · Insurance = info-only simulated catalog after consent. Full log: `specs/roadmap/roadmap.md`.
 
 ## 4. AI rules
 
@@ -78,11 +82,11 @@ Requirements: schema validation, auth plus backend ownership checks (never trust
 prototype/
 ├── mobile/mifos-pay/        # upstream (github.com/openMF/mifos-pay); submodule vs clone = OPEN
 ├── backend/
-│   ├── api-gateway/app/{main.py,routes,schemas,services,middleware}
-│   ├── mifos-integration/{client,accounts,transactions,users}.py
+│   ├── api_gateway/app/{main.py,routes,schemas,services,middleware}
+│   ├── mifos_integration/{client,accounts,transactions,users}.py
 │   ├── ussd/
-│   ├── product-services/{notifications,rewards,escrow,spending_tracker,circles*}
-│   └── ai-engine/{financial_copilot,transaction_categorization,spending_prediction,anomaly_detection,common}
+│   ├── product_services/{notifications,rewards,escrow,spending_tracker,circles*}
+│   └── ai_engine/{financial_copilot,transaction_categorization,spending_prediction,anomaly_detection,common}
 ├── data/{raw,processed,synthetic}   database/{migrations,schemas}
 ├── infrastructure/{docker-compose.yml,config}
 ├── tests/{api,ai,product,integration}
@@ -119,6 +123,7 @@ Research figures (e.g. World Bank Tunisia 2024 account ownership, 26.6% women vs
 
 ## 11. Working rules
 
+0. We use **spec-driven development**: read `specs/mission/`, `specs/techstack/` and `specs/roadmap/` first, and only implement a roadmap item that has a feature spec in `specs/features/` (see `specs/README.md`).
 1. Read this file and the relevant README, then inspect the actual code, versions, and API spec before changing anything.
 2. Don't add features, change the six dimensions, or pick the community feature without asking.
 3. Before implementing a feature, state: barrier/dimension · owning layer · data and its source · API contract · security/consent/failure handling · tests.
@@ -131,6 +136,6 @@ Research figures (e.g. World Bank Tunisia 2024 account ownership, 26.6% women vs
 
 ## 12. Open decisions (don't treat as settled)
 
-Branding (FINFORALL vs FINALL) · community feature · Mifos Pay submodule vs clone · Fineract version, tenant, and deploy method · AI model/provider · Redis/Qdrant need · Derja text vs voice · which notifications are real vs simulated · how rewards and escrow are backed · insurance as info-only · which screens live in Mifos Pay vs a separate UI.
+Branding (FINFORALL vs FINALL) · Mifos Pay submodule vs clone · Fineract version, tenant, and deploy method · AI model/provider · Redis/Qdrant need · Derja text vs voice · which notifications are real vs simulated · how rewards and escrow are backed · insurance as info-only · which screens live in Mifos Pay vs a separate UI.
 
 **Default stance:** local, synthetic, privacy-first · Mifos Pay + Fineract + FastAPI · read-only AI · deterministic insights · grounded Copilot · USSD simulator · no real money, underwriting, or telecom.
