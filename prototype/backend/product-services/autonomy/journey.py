@@ -15,10 +15,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .content import load_content
-from .models import DIMENSIONS, STAGE_RANK, CapabilityEvidence, SimulationSession
+from .models import DIMENSIONS, STAGE_RANK, CapabilityEvidence, SeasonRun, SimulationSession
 from .progression import get_progress
 
-RULE_VERSION = "journey-v1"
+RULE_VERSION = "journey-v2"  # v2: + season block
 MAX_FOCUS = 2
 
 
@@ -73,4 +73,31 @@ def build_journey(session: Session, user_id: str) -> dict:
                 status = "available"
             steps.append({"kind": kind, "target_id": target, "status": status})
         focus.append({"dimension": dim, "stage": stages[dim], "steps": steps})
-    return {"focus": focus, "rule_version": RULE_VERSION}
+    return {"focus": focus, "season": _season_step(session, user_id, stages), "rule_version": RULE_VERSION}
+
+
+def _season_step(session: Session, user_id: str, stages: dict[str, str]) -> dict | None:
+    """The next season to play: the first guided season without a completed run; once all are completed and
+    planning has reached APPLY, the independent season; otherwise the latest completed one."""
+    seasons = list(load_content().seasons.values())
+    runs = list(session.scalars(select(SeasonRun).where(SeasonRun.user_id == user_id)
+                                .order_by(SeasonRun.created_at, SeasonRun.id)))
+
+    def step(season_id: str) -> dict:
+        mine = [r for r in runs if r.season_id == season_id]
+        open_run = next((r for r in reversed(mine) if r.status == "in_progress"), None)
+        if open_run:
+            return {"season_id": season_id, "status": "in_progress", "run_id": open_run.id}
+        if mine:
+            return {"season_id": season_id, "status": "completed", "run_id": mine[-1].id}
+        return {"season_id": season_id, "status": "not_started", "run_id": None}
+
+    done = {r.season_id for r in runs if r.status == "completed"}
+    guided = [s for s in seasons if not s.independent]
+    nxt = next((s for s in guided if s.id not in done), None)
+    if nxt is not None:
+        return step(nxt.id)
+    independent = next((s for s in seasons if s.independent and s.id not in done), None)
+    if independent is not None and STAGE_RANK[stages["planning"]] >= STAGE_RANK["apply"]:
+        return step(independent.id)
+    return step(guided[-1].id) if guided else None

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from . import assessment as assessment_svc
 from . import consent as consent_svc
 from . import goals as goals_svc
+from . import growth as growth_svc
 from . import journey as journey_svc
 from . import lab as lab_svc
 from . import learning as learning_svc
@@ -23,7 +24,7 @@ from .db import get_session
 from .errors import api_error
 from .progression import current_stages, get_progress
 from .schemas import (AnswersIn, AssessmentStart, ConsentIn, ConsentOut, MentorChatIn, ProfileOut, ProfileUpdate,
-                      CategoryCorrection, GoalEntryIn, GoalIn, GoalUpdate, LabCompare, LabPreview, RecommendationAction, SeasonMonthIn, SeasonPredictionIn, SeasonReplayIn, SelfReportIn, SimulationStart, SimulationSubmit)
+                      CategoryCorrection, GoalEntryIn, GoalIn, GoalUpdate, LabCompare, LabPreview, RecommendationAction, SeasonMonthIn, SeasonPredictionIn, SeasonReplayIn, SelfCheckIn, SelfReportIn, SimulationStart, SimulationSubmit)
 from .simulation import service as sim_svc
 from .spending import service as spending_svc
 
@@ -328,3 +329,14 @@ def season_predict(run_id: str, body: SeasonPredictionIn, user_id: str = UserId,
 def lab_season_replay(body: SeasonReplayIn, user_id: str = UserId, session: Session = Db) -> dict:
     return lab_svc.season_replay(session, user_id, body.run_id, body.from_month,
                                  [d.model_dump() for d in body.decisions])
+
+
+# --- Confidence self-check (self-reported, not a validated scale; never changes a stage) -----------
+@router.get("/self-checks")
+def self_checks(user_id: str = UserId, session: Session = Db) -> dict:
+    return growth_svc.self_checks_view(session, user_id)
+
+
+@router.post("/self-checks", status_code=201)
+def self_check_add(body: SelfCheckIn, user_id: str = UserId, session: Session = Db) -> dict:
+    return growth_svc.save_self_check(session, user_id, body.answers)

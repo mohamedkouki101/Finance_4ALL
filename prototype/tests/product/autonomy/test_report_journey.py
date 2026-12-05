@@ -71,7 +71,7 @@ def test_report_separates_evidence_classes(client, baya_headers):
     r = client.get(f"{BASE}/report", headers=baya_headers)
     assert r.status_code == 200, r.text
     rep = r.json()
-    assert rep["rule_version"] == "report-v1"
+    assert rep["rule_version"] == "report-v2"
     ev = rep["evidence"]
     assert set(ev) == {"learning", "simulated", "self_reported", "platform"}
     assert ev["learning"]["lesson_checks_passed"] == 1
@@ -112,7 +112,7 @@ def test_report_nour_empty_not_zero(client):
 
 def test_journey_challenge_locked_until_apply(client, baya_headers, session):
     j = client.get(f"{BASE}/journey", headers=baya_headers).json()
-    assert j["rule_version"] == "journey-v1" and 1 <= len(j["focus"]) <= 2
+    assert j["rule_version"] == "journey-v2" and 1 <= len(j["focus"]) <= 2
     for f in j["focus"]:
         kinds = [s["kind"] for s in f["steps"]]
         assert kinds == ["lesson", "practice", "explain", "challenge"]

@@ -14,13 +14,14 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from . import growth
 from .consent import has_consent
 from .content import get_scenario, load_content
 from .errors import api_error
 from .models import DIMENSIONS, STAGE_RANK, Attempt, CapabilityEvidence, SelfReport, utcnow
 from .progression import ASSESSMENT_DISCLAIMER, get_progress
 
-RULE_VERSION = "report-v1"
+RULE_VERSION = "report-v2"  # v2: + growth_story
 SELF_REPORT_KEYS = ("tracked_spending", "kept_budget", "set_aside", "checked_offer")
 MAX_NEEDS_WORK = 2
 
@@ -105,6 +106,7 @@ def build_report(session: Session, user_id: str, now: datetime | None = None) ->
             "self_reported": _self_reported(session, user_id),
             "platform": _platform(session, user_id),
         },
+        "growth_story": growth.growth_story(session, user_id),
         "insufficient_data": insufficient,
         "disclaimer": ASSESSMENT_DISCLAIMER,
         "rule_version": RULE_VERSION,

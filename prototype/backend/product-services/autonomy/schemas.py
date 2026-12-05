@@ -147,3 +147,18 @@ class SeasonReplayIn(Strict):
     run_id: str = Field(min_length=1, max_length=36)
     from_month: int = Field(ge=1, le=12)
     decisions: list[SeasonReplayDecision] = Field(min_length=1, max_length=12)
+
+
+SelfCheckKey = Literal["plan_big_expense", "new_decision_alone", "unexpected_expense"]
+
+
+class SelfCheckIn(Strict):
+    answers: dict[SelfCheckKey, int]
+
+    @model_validator(mode="after")
+    def _complete(self):
+        if set(self.answers) != {"plan_big_expense", "new_decision_alone", "unexpected_expense"}:
+            raise ValueError("answer the three statements")
+        if any(not 1 <= v <= 5 for v in self.answers.values()):
+            raise ValueError("answers are 1 to 5")
+        return self
