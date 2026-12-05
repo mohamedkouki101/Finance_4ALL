@@ -6,6 +6,7 @@ Branch: `feature/4-quality-security` · Owner: point 4 · Keep this file updated
 
 | Date | Change |
 |---|---|
+| 2026-12-05 | v4.1: added section 8, a cleanup reminder to delete stand-ins (dev server, dev-token fallback, duplicated helpers, simulated channels) once the real pieces exist. No code change. |
 | 2026-12-05 | v4: `notify_user` accepts the dimension 2 types `escrow_update`, `reward_earned`, `payment_reminder` (branch `feature/2-usage`). Those types aren't gated by a preference here (the user opted in on the dimension 2 side). Decision 3 settled: pillar 2 reuses our duplicate rule. 61 tests, still 13 tables (no schema change). |
 | 2026-12-05 | v3: AUTONOMY contract (points 5–6) implemented on our side: `notify_user` + opt-in `learning_suggestions` (C5), `get_user_language` (C2), shared `FINFORALL_DEV_TOKENS` (C1). Added: signed and replay-protected event intake, user-visible audit log, consent withdrawal erases stored signals. Demo categories aligned (`groceries`). 58 tests, 13 tables. |
 | 2026-12-05 | v2: covers the whole pillar 4 from the FinALL brief: rules-based anomaly detection, "was this you?" feedback, fraud report + freeze request (simulated), trusted contacts (simulated SMS), transparent transaction history, lock-screen privacy, quiet hours, security metrics. 45 tests. |
@@ -142,3 +143,22 @@ Python deps (`notifications/requirements.txt`): fastapi, pydantic v2, sqlalchemy
 - Thresholds and rule baselines use events observed since tracking started, not the ledger.
 - Reports stay `submitted` (no back office).
 - In-process handling plus a DB inbox, no broker.
+
+## 8. Cleanup reminder: delete the stand-ins once the real pieces exist
+
+Never leave a stand-in next to the real thing. Duplicate files or a second backend look fake in a demo.
+Do this right after the merge and again before the demo.
+
+| When this exists on `main` | Delete / replace |
+|---|---|
+| The real API gateway (`backend/api-gateway/app/main.py`) includes `notifications.router` | Delete `notifications/dev_app.py` (and `escrow/dev_app.py` from dimension 2). Remove the `uvicorn notifications.dev_app:app` line from `notifications/README.md` |
+| The gateway auth middleware sets `request.state.user_id` | Don't use dev tokens in the demo. Delete the old `NOTIFICATIONS_DEV_TOKENS` fallback in `config.py` (the shared `FINFORALL_DEV_TOKENS` replaces it) |
+| A shared DB engine / settings in the gateway | Call `notifications.configure(engine)` with it. Delete any local `finforall_notifications_dev.db` |
+| A shared helper module agreed by the team (auth, db, config, idempotency, money, periods) | Delete the copies in `notifications/` and import the shared one |
+| A real push/SMS provider (only if the team decides to integrate one) | Replace the simulated functions in `notifications/channels.py`. Remove the "simulated" label only from what became real |
+| Seed data in Fineract + the wallet adapter sending real events | Keep `notifications/demo.py` only as a labelled synthetic demo, or delete it if the real demo flow replaces it |
+
+Before the demo, check:
+- `git status --ignored` shows nothing (no `*.db`, no `__pycache__`).
+- `git worktree list` shows one checkout.
+- There are no duplicate folders or copied repos.
