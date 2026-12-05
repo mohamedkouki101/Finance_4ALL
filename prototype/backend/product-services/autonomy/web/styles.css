@@ -164,3 +164,56 @@ tr.best td { background: var(--olive-soft); }
 @media (prefers-reduced-motion: no-preference) {
   .month .bar-up, .month .bar-down { transition: height .5s ease-out; }
 }
+
+/* --- Complete feature: tabs scroll on phones, cards, figures, steps, goals, nudges, evidence badges --- */
+.tabs { overflow-x: auto; scrollbar-width: thin; }
+.tabs button { white-space: nowrap; }
+.card { background: var(--surface); border: 1px solid var(--stone); border-radius: var(--radius-m); padding: 1rem 1.1rem; margin: 1rem 0; }
+.card.focused { border-color: var(--tile); box-shadow: 0 0 0 2px var(--tile-soft); }
+.field { display: grid; gap: .25rem; margin-bottom: .75rem; }
+.field-inline { display: inline-flex; gap: .5rem; align-items: center; }
+input[type="date"], select { border: 1px solid var(--stone); border-radius: var(--radius-s); padding: .4rem .5rem; background: var(--surface); }
+.segmented button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+button.danger { border-color: var(--pomegranate); color: var(--pomegranate); }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; margin: .75rem 0; }
+.figure { display: grid; gap: .2rem; padding: .75rem; border: 1px solid var(--stone); border-radius: var(--radius-s); background: var(--surface); }
+.figure strong { font-size: var(--step-1); font-variant-numeric: tabular-nums; }
+.scroll-x { overflow-x: auto; }
+table.txns td { vertical-align: top; font-size: var(--step--1); }
+table.txns label { display: block; margin-top: .2rem; }
+.badge.actual { background: var(--olive-soft); color: var(--olive); }
+.badge.pending { background: #FFF3D6; color: #7A5A00; }
+.badge.estimate { background: #EEE6F6; color: #5B3A82; }
+.badge.self, .badge.ev-self_reported { background: #FFF3D6; color: #7A5A00; }
+.badge.ev-learning { background: var(--tile-soft); color: var(--tile); }
+.badge.ev-simulated { background: #EEECE6; color: var(--ink-soft); }
+.badge.ev-platform { background: #EEE6F6; color: #5B3A82; }
+.badge.status-done, .badge.status-achieved { background: var(--olive-soft); color: var(--olive); }
+.badge.status-current { background: var(--tile); color: #fff; }
+.badge.status-locked, .badge.status-archived { background: #EEECE6; color: var(--ink-soft); }
+.focus { margin: 1rem 0 1.5rem; }
+.steps { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .5rem; counter-reset: step; }
+.step { display: grid; gap: .25rem; padding: .6rem .8rem .6rem 2.4rem; border-inline-start: 3px solid var(--stone); position: relative; }
+[dir="rtl"] .step { padding: .6rem 2.4rem .6rem .8rem; }
+.step::before { counter-increment: step; content: counter(step); position: absolute; inset-inline-start: .6rem; top: .6rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--stone); color: var(--ink); font-size: .75rem; display: grid; place-items: center; }
+.step.done { border-color: var(--olive); }
+.step.done::before { background: var(--olive); color: #fff; }
+.step.current { border-color: var(--tile); background: var(--tile-soft); }
+.step.locked { opacity: .7; }
+.step-kind { font-size: var(--step--1); color: var(--ink-soft); text-transform: uppercase; letter-spacing: .04em; }
+.goal-bar { position: relative; height: .8rem; background: var(--stone); border-radius: 999px; margin: .75rem 0 1rem; }
+.goal-bar .fill { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--olive); border-radius: 999px; }
+.goal-bar .tick { position: absolute; top: -.2rem; width: 2px; height: 1.2rem; background: var(--ink-soft); transform: translateX(-1px); }
+.goal-bar .tick.on { background: var(--olive); }
+.nudges-box { margin: .5rem 0 1rem; }
+.nudges-box h3, [data-nudges-mirror] h3 { font-size: var(--step-0); }
+.nudges { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.nudges li { display: grid; gap: .35rem; padding: .6rem .75rem; border: 1px solid var(--stone); border-inline-start: 4px solid var(--tile); border-radius: var(--radius-s); background: var(--surface); }
+.nudges .actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.preview, .compare { border-top: 2px solid var(--ink); padding-top: 1rem; }
+@media (max-width: 30rem) {
+  .bar { padding: .6rem 1rem; }
+  .controls { flex-wrap: wrap; }
+  .layout { padding-inline: 1rem; }
+  .figure strong { font-size: var(--step-0); }
+}

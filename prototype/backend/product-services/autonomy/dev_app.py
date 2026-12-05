@@ -3,9 +3,14 @@
 Run from ``prototype/backend/product-services``::
 
     uvicorn autonomy.dev_app:app --reload --port 8005
+
+Demo personas (synthetic): ``demo-baya`` (seasonal farm worker), ``demo-amine`` (small producer) and
+``demo-nour`` (new user, no wallet history). They are the default dev tokens when ``FINFORALL_ENV=dev`` and
+``AUTONOMY_DEV_TOKENS`` is not set.
 """
 from __future__ import annotations
 
+import mimetypes
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -20,6 +25,11 @@ from .config import load_env_file
 # Tests set AUTONOMY_SKIP_DOTENV=1 so real keys never enter the test process.
 if os.getenv("AUTONOMY_SKIP_DOTENV") != "1":
     load_env_file(Path(__file__).resolve().parents[3] / ".env")
+
+if os.getenv("FINFORALL_ENV") == "dev":
+    os.environ.setdefault("AUTONOMY_DEV_TOKENS", "demo-baya:baya,demo-amine:amine,demo-nour:nour")
+# The demo is ES modules: some Windows registries map .js to text/plain, which browsers refuse for modules.
+mimetypes.add_type("text/javascript", ".js")
 
 from . import init_db, router  # noqa: E402  (after env is loaded)
 

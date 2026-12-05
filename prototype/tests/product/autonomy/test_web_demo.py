@@ -24,7 +24,7 @@ def test_demo_page_served():
     with demo_client() as c:
         r = c.get("/autonomy-demo/")
         assert r.status_code == 200 and 'id="app"' in r.text
-        assert c.get("/autonomy-demo/app.js").status_code == 200
+        assert c.get("/autonomy-demo/js/main.js").status_code == 200
         assert c.get("/autonomy-demo/styles.css").status_code == 200
 
 
@@ -34,11 +34,48 @@ def test_root_redirects_to_demo():
         assert r.status_code in (302, 307) and r.headers["location"] == "/autonomy-demo/"
 
 
-def test_demo_submits_reuse_one_idempotency_key_per_form():
-    """I1: a double-click must resend the same key, so the server replays instead of recording twice."""
+MODULES = ("core", "main", "journey", "learn", "lab", "money", "goals", "profile", "mentor")
+TABS = ("journey", "learn", "lab", "money", "goals", "profile")
+
+
+def web_dir():
     from pathlib import Path
 
     import autonomy
 
-    js = (Path(autonomy.__file__).parent / "web" / "app.js").read_text(encoding="utf-8")
-    assert '"Idempotency-Key": crypto.randomUUID()' not in js
+    return Path(autonomy.__file__).parent / "web"
+
+
+def test_demo_page_has_all_tabs():
+    with demo_client() as c:
+        html = c.get("/autonomy-demo/").text
+    for tab in TABS:
+        assert f'data-tab="{tab}"' in html, tab
+    assert 'value="demo-nour"' in html
+    assert 'type="module"' in html and 'id="mentor-nudges"' in html
+
+
+def test_js_modules_served():
+    with demo_client() as c:
+        for name in MODULES:
+            r = c.get(f"/autonomy-demo/js/{name}.js")
+            assert r.status_code == 200, name
+            assert r.headers["content-type"].split(";")[0] in ("application/javascript", "text/javascript"), name
+
+
+def test_old_single_script_removed():
+    assert not (web_dir() / "app.js").exists()
+
+
+def test_no_inline_random_idempotency_keys():
+    """I1: a double-click must resend the same key, so the server replays instead of recording twice."""
+    for name in MODULES:
+        js = (web_dir() / "js" / f"{name}.js").read_text(encoding="utf-8")
+        assert "crypto.randomUUID()" not in js or name == "core", name
+        assert '"Idempotency-Key": crypto.randomUUID()' not in js, name
+
+
+def test_every_tab_has_a_view():
+    main = (web_dir() / "js" / "main.js").read_text(encoding="utf-8")
+    for tab in TABS:
+        assert f'registerView("{tab}"' in main, tab

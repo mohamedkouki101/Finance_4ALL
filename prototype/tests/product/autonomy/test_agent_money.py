@@ -89,3 +89,13 @@ def test_goals_tool(session, client, baya_headers):
     tools = {t.name: t for t in build_tools(session, "baya", {"language": "fr", "suggested_actions": []})}
     out = tools["get_my_goals"].invoke({})
     assert out["goals"][0]["target"] == "900.000"
+
+
+def test_money_fallback_uses_category_names_not_codes():
+    from autonomy.agent.templates import money_summary_text
+
+    summary = {"period": {"start": "2026-11-01", "end": "2026-11-30"}, "coverage": {"insufficient_data": False},
+               "actual": {"inflow": "100.000", "outflow": "60.000",
+                          "by_category": [{"category": "family_support", "outflow": "50.000"}]}}
+    assert "aide à la famille 50.000 DT" in money_summary_text("fr", summary)
+    assert "مساعدة العائلة" in money_summary_text("tn", summary) and "family_support" not in money_summary_text("ar", summary)

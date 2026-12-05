@@ -18,6 +18,7 @@
         <select id="persona" aria-labelledby="persona-label">
           <option value="demo-baya">Baya</option>
           <option value="demo-amine">Amine</option>
+          <option value="demo-nour">Nour</option>
         </select>
       </label>
       <div class="lang" role="group" aria-label="Langue / اللغة">
@@ -29,9 +30,12 @@
   </header>
 
   <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="path" id="tab-path"></button>
-    <button role="tab" data-tab="missions" id="tab-missions"></button>
-    <button role="tab" data-tab="progress" id="tab-progress"></button>
+    <button role="tab" data-tab="journey"></button>
+    <button role="tab" data-tab="learn"></button>
+    <button role="tab" data-tab="lab"></button>
+    <button role="tab" data-tab="money"></button>
+    <button role="tab" data-tab="goals"></button>
+    <button role="tab" data-tab="profile"></button>
   </nav>
 
   <div class="layout">
@@ -46,6 +50,7 @@
           <input type="checkbox" id="mentor-consent">
           <span id="mentor-consent-text"></span>
         </label>
+        <section id="mentor-nudges" class="nudges-box" aria-live="polite"></section>
         <div class="modes" role="group" id="mentor-modes"></div>
         <ol id="mentor-log" class="log"></ol>
         <form id="mentor-form" class="ask">
@@ -58,6 +63,6 @@
   </div>
 
   <p class="footnote small muted" id="footnote"></p>
-  <script src="app.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

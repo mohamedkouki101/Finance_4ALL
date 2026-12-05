@@ -28,7 +28,25 @@ NEED_SPENDING_CONSENT = {
           "(تبويب فلوسي، زر نسمح). تنجم تنحّيها وقتلي تحب.",
 }
 
+CATEGORY_NAMES = {
+    "fr": {"food": "alimentation", "transport": "transport", "phone_internet": "téléphone et internet",
+           "housing_utilities": "logement et charges", "health": "santé", "education": "éducation",
+           "family_support": "aide à la famille", "work_inputs": "travail et intrants", "savings": "épargne",
+           "cash_withdrawal": "retraits d'espèces", "fees": "frais", "income": "revenus",
+           "transfers_in": "transferts reçus", "transfers_out": "transferts envoyés", "other": "autre",
+           "uncategorized": "non classé"},
+    "ar": {"food": "الغذاء", "transport": "النقل", "phone_internet": "الهاتف والإنترنت",
+           "housing_utilities": "السكن والفواتير", "health": "الصحة", "education": "التعليم",
+           "family_support": "مساعدة العائلة", "work_inputs": "العمل والمستلزمات", "savings": "الادخار",
+           "cash_withdrawal": "السحب النقدي", "fees": "الرسوم", "income": "المداخيل", "transfers_in": "التحويلات الواردة",
+           "transfers_out": "التحويلات الصادرة", "other": "أخرى", "uncategorized": "غير مصنّف"},
+}
+
 MONEY_HEAD = {"fr": "Données simulées, {start} au {end} : ", "ar": "بيانات محاكاة، من {start} إلى {end}: "}
+
+
+def _cat(code: str, lang: str) -> str:
+    return CATEGORY_NAMES[lang].get(code, code)
 
 
 def money_summary_text(lang: str, summary: dict) -> str:
@@ -43,11 +61,11 @@ def money_summary_text(lang: str, summary: dict) -> str:
     if lang == "fr":
         text = f"dépensé {actual['outflow']} DT, reçu {actual['inflow']} DT."
         if top:
-            text += " Plus gros postes : " + ", ".join(f"{c['category']} {c['outflow']} DT" for c in top) + "."
+            text += " Plus gros postes : " + ", ".join(f"{_cat(c['category'], lang)} {c['outflow']} DT" for c in top) + "."
     else:
         text = f"صرفت {actual['outflow']} DT، ووصلك {actual['inflow']} DT."
         if top:
-            text += " أكبر البنود: " + "، ".join(f"{c['category']} {c['outflow']} DT" for c in top) + "."
+            text += " أكبر البنود: " + "، ".join(f"{_cat(c['category'], lang)} {c['outflow']} DT" for c in top) + "."
     return head + text
 
 
