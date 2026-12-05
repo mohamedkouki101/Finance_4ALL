@@ -4,9 +4,9 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from .engines import (budget_plan, goal_projection, income_smoothing, loan_comparison, purchase_options,
-                      scam_spotting)
+                      scam_spotting, season)
 
-ENGINE_VERSION = "engines-v2"
+ENGINE_VERSION = "engines-v3"  # v3: + season (season-v1)
 
 _MODULES = {
     "income_smoothing": income_smoothing,
@@ -15,6 +15,7 @@ _MODULES = {
     "goal_projection": goal_projection,
     "budget_plan": budget_plan,
     "purchase_options": purchase_options,
+    "season": season,
 }
 
 ENGINES: dict[str, Callable[[dict, dict], dict]] = {name: m.run for name, m in _MODULES.items()}

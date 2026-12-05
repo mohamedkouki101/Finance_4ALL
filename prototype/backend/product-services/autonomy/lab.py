@@ -21,6 +21,7 @@ METRICS = {
     "goal_projection": ("months_needed", "min", lambda o: o["months_needed"]),
     "budget_plan": ("left_over", "max", lambda o: o["left_over"]),
     "purchase_options": ("total_paid", "min", lambda o: o["options"][o["chosen"]]["total_paid"]),
+    "season": ("lowest_balance", "max", lambda o: o["summary"]["lowest_balance"]),
 }
 
 
