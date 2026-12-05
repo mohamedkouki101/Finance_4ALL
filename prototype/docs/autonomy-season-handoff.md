@@ -21,7 +21,7 @@ dimension 4 not merged (still a separate step).
 | 9 | `e39b288` | growth story, confidence self-check, season block in the journey |
 | 10 | `718c526` | 9 golden rules, rewritten scenarios (credit 5 → 2, 3 new), Amine + Mabrouka seasons, weekly tasks reworded |
 | 11 | `f920668` | demo UI: season mode, checkpoint question, debrief, replay, golden-rule cards, "Mon parcours", self-check |
-| 12 | this commit | contracts, README, isolation + deletion tests, this handoff |
+| 12 | `6bb92fa` | contracts, README, isolation + deletion tests, this handoff |
 
 ## Behaviour (what you can test)
 
@@ -53,8 +53,8 @@ dimension 4 not merged (still a separate step).
 
 - Baseline before the work: **362 passed, 5 skipped** (the brief said 345; a later commit had added tests).
 - After each task the full suite ran green (ledger in `.superpowers/sdd/autonomy-season-plan/progress.md`,
-  git-ignored): 382 → 399 → 407 → 433 → 451 → 458 → 469 → 480 → 494 → 507 → 510.
-- Final: **543 passed, 5 skipped** (the 5 are the opt-in live Groq tests, `AUTONOMY_LIVE=1`).
+  git-ignored): 382 → 399 → 407 → 433 → 451 → 458 → 469 → 480 → 494 → 507 → 510 → 519.
+- Final (commit `6bb92fa`): **519 passed, 5 skipped** (the 5 are the opt-in live Groq tests, `AUTONOMY_LIVE=1`).
 - New test files: `test_season_engine.py`, `test_season_content.py`, `test_dimensions_v2.py`,
   `test_season_api.py`, `test_predictions.py`, `test_season_lab.py`, `test_mistakes_reco.py`,
   `test_agent_season.py`, `test_growth_story.py`, `test_content_v2.py`; season cases added to
