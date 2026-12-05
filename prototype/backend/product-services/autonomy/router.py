@@ -159,3 +159,11 @@ def mentor_status(user_id: str = UserId, session: Session = Db) -> dict:
     from .agent.service import mentor_status as status
 
     return status(session, user_id)
+
+
+# --- Privacy ------------------------------------------------------------------------------------
+@router.delete("/me/data")
+def delete_my_data(user_id: str = UserId, session: Session = Db) -> dict:
+    from .privacy import delete_learning_data
+
+    return {"deleted": delete_learning_data(session, user_id)}
