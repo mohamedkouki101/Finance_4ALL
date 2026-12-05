@@ -1,0 +1,16 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "autonomy-demo",
+      "runtimeExecutable": "prototype/.venv-autonomy/Scripts/python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "autonomy.dev_app:app", "--app-dir", "prototype/backend/product-services", "--port", "8005"],
+      "env": {
+        "FINFORALL_ENV": "dev",
+        "AUTONOMY_DEV_TOKENS": "demo-baya:baya,demo-amine:amine",
+        "DATABASE_URL": "sqlite:///./prototype/autonomy_demo.db"
+      },
+      "port": 8005
+    }
+  ]
+}
