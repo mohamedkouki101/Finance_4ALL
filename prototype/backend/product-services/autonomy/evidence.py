@@ -20,7 +20,9 @@ def record_evidence(
     score: float,
     independent: bool,
     hints_used: int,
+    commit: bool = True,
 ) -> CapabilityEvidence:
+    """``commit=False`` lets a submit write the attempt and all its evidence in one transaction."""
     from .progression import update_stage
 
     row = CapabilityEvidence(user_id=user_id, attempt_id=attempt_id, content_id=content_id, dimension=dimension,
@@ -29,5 +31,6 @@ def record_evidence(
     session.add(row)
     session.flush()
     update_stage(session, user_id, dimension)
-    session.commit()
+    if commit:
+        session.commit()
     return row

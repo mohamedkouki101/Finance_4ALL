@@ -34,3 +34,29 @@ def replay_or_conflict(attempt, key: str | None, payload_hash: str) -> dict | No
             return attempt.result
         raise api_error(409, "idempotency_conflict", "This Idempotency-Key was used with a different body")
     raise api_error(409, "already_submitted", "This attempt was already submitted")
+
+
+def claim(session, attempt, key: str | None, payload_hash: str) -> dict | None:
+    """Atomically move an open attempt to submitted. Exactly one concurrent request wins.
+
+    Returns None for the winner (it then writes the result and evidence and commits once). A loser
+    rolls back whatever it staged and gets the winner's result (same key and body) or a 409.
+    """
+    from sqlalchemy import update
+
+    from .models import Attempt, utcnow
+
+    won = session.execute(
+        update(Attempt).where(Attempt.id == attempt.id, Attempt.status == "open")
+        .values(status="submitted", submitted_at=utcnow(), idempotency_key=key, request_hash=payload_hash)
+        .execution_options(synchronize_session=False)
+    ).rowcount == 1
+    if won:
+        session.refresh(attempt, ["status", "submitted_at", "idempotency_key", "request_hash"])
+        return None
+    session.rollback()
+    session.refresh(attempt)
+    replay = replay_or_conflict(attempt, key, payload_hash)
+    if replay is None:
+        raise api_error(409, "already_submitted", "This attempt was already submitted")
+    return replay

@@ -32,3 +32,13 @@ def test_root_redirects_to_demo():
     with demo_client() as c:
         r = c.get("/", follow_redirects=False)
         assert r.status_code in (302, 307) and r.headers["location"] == "/autonomy-demo/"
+
+
+def test_demo_submits_reuse_one_idempotency_key_per_form():
+    """I1: a double-click must resend the same key, so the server replays instead of recording twice."""
+    from pathlib import Path
+
+    import autonomy
+
+    js = (Path(autonomy.__file__).parent / "web" / "app.js").read_text(encoding="utf-8")
+    assert '"Idempotency-Key": crypto.randomUUID()' not in js

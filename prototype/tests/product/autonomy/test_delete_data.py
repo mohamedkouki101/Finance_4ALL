@@ -52,9 +52,9 @@ def test_delete_data_clears_mentor_memory(client, baya_headers, monkeypatch):
     model = ScriptedChatModel(script=[say("Bonjour, apprenons ensemble aujourd'hui.")])
     monkeypatch.setattr(service, "get_chat_model", lambda: model)
     client.post(f"{BASE}/mentor/chat", json={"message": "salut", "conversation_id": "c9"}, headers=baya_headers)
-    assert any(t.startswith("baya:") for t in service.memory_threads())
+    assert service.thread_key("baya", "c9") in service.memory_threads()
     client.delete(f"{BASE}/me/data", headers=baya_headers)
-    assert not any(t.startswith("baya:") for t in service.memory_threads())
+    assert service.thread_key("baya", "c9") not in service.memory_threads()
 
 
 def test_delete_requires_auth(client):

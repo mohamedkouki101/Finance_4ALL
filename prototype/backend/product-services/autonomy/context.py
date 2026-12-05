@@ -86,12 +86,21 @@ def _parse_as_of(raw) -> datetime | None:
     if isinstance(raw, datetime):
         dt = raw
     else:
-        dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        try:
+            dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ContextUnavailable("unavailable") from exc
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
 def _amount_or_none(raw) -> int | None:
-    return None if raw is None else to_millimes(raw)
+    """Provider amounts we cannot parse make the whole context unavailable (manual input instead)."""
+    if raw is None:
+        return None
+    try:
+        return to_millimes(raw)
+    except ValueError as exc:
+        raise ContextUnavailable("unavailable") from exc
 
 
 def get_user_language(user_id: str) -> Literal["fr", "ar"] | None:

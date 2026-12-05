@@ -4,13 +4,14 @@ from __future__ import annotations
 import math
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .content import Item, Lesson, get_item, get_lesson, load_content
 from .errors import api_error, not_found
 from .evidence import record_evidence
-from .idempotency import request_hash
-from .models import Attempt, AttemptResponse, utcnow
+from .idempotency import claim, request_hash
+from .models import Attempt, AttemptResponse
 
 ITEM_RUBRIC_VERSION = "items-v1"
 KNOWLEDGE_PASS_PCT = 70
@@ -88,30 +89,43 @@ def grade(session: Session, attempt: Attempt, item_ids: list[str], answers: dict
 
 
 def finish(session: Session, attempt: Attempt, result: dict, key: str | None, payload_hash: str) -> dict:
-    attempt.status, attempt.submitted_at, attempt.result = "submitted", utcnow(), result
-    attempt.idempotency_key, attempt.request_hash = key, payload_hash
-    session.flush()
+    replay = claim(session, attempt, key, payload_hash)  # a concurrent submit already won: its result
+    if replay is not None:
+        return replay
+    attempt.result = result
     for dimension, dim in result["by_dimension"].items():
         record_evidence(session, user_id=attempt.user_id, attempt_id=attempt.id, content_id=attempt.content_id,
                         dimension=dimension, layer="knowledge", passed=dim["pct"] >= KNOWLEDGE_PASS_PCT,
-                        score=dim["pct"] / 100, independent=True, hints_used=0)
-    session.commit()
+                        score=dim["pct"] / 100, independent=True, hints_used=0, commit=False)
+    session.commit()  # attempt, responses and evidence together
     return result
+
+
+def _previous_check(session: Session, user_id: str, key: str) -> Attempt | None:
+    return session.scalar(select(Attempt).where(Attempt.user_id == user_id, Attempt.kind == "lesson_check",
+                                                Attempt.idempotency_key == key))
+
+
+def _replay_check(previous: Attempt | None, payload_hash: str) -> dict:
+    if previous is not None and previous.request_hash == payload_hash and previous.status == "submitted":
+        return previous.result
+    raise api_error(409, "idempotency_conflict", "This Idempotency-Key was used with a different body")
 
 
 def submit_lesson_check(session: Session, user_id: str, lesson_id: str, answers: dict, key: str | None) -> dict:
     lesson = _lesson(lesson_id)
     payload_hash = request_hash({"lesson_id": lesson_id, "answers": answers})
-    if key:
-        previous = session.scalar(select(Attempt).where(Attempt.user_id == user_id, Attempt.kind == "lesson_check",
-                                                        Attempt.idempotency_key == key))
-        if previous is not None:
-            if previous.request_hash == payload_hash:
-                return previous.result
-            raise api_error(409, "idempotency_conflict", "This Idempotency-Key was used with a different body")
-    attempt = Attempt(user_id=user_id, kind="lesson_check", content_id=lesson.id, content_version=lesson.version)
+    if key and (previous := _previous_check(session, user_id, key)) is not None:
+        return _replay_check(previous, payload_hash)
+    # The key is set at creation: a concurrent request with the same key hits the unique constraint.
+    attempt = Attempt(user_id=user_id, kind="lesson_check", content_id=lesson.id, content_version=lesson.version,
+                      idempotency_key=key or None, request_hash=payload_hash)
     session.add(attempt)
-    session.flush()
+    try:
+        session.flush()
+    except IntegrityError:
+        session.rollback()
+        return _replay_check(_previous_check(session, user_id, key), payload_hash)
     result = grade(session, attempt, lesson.check_item_ids, answers)
     result["lesson_id"] = lesson.id
     return finish(session, attempt, result, key, payload_hash)

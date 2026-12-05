@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 
 MILLIMES_PER_DT = 1000
 _Q = Decimal("0.001")
+MAX_DT = Decimal("1000000000")  # 1 billion DT: far above any learning scenario, keeps quantize in range
 
 
 def to_millimes(amount: Decimal | str | int) -> int:
@@ -12,9 +13,12 @@ def to_millimes(amount: Decimal | str | int) -> int:
         value = Decimal(str(amount))
     except InvalidOperation as exc:
         raise ValueError("Invalid amount") from exc
-    if not value.is_finite():
+    if not value.is_finite() or abs(value) > MAX_DT:
         raise ValueError("Invalid amount")
-    quantized = value.quantize(_Q)
+    try:
+        quantized = value.quantize(_Q)
+    except InvalidOperation as exc:
+        raise ValueError("Invalid amount") from exc
     if quantized != value:
         raise ValueError("TND amounts have at most 3 decimal places")
     return int(quantized * MILLIMES_PER_DT)

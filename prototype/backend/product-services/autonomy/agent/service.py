@@ -6,6 +6,7 @@ graph runs in template mode.
 """
 from __future__ import annotations
 
+import hashlib
 import uuid
 
 from langgraph.checkpoint.memory import MemorySaver
@@ -112,7 +113,7 @@ def run_mentor(session: Session, user_id: str, req: MentorChatIn) -> dict:
          "tools_called": [], "tool_rounds": 0, "guard_failures": 0, "outcome": None, "answer": "",
          "fallback_text": fallback_text, "refusal_text": templates.REFUSAL[lang],
          "handoff_text": templates.HANDOFF[lang]},
-        config={"configurable": {"thread_id": f"{user_id}:{conversation_id}"}, "recursion_limit": 40},
+        config={"configurable": {"thread_id": thread_key(user_id, conversation_id)}, "recursion_limit": 40},
     )
     outcome = final["outcome"]
     text, language_rendered, derja_status = final["answer"], lang, None
@@ -121,7 +122,9 @@ def run_mentor(session: Session, user_id: str, req: MentorChatIn) -> dict:
             text = (templates.REFUSAL if outcome == "refused" else templates.HANDOFF)["tn"]
             language_rendered, derja_status = "tn", "template"
         else:
-            text, derja_status = derja.render_derja(text, final.get("tool_results", []), req.message)
+            # The renderer may call an external LLM: same consent as the mentor, or no rendering at all.
+            text, derja_status = derja.render_derja(text, final.get("tool_results", []), req.message,
+                                                    allowed=consent)
             language_rendered = "tn" if derja_status == "derja" else "ar"
     for result in final.get("tool_results", []):
         output = result.get("output")
@@ -140,12 +143,22 @@ def run_mentor(session: Session, user_id: str, req: MentorChatIn) -> dict:
     }
 
 
+def _user_prefix(user_id: str) -> str:
+    return hashlib.sha256(user_id.encode("utf-8")).hexdigest() + "/"
+
+
+def thread_key(user_id: str, conversation_id: str) -> str:
+    """Memory key: fixed-length hash of the user id, so no user id or conversation id can collide."""
+    return _user_prefix(user_id) + conversation_id
+
+
 def memory_threads() -> list[str]:
-    """Thread ids held in conversation memory ("<user_id>:<conversation_id>")."""
+    """Thread ids held in conversation memory (see ``thread_key``)."""
     return sorted({key for key in getattr(_MEMORY, "storage", {})})
 
 
 def forget_user(user_id: str) -> None:
+    prefix = _user_prefix(user_id)
     for thread_id in memory_threads():
-        if thread_id.startswith(f"{user_id}:"):
+        if thread_id.startswith(prefix):
             _MEMORY.delete_thread(thread_id)

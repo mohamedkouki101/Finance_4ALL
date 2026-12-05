@@ -43,3 +43,12 @@ def test_money_roundtrip():
     assert display(12500) == "12.500 DT"
     with pytest.raises(ValueError):
         to_millimes(Decimal("1.0001"))
+
+
+@pytest.mark.parametrize("raw", ["1e30", "-1e30", "1e-30", "99999999999999999999"])
+def test_money_rejects_out_of_range_as_value_error(raw):
+    """I3: huge or tiny exponents must be a ValueError (422), never decimal.InvalidOperation (500)."""
+    from autonomy.money import to_millimes
+
+    with pytest.raises(ValueError):
+        to_millimes(raw)
