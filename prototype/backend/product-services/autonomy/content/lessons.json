@@ -1,0 +1,83 @@
+[
+  {
+    "id": "budget_irregular_income",
+    "version": 1,
+    "domain": "budgeting",
+    "dimensions": ["planning", "decision_making", "risk_management"],
+    "concept_ids": ["smooth_irregular_income", "needs_vs_wants", "emergency_buffer"],
+    "title": {"fr": "Faire durer un revenu irrégulier", "ar": "كيف تجعل دخلاً غير منتظم يكفي طوال السنة"},
+    "summary": {
+      "fr": "Quand l'argent arrive en une saison, on le répartit sur tous les mois et on garde une petite réserve.",
+      "ar": "عندما يأتي المال في موسم واحد، نوزّعه على كل الأشهر ونحتفظ باحتياطي صغير."
+    },
+    "body": [
+      {
+        "fr": "Beaucoup de revenus sont saisonniers : récolte, olives, chantiers, petits commerces. C'est un vrai revenu, il arrive simplement à des moments différents.",
+        "ar": "كثير من المداخيل موسمية: الحصاد، الزيتون، أعمال البناء، التجارة الصغيرة. هو دخل حقيقي، لكنه يأتي في أوقات مختلفة."
+      },
+      {
+        "fr": "Méthode simple : additionnez ce que vous attendez sur l'année, divisez par 12. C'est votre montant mensuel prudent.",
+        "ar": "طريقة بسيطة: اجمع ما تنتظره خلال السنة واقسمه على 12. هذا هو مبلغك الشهري الحذر."
+      },
+      {
+        "fr": "Payez d'abord les besoins (nourriture, loyer, école), puis les envies. Gardez une réserve pour les imprévus, même petite.",
+        "ar": "ادفع أولاً الحاجيات (الأكل، الكراء، المدرسة)، ثم الرغبات. احتفظ باحتياطي للطوارئ، ولو كان صغيراً."
+      }
+    ],
+    "check_item_ids": ["a_smooth_irregular_income", "a_needs_vs_wants", "a_emergency_buffer"]
+  },
+  {
+    "id": "saving_goals",
+    "version": 1,
+    "domain": "saving",
+    "dimensions": ["planning", "independent_judgment"],
+    "concept_ids": ["goal_timeline", "tradeoff_reasoning", "verify_before_acting"],
+    "title": {"fr": "Atteindre un objectif d'épargne", "ar": "الوصول إلى هدف ادخار"},
+    "summary": {
+      "fr": "Un objectif clair, un montant mensuel tenable et un calcul simple : (objectif − déjà épargné) ÷ montant mensuel.",
+      "ar": "هدف واضح، ومبلغ شهري يمكن الالتزام به، وحساب بسيط: (الهدف − ما تم ادخاره) ÷ المبلغ الشهري."
+    },
+    "body": [
+      {
+        "fr": "Choisissez un objectif précis : un montant et une date. Par exemple une machine à coudre à 900 DT.",
+        "ar": "اختر هدفاً دقيقاً: مبلغاً وتاريخاً. مثلاً آلة خياطة بـ 900 دينار."
+      },
+      {
+        "fr": "Le bon montant mensuel est celui que vous pouvez tenir aussi pendant les mois faibles, pas seulement les bons mois.",
+        "ar": "المبلغ الشهري المناسب هو الذي تستطيع الالتزام به حتى في الأشهر الضعيفة، وليس فقط في الأشهر الجيدة."
+      },
+      {
+        "fr": "Chaque choix a un coût : épargner plus vite veut dire dépenser moins ailleurs. Il n'y a pas une seule bonne réponse pour tout le monde.",
+        "ar": "لكل اختيار ثمن: الادخار بسرعة أكبر يعني إنفاقاً أقل في مكان آخر. لا توجد إجابة واحدة صحيحة للجميع."
+      }
+    ],
+    "check_item_ids": ["a_goal_timeline", "a_tradeoff_reasoning", "a_verify_before_acting"]
+  },
+  {
+    "id": "credit_cost_and_scams",
+    "version": 1,
+    "domain": "credit_and_safety",
+    "dimensions": ["awareness", "decision_making", "risk_management"],
+    "concept_ids": ["interest_cost", "compare_offers", "scam_signs", "pin_secrecy"],
+    "title": {"fr": "Le vrai coût d'un crédit et les arnaques", "ar": "الكلفة الحقيقية للقرض وطرق التحيل"},
+    "summary": {
+      "fr": "Comparez le coût total (tout ce que vous remboursez moins ce que vous recevez), pas la mensualité. Et ne donnez jamais votre code.",
+      "ar": "قارن الكلفة الجملية (كل ما ترجعه ناقص ما تتحصل عليه)، وليس القسط الشهري. ولا تعطِ رمزك السري أبداً."
+    },
+    "body": [
+      {
+        "fr": "Coût total = mensualité × nombre de mois + frais − montant reçu. Une petite mensualité sur longtemps peut coûter plus cher.",
+        "ar": "الكلفة الجملية = القسط الشهري × عدد الأشهر + المصاريف − المبلغ المتحصل عليه. قسط صغير لمدة طويلة قد يكلف أكثر."
+      },
+      {
+        "fr": "Les frais de dossier comptent aussi : un taux plus bas avec des frais élevés n'est pas toujours moins cher.",
+        "ar": "مصاريف الملف تُحسب أيضاً: نسبة فائدة أقل مع مصاريف مرتفعة ليست دائماً أرخص."
+      },
+      {
+        "fr": "Signes d'arnaque : on vous demande votre code PIN ou un code reçu par SMS, de payer des frais pour recevoir un gain, d'agir vite. Un vrai service ne demande jamais votre code.",
+        "ar": "علامات التحيل: يطلبون رمزك السري أو رمزاً وصلك في إرسالية، أو دفع مصاريف لتتحصل على ربح، أو التصرف بسرعة. الخدمة الحقيقية لا تطلب رمزك أبداً."
+      }
+    ],
+    "check_item_ids": ["a_interest_cost", "a_scam_signs", "a_pin_secrecy"]
+  }
+]

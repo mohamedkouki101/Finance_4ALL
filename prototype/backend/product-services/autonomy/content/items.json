@@ -1,0 +1,212 @@
+[
+  {
+    "id": "a_interest_cost", "version": 1, "dimension": "awareness", "concept_id": "interest_cost", "lesson_id": "credit_cost_and_scams",
+    "type": "numeric",
+    "prompt": {"fr": "Vous empruntez 1200 DT et vous remboursez 110 DT par mois pendant 12 mois, sans frais. Combien coûte ce crédit, en DT ?", "ar": "تقترض 1200 دينار وترجع 110 دنانير كل شهر لمدة 12 شهراً، بدون مصاريف. كم تبلغ كلفة هذا القرض بالدينار؟"},
+    "answer": 120, "tolerance": 0,
+    "explanation": {"fr": "110 × 12 = 1320 DT remboursés. 1320 − 1200 = 120 DT de coût.", "ar": "110 × 12 = 1320 ديناراً مُرجَعة. 1320 − 1200 = 120 ديناراً كلفة."}
+  },
+  {
+    "id": "b_interest_cost", "version": 1, "dimension": "awareness", "concept_id": "interest_cost", "lesson_id": "credit_cost_and_scams",
+    "type": "numeric",
+    "prompt": {"fr": "Une moto à 2000 DT à crédit : 95 DT par mois pendant 24 mois, sans frais. Combien coûte le crédit, en DT ?", "ar": "دراجة نارية بـ 2000 دينار بالتقسيط: 95 ديناراً شهرياً لمدة 24 شهراً، بدون مصاريف. كم تبلغ كلفة القرض بالدينار؟"},
+    "answer": 280, "tolerance": 0,
+    "explanation": {"fr": "95 × 24 = 2280 DT. 2280 − 2000 = 280 DT de coût.", "ar": "95 × 24 = 2280 ديناراً. 2280 − 2000 = 280 ديناراً كلفة."}
+  },
+  {
+    "id": "a_scam_signs", "version": 1, "dimension": "awareness", "concept_id": "scam_signs", "lesson_id": "credit_cost_and_scams",
+    "type": "single_choice",
+    "prompt": {"fr": "Un SMS dit : « Vous avez gagné 500 DT, payez 20 DT de frais pour les recevoir. » Que faire ?", "ar": "إرسالية تقول: «ربحت 500 دينار، ادفع 20 ديناراً مصاريف لتتحصل عليها». ماذا تفعل؟"},
+    "options": [
+      {"id": "a", "text": {"fr": "Payer vite les 20 DT avant la fin de l'offre", "ar": "أدفع الـ 20 ديناراً بسرعة قبل انتهاء العرض"}},
+      {"id": "b", "text": {"fr": "Ne rien payer : payer pour recevoir un gain est un signe d'arnaque", "ar": "لا أدفع شيئاً: الدفع للحصول على ربح علامة تحيل"}},
+      {"id": "c", "text": {"fr": "Envoyer mon code pour vérifier", "ar": "أرسل رمزي للتحقق"}}
+    ],
+    "answer": "b",
+    "explanation": {"fr": "Un vrai gain ne demande jamais de payer d'abord.", "ar": "الربح الحقيقي لا يطلب منك الدفع أولاً."}
+  },
+  {
+    "id": "b_scam_signs", "version": 1, "dimension": "awareness", "concept_id": "scam_signs", "lesson_id": "credit_cost_and_scams",
+    "type": "single_choice",
+    "prompt": {"fr": "Quel message est le plus suspect ?", "ar": "أي رسالة هي الأكثر إثارة للشك؟"},
+    "options": [
+      {"id": "a", "text": {"fr": "« Votre paiement de 12 DT est effectué. »", "ar": "«تم دفع 12 ديناراً.»"}},
+      {"id": "b", "text": {"fr": "« Votre compte sera bloqué dans 1 heure, envoyez le code reçu par SMS. »", "ar": "«سيُغلق حسابك خلال ساعة، أرسل الرمز الذي وصلك في إرسالية.»"}},
+      {"id": "c", "text": {"fr": "« Votre seuil de dépenses est atteint. »", "ar": "«بلغت سقف مصاريفك.»"}}
+    ],
+    "answer": "b",
+    "explanation": {"fr": "L'urgence et la demande de code sont deux signes d'arnaque.", "ar": "الاستعجال وطلب الرمز علامتان من علامات التحيل."}
+  },
+  {
+    "id": "a_compare_offers", "version": 1, "dimension": "decision_making", "concept_id": "compare_offers", "lesson_id": "credit_cost_and_scams",
+    "type": "single_choice",
+    "prompt": {"fr": "Pour comparer deux crédits pour le même montant, que regardez-vous d'abord ?", "ar": "لمقارنة قرضين لنفس المبلغ، ماذا تنظر أولاً؟"},
+    "options": [
+      {"id": "a", "text": {"fr": "La mensualité la plus petite", "ar": "أصغر قسط شهري"}},
+      {"id": "b", "text": {"fr": "Le coût total, frais compris", "ar": "الكلفة الجملية مع المصاريف"}},
+      {"id": "c", "text": {"fr": "La publicité la plus convaincante", "ar": "الإشهار الأكثر إقناعاً"}}
+    ],
+    "answer": "b",
+    "explanation": {"fr": "Le coût total montre ce que le crédit vous coûte vraiment.", "ar": "الكلفة الجملية تبيّن ما يكلفك القرض فعلاً."}
+  },
+  {
+    "id": "b_compare_offers", "version": 1, "dimension": "decision_making", "concept_id": "compare_offers", "lesson_id": "credit_cost_and_scams",
+    "type": "single_choice",
+    "prompt": {"fr": "Offre A : coût total 160 DT. Offre B : taux plus bas mais coût total 180 DT avec les frais. Laquelle coûte le moins ?", "ar": "العرض أ: كلفة جملية 160 ديناراً. العرض ب: نسبة أقل لكن كلفة جملية 180 ديناراً مع المصاريف. أيهما أقل كلفة؟"},
+    "options": [
+      {"id": "a", "text": {"fr": "L'offre A", "ar": "العرض أ"}},
+      {"id": "b", "text": {"fr": "L'offre B, car son taux est plus bas", "ar": "العرض ب، لأن نسبته أقل"}},
+      {"id": "c", "text": {"fr": "Elles coûtent pareil", "ar": "لهما نفس الكلفة"}}
+    ],
+    "answer": "a",
+    "explanation": {"fr": "Les frais peuvent annuler l'avantage d'un taux plus bas.", "ar": "المصاريف قد تلغي ميزة النسبة الأقل."}
+  },
+  {
+    "id": "a_needs_vs_wants", "version": 1, "dimension": "decision_making", "concept_id": "needs_vs_wants", "lesson_id": "budget_irregular_income",
+    "type": "single_choice",
+    "prompt": {"fr": "Ce mois-ci l'argent est limité. Que payez-vous en premier ?", "ar": "هذا الشهر المال محدود. ماذا تدفع أولاً؟"},
+    "options": [
+      {"id": "a", "text": {"fr": "Le loyer et la nourriture", "ar": "الكراء والأكل"}},
+      {"id": "b", "text": {"fr": "Un nouveau téléphone en promotion", "ar": "هاتف جديد في التخفيضات"}},
+      {"id": "c", "text": {"fr": "Une sortie avec des amis", "ar": "خرجة مع الأصدقاء"}}
+    ],
+    "answer": "a",
+    "explanation": {"fr": "Les besoins passent avant les envies quand l'argent est limité.", "ar": "الحاجيات قبل الرغبات عندما يكون المال محدوداً."}
+  },
+  {
+    "id": "b_needs_vs_wants", "version": 1, "dimension": "decision_making", "concept_id": "needs_vs_wants", "lesson_id": "budget_irregular_income",
+    "type": "single_choice",
+    "prompt": {"fr": "Lequel est un besoin plutôt qu'une envie ?", "ar": "أيّ منها حاجة وليست رغبة؟"},
+    "options": [
+      {"id": "a", "text": {"fr": "Les fournitures scolaires des enfants", "ar": "أدوات المدرسة للأطفال"}},
+      {"id": "b", "text": {"fr": "Des vêtements de marque", "ar": "ملابس ماركة"}},
+      {"id": "c", "text": {"fr": "Un abonnement à une deuxième chaîne TV", "ar": "اشتراك في قناة تلفزية ثانية"}}
+    ],
+    "answer": "a",
+    "explanation": {"fr": "L'école est un besoin ; le reste peut attendre.", "ar": "المدرسة حاجة؛ والباقي يمكن أن ينتظر."}
+  },
+  {
+    "id": "a_smooth_irregular_income", "version": 1, "dimension": "planning", "concept_id": "smooth_irregular_income", "lesson_id": "budget_irregular_income",
+    "type": "numeric",
+    "prompt": {"fr": "Baya gagne 1800 DT pendant la récolte et rien le reste de l'année. Combien peut-elle dépenser par mois pour tenir 12 mois, en DT ?", "ar": "بية تكسب 1800 دينار في موسم الحصاد ولا شيء في بقية السنة. كم يمكنها أن تصرف كل شهر لتكفيها 12 شهراً، بالدينار؟"},
+    "answer": 150, "tolerance": 0,
+    "explanation": {"fr": "1800 ÷ 12 = 150 DT par mois.", "ar": "1800 ÷ 12 = 150 ديناراً في الشهر."}
+  },
+  {
+    "id": "b_smooth_irregular_income", "version": 1, "dimension": "planning", "concept_id": "smooth_irregular_income", "lesson_id": "budget_irregular_income",
+    "type": "numeric",
+    "prompt": {"fr": "Un artisan gagne 2400 DT sur l'année, surtout en été. Quel montant mensuel prudent, en DT ?", "ar": "حرفي يكسب 2400 دينار في السنة، أغلبها في الصيف. ما هو المبلغ الشهري الحذر بالدينار؟"},
+    "answer": 200, "tolerance": 0,
+    "explanation": {"fr": "2400 ÷ 12 = 200 DT par mois.", "ar": "2400 ÷ 12 = 200 دينار في الشهر."}
+  },
+  {
+    "id": "a_goal_timeline", "version": 1, "dimension": "planning", "concept_id": "goal_timeline", "lesson_id": "saving_goals",
+    "type": "numeric",
+    "prompt": {"fr": "Objectif : 900 DT. Déjà épargné : 240 DT. Vous mettez 60 DT par mois. Combien de mois faut-il ?", "ar": "الهدف: 900 دينار. تم ادخار: 240 ديناراً. تضع 60 ديناراً كل شهر. كم شهراً تحتاج؟"},
+    "answer": 11, "tolerance": 0,
+    "explanation": {"fr": "(900 − 240) ÷ 60 = 11 mois.", "ar": "(900 − 240) ÷ 60 = 11 شهراً."}
+  },
+  {
+    "id": "b_goal_timeline", "version": 1, "dimension": "planning", "concept_id": "goal_timeline", "lesson_id": "saving_goals",
+    "type": "numeric",
+    "prompt": {"fr": "Objectif : 600 DT. Déjà épargné : 150 DT. 50 DT par mois. Combien de mois ?", "ar": "الهدف: 600 دينار. تم ادخار: 150 ديناراً. 50 ديناراً كل شهر. كم شهراً؟"},
+    "answer": 9, "tolerance": 0,
+    "explanation": {"fr": "(600 − 150) ÷ 50 = 9 mois.", "ar": "(600 − 150) ÷ 50 = 9 أشهر."}
+  },
+  {
+    "id": "a_emergency_buffer", "version": 1, "dimension": "risk_management", "concept_id": "emergency_buffer", "lesson_id": "budget_irregular_income",
+    "type": "single_choice",
+    "prompt": {"fr": "Pourquoi garder une petite réserve d'argent ?", "ar": "لماذا نحتفظ باحتياطي صغير من المال؟"},
+    "options": [
+      {"id": "a", "text": {"fr": "Pour faire face à un imprévu sans s'endetter", "ar": "لمواجهة طارئ دون الاقتراض"}},
+      {"id": "b", "text": {"fr": "Ce n'est pas utile si on a un revenu", "ar": "لا فائدة منه إذا كان لدينا دخل"}},
+      {"id": "c", "text": {"fr": "Pour pouvoir acheter plus pendant les soldes", "ar": "لنشتري أكثر في التخفيضات"}}
+    ],
+    "answer": "a",
+    "explanation": {"fr": "Une réserve évite un crédit coûteux quand un imprévu arrive.", "ar": "الاحتياطي يجنّبك قرضاً مكلفاً عندما يأتي طارئ."}
+  },
+  {
+    "id": "b_emergency_buffer", "version": 1, "dimension": "risk_management", "concept_id": "emergency_buffer", "lesson_id": "budget_irregular_income",
+    "type": "single_choice",
+    "prompt": {"fr": "Votre revenu baisse en hiver. Quelle est la meilleure préparation ?", "ar": "دخلك ينخفض في الشتاء. ما هو أفضل استعداد؟"},
+    "options": [
+      {"id": "a", "text": {"fr": "Mettre de côté une partie pendant les bons mois", "ar": "أدخر جزءاً في الأشهر الجيدة"}},
+      {"id": "b", "text": {"fr": "Prévoir d'emprunter chaque hiver", "ar": "أخطط للاقتراض كل شتاء"}},
+      {"id": "c", "text": {"fr": "Ne rien prévoir", "ar": "لا أخطط لشيء"}}
+    ],
+    "answer": "a",
+    "explanation": {"fr": "Épargner pendant les bons mois finance les mois faibles.", "ar": "الادخار في الأشهر الجيدة يموّل الأشهر الضعيفة."}
+  },
+  {
+    "id": "a_pin_secrecy", "version": 1, "dimension": "risk_management", "concept_id": "pin_secrecy", "lesson_id": "credit_cost_and_scams",
+    "type": "single_choice",
+    "prompt": {"fr": "Quelqu'un dit être un agent du portefeuille électronique et demande votre code PIN. Que faites-vous ?", "ar": "شخص يقول إنه عون من المحفظة الإلكترونية ويطلب رمزك السري. ماذا تفعل؟"},
+    "options": [
+      {"id": "a", "text": {"fr": "Je le donne, c'est un agent", "ar": "أعطيه، هو عون"}},
+      {"id": "b", "text": {"fr": "Je refuse : personne ne doit connaître mon code", "ar": "أرفض: لا أحد يجب أن يعرف رمزي"}},
+      {"id": "c", "text": {"fr": "Je donne seulement la moitié du code", "ar": "أعطي نصف الرمز فقط"}}
+    ],
+    "answer": "b",
+    "explanation": {"fr": "Un vrai service ne demande jamais votre code.", "ar": "الخدمة الحقيقية لا تطلب رمزك أبداً."}
+  },
+  {
+    "id": "b_pin_secrecy", "version": 1, "dimension": "risk_management", "concept_id": "pin_secrecy", "lesson_id": "credit_cost_and_scams",
+    "type": "single_choice",
+    "prompt": {"fr": "Vous recevez un code par SMS que vous n'avez pas demandé, et quelqu'un vous appelle pour l'avoir. Que faire ?", "ar": "وصلك رمز في إرسالية لم تطلبه، وشخص يتصل بك ليأخذه. ماذا تفعل؟"},
+    "options": [
+      {"id": "a", "text": {"fr": "Le lui lire pour l'aider", "ar": "أقرأه له لأساعده"}},
+      {"id": "b", "text": {"fr": "Ne pas le partager et raccrocher", "ar": "لا أشاركه وأغلق الخط"}},
+      {"id": "c", "text": {"fr": "Le partager si la personne est polie", "ar": "أشاركه إذا كان الشخص مؤدباً"}}
+    ],
+    "answer": "b",
+    "explanation": {"fr": "Un code reçu par SMS est comme une clé : il ne se partage jamais.", "ar": "الرمز الذي يصلك في إرسالية مثل المفتاح: لا يُشارك أبداً."}
+  },
+  {
+    "id": "a_verify_before_acting", "version": 1, "dimension": "independent_judgment", "concept_id": "verify_before_acting", "lesson_id": "saving_goals",
+    "type": "single_choice",
+    "prompt": {"fr": "Un voisin propose un placement qui « double votre argent en un mois ». Que faites-vous d'abord ?", "ar": "جار يقترح استثماراً «يضاعف مالك في شهر». ماذا تفعل أولاً؟"},
+    "options": [
+      {"id": "a", "text": {"fr": "Je vérifie qui le propose et je ne mets pas d'argent tant que ce n'est pas clair", "ar": "أتحقق ممن يقترحه ولا أضع مالاً ما دام الأمر غير واضح"}},
+      {"id": "b", "text": {"fr": "J'investis tout de suite pour ne pas rater l'occasion", "ar": "أستثمر حالاً حتى لا تفوتني الفرصة"}},
+      {"id": "c", "text": {"fr": "J'emprunte pour investir plus", "ar": "أقترض لأستثمر أكثر"}}
+    ],
+    "answer": "a",
+    "explanation": {"fr": "Un gain trop beau et rapide demande toujours une vérification.", "ar": "الربح السريع والجميل جداً يحتاج دائماً إلى تحقق."}
+  },
+  {
+    "id": "b_verify_before_acting", "version": 1, "dimension": "independent_judgment", "concept_id": "verify_before_acting", "lesson_id": "saving_goals",
+    "type": "single_choice",
+    "prompt": {"fr": "Une vidéo en ligne promet un revenu garanti si vous payez une inscription. Votre première réaction ?", "ar": "فيديو على الإنترنت يعد بدخل مضمون إذا دفعت اشتراكاً. ما هو أول رد فعل لك؟"},
+    "options": [
+      {"id": "a", "text": {"fr": "Payer l'inscription", "ar": "أدفع الاشتراك"}},
+      {"id": "b", "text": {"fr": "Chercher des informations indépendantes avant de décider", "ar": "أبحث عن معلومات مستقلة قبل أن أقرر"}},
+      {"id": "c", "text": {"fr": "Partager la vidéo à tous mes contacts", "ar": "أشارك الفيديو مع كل معارفي"}}
+    ],
+    "answer": "b",
+    "explanation": {"fr": "Un « revenu garanti » contre paiement est un signal d'alerte.", "ar": "«دخل مضمون» مقابل الدفع إشارة تحذير."}
+  },
+  {
+    "id": "a_tradeoff_reasoning", "version": 1, "dimension": "independent_judgment", "concept_id": "tradeoff_reasoning", "lesson_id": "saving_goals",
+    "type": "single_choice",
+    "prompt": {"fr": "Épargner 100 DT par mois au lieu de 60 DT : quelle conséquence est vraie ?", "ar": "ادخار 100 دينار في الشهر بدل 60: أي نتيجة صحيحة؟"},
+    "options": [
+      {"id": "a", "text": {"fr": "J'atteins mon objectif plus vite, mais il me reste moins chaque mois", "ar": "أصل إلى هدفي أسرع، لكن يبقى لي أقل كل شهر"}},
+      {"id": "b", "text": {"fr": "Il n'y a aucun inconvénient", "ar": "لا يوجد أي عيب"}},
+      {"id": "c", "text": {"fr": "J'atteins l'objectif plus lentement", "ar": "أصل إلى الهدف ببطء أكبر"}}
+    ],
+    "answer": "a",
+    "explanation": {"fr": "Chaque choix a un coût : plus d'épargne, moins de dépenses possibles.", "ar": "لكل اختيار ثمن: ادخار أكثر يعني مصاريف ممكنة أقل."}
+  },
+  {
+    "id": "b_tradeoff_reasoning", "version": 1, "dimension": "independent_judgment", "concept_id": "tradeoff_reasoning", "lesson_id": "saving_goals",
+    "type": "single_choice",
+    "prompt": {"fr": "Payer un téléphone comptant ou en 10 mois avec 150 DT de frais : quelle réflexion est la plus juste ?", "ar": "دفع ثمن هاتف نقداً أو على 10 أشهر مع 150 ديناراً مصاريف: أي تفكير هو الأصح؟"},
+    "options": [
+      {"id": "a", "text": {"fr": "Le paiement en 10 mois est gratuit", "ar": "الدفع على 10 أشهر مجاني"}},
+      {"id": "b", "text": {"fr": "Le paiement échelonné coûte 150 DT de plus ; il vaut seulement si je ne peux vraiment pas payer comptant", "ar": "الدفع بالتقسيط يكلف 150 ديناراً إضافية؛ لا يستحق إلا إذا لم أستطع فعلاً الدفع نقداً"}},
+      {"id": "c", "text": {"fr": "Il faut toujours payer en plusieurs fois", "ar": "يجب دائماً الدفع على أقساط"}}
+    ],
+    "answer": "b",
+    "explanation": {"fr": "Comparer le coût et sa propre situation : il n'y a pas de règle unique.", "ar": "نقارن الكلفة مع وضعنا الخاص: لا توجد قاعدة واحدة."}
+  }
+]

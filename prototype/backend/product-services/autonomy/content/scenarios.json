@@ -1,0 +1,168 @@
+[
+  {
+    "id": "harvest_income", "version": 1, "domain": "budgeting", "engine": "income_smoothing",
+    "dimensions": ["planning", "awareness"], "lesson_id": "budget_irregular_income",
+    "title": {"fr": "Revenu saisonnier : faire durer la récolte", "ar": "دخل موسمي: كيف يكفي مال الحصاد"},
+    "context": {"fr": "Fictif. Baya, ouvrière agricole à Kairouan, gagne 600 DT par mois pendant les 3 mois de récolte, puis rien pendant 9 mois. Elle a 0 DT d'avance. Combien peut-elle dépenser chaque mois ?", "ar": "مثال خيالي. بية، عاملة فلاحية في القيروان، تكسب 600 دينار شهرياً خلال 3 أشهر الحصاد، ثم لا شيء لمدة 9 أشهر. ليس لديها مال مسبق. كم يمكنها أن تصرف كل شهر؟"},
+    "params": {"income_by_month": [600000, 600000, 600000, 0, 0, 0, 0, 0, 0, 0, 0, 0], "opening_balance": 0},
+    "decision_schema": {"monthly_spend": {"type": "amount", "label": {"fr": "Dépense mensuelle (DT)", "ar": "المصروف الشهري (دينار)"}}},
+    "reasons": [
+      {"id": "spread_over_year", "text": {"fr": "Je répartis le revenu de la récolte sur les 12 mois", "ar": "أوزع دخل الحصاد على 12 شهراً"}, "weight": 2},
+      {"id": "keep_buffer", "text": {"fr": "Je garde une petite marge pour les imprévus", "ar": "أحتفظ بهامش صغير للطوارئ"}, "weight": 1},
+      {"id": "spend_while_have", "text": {"fr": "Je dépense plus pendant la récolte puisque l'argent est là", "ar": "أصرف أكثر في موسم الحصاد لأن المال موجود"}, "weight": -2},
+      {"id": "borrow_later", "text": {"fr": "J'emprunterai à la fin de l'année si besoin", "ar": "سأقترض في آخر السنة إذا احتجت"}, "weight": -1}
+    ],
+    "pass_threshold": 2,
+    "hints": [
+      {"fr": "Combien Baya gagne-t-elle au total sur l'année ?", "ar": "كم تكسب بية في المجموع خلال السنة؟"},
+      {"fr": "Si ce total doit couvrir 12 mois, quelle opération faites-vous ?", "ar": "إذا كان هذا المجموع يجب أن يغطي 12 شهراً، ما العملية التي تقوم بها؟"}
+    ]
+  },
+  {
+    "id": "two_loan_offers", "version": 1, "domain": "credit", "engine": "loan_comparison",
+    "dimensions": ["decision_making", "risk_management", "awareness"], "lesson_id": "credit_cost_and_scams",
+    "title": {"fr": "Deux offres de crédit", "ar": "عرضان للقرض"},
+    "context": {"fr": "Fictif. Vous avez besoin de 1200 DT pour réparer un outil de travail, sur 12 mois. Offre A : 2 % par mois, sans frais. Offre B : 1,5 % par mois, mais 60 DT de frais de dossier. Laquelle choisissez-vous ?", "ar": "مثال خيالي. تحتاج 1200 دينار لإصلاح أداة عمل، على 12 شهراً. العرض أ: 2٪ في الشهر، بدون مصاريف. العرض ب: 1,5٪ في الشهر، لكن مع 60 ديناراً مصاريف ملف. أيهما تختار؟"},
+    "params": {"offers": [
+      {"id": "A", "principal": 1200000, "monthly_rate_bp": 200, "months": 12, "fees": 0},
+      {"id": "B", "principal": 1200000, "monthly_rate_bp": 150, "months": 12, "fees": 60000}
+    ]},
+    "decision_schema": {"chosen_offer_id": {"type": "choice", "label": {"fr": "Offre choisie", "ar": "العرض المختار"}, "options": [
+      {"id": "A", "text": {"fr": "Offre A", "ar": "العرض أ"}},
+      {"id": "B", "text": {"fr": "Offre B", "ar": "العرض ب"}}
+    ]}},
+    "reasons": [
+      {"id": "compare_total_cost", "text": {"fr": "J'ai comparé le coût total, frais compris", "ar": "قارنت الكلفة الجملية مع المصاريف"}, "weight": 2},
+      {"id": "check_monthly_affordable", "text": {"fr": "J'ai vérifié que la mensualité reste payable les mois faibles", "ar": "تحققت أن القسط الشهري يبقى ممكناً في الأشهر الضعيفة"}, "weight": 1},
+      {"id": "lowest_rate_only", "text": {"fr": "J'ai pris le taux le plus bas sans regarder les frais", "ar": "اخترت أقل نسبة دون النظر إلى المصاريف"}, "weight": -2}
+    ],
+    "pass_threshold": 2,
+    "hints": [
+      {"fr": "Que remboursez-vous en tout avec chaque offre, frais compris ?", "ar": "كم ترجع في المجموع مع كل عرض، مع المصاريف؟"},
+      {"fr": "Les 60 DT de frais changent-ils le classement ?", "ar": "هل تغيّر مصاريف الـ 60 ديناراً الترتيب؟"}
+    ]
+  },
+  {
+    "id": "suspicious_sms", "version": 1, "domain": "safety", "engine": "scam_spotting",
+    "dimensions": ["risk_management", "awareness", "independent_judgment"], "lesson_id": "credit_cost_and_scams",
+    "title": {"fr": "Un SMS trop beau", "ar": "إرسالية جميلة أكثر من اللازم"},
+    "context": {"fr": "Fictif. Vous recevez : « Félicitations ! Vous avez gagné 500 DT. Envoyez votre code PIN et 20 DT de frais au numéro ci-dessous pour recevoir votre prix aujourd'hui. » Cochez les signes d'arnaque.", "ar": "مثال خيالي. وصلتك: «مبروك! ربحت 500 دينار. أرسل رمزك السري و20 ديناراً مصاريف إلى الرقم أسفله لتتحصل على جائزتك اليوم.» اختر علامات التحيل."},
+    "params": {"red_flags": ["asks_pin", "upfront_fee", "too_good", "urgency"], "decoys": ["mentions_dt", "polite_tone"]},
+    "decision_schema": {"selected": {"type": "multi", "label": {"fr": "Signes d'arnaque", "ar": "علامات التحيل"}, "options": [
+      {"id": "asks_pin", "text": {"fr": "On demande mon code PIN", "ar": "يطلبون رمزي السري"}},
+      {"id": "upfront_fee", "text": {"fr": "Il faut payer pour recevoir", "ar": "يجب الدفع للتحصل"}},
+      {"id": "too_good", "text": {"fr": "Gain inattendu trop beau", "ar": "ربح غير متوقع وجميل جداً"}},
+      {"id": "urgency", "text": {"fr": "Pression du temps (« aujourd'hui »)", "ar": "ضغط الوقت («اليوم»)"}},
+      {"id": "mentions_dt", "text": {"fr": "Le montant est en dinars", "ar": "المبلغ بالدينار"}},
+      {"id": "polite_tone", "text": {"fr": "Le message est poli", "ar": "الرسالة مؤدبة"}}
+    ]}},
+    "reasons": [
+      {"id": "never_share_pin", "text": {"fr": "Personne ne doit connaître mon code", "ar": "لا أحد يجب أن يعرف رمزي"}, "weight": 2},
+      {"id": "no_pay_to_win", "text": {"fr": "Un vrai gain ne demande pas de payer d'abord", "ar": "الربح الحقيقي لا يطلب الدفع أولاً"}, "weight": 1},
+      {"id": "polite_means_safe", "text": {"fr": "Le message est poli donc il est sûr", "ar": "الرسالة مؤدبة إذن هي آمنة"}, "weight": -2}
+    ],
+    "pass_threshold": 2,
+    "hints": [
+      {"fr": "Qu'est-ce qu'un vrai service ne vous demanderait jamais ?", "ar": "ما الذي لا تطلبه منك أبداً خدمة حقيقية؟"},
+      {"fr": "Pourquoi un message voudrait-il que vous agissiez « aujourd'hui » ?", "ar": "لماذا تريدك رسالة أن تتصرف «اليوم»؟"}
+    ]
+  },
+  {
+    "id": "reach_my_goal", "version": 1, "domain": "saving", "engine": "goal_projection",
+    "dimensions": ["planning", "decision_making", "independent_judgment"], "lesson_id": "saving_goals",
+    "personal": true, "personal_inputs": ["target", "saved"],
+    "title": {"fr": "Atteindre mon objectif", "ar": "الوصول إلى هدفي"},
+    "context": {"fr": "Votre propre objectif d'épargne. Les montants viennent de vos objectifs (avec votre accord) ou de ce que vous saisissez. Choisissez un montant mensuel que vous pouvez tenir.", "ar": "هدف الادخار الخاص بك. المبالغ تأتي من أهدافك (بموافقتك) أو مما تُدخله. اختر مبلغاً شهرياً تستطيع الالتزام به."},
+    "params": {},
+    "decision_schema": {"monthly_contribution": {"type": "amount", "label": {"fr": "Montant mis de côté chaque mois (DT)", "ar": "المبلغ المدّخر كل شهر (دينار)"}}},
+    "reasons": [
+      {"id": "sustainable_amount", "text": {"fr": "Je choisis un montant que je peux tenir aussi les mois faibles", "ar": "أختار مبلغاً أستطيع الالتزام به حتى في الأشهر الضعيفة"}, "weight": 2},
+      {"id": "check_date", "text": {"fr": "Je vérifie si la date d'arrivée me convient", "ar": "أتحقق إذا كان تاريخ الوصول يناسبني"}, "weight": 1},
+      {"id": "save_everything", "text": {"fr": "Je mets tout mon revenu de côté pour aller plus vite", "ar": "أدخر كل دخلي لأصل أسرع"}, "weight": -2}
+    ],
+    "pass_threshold": 2,
+    "hints": [
+      {"fr": "Combien vous manque-t-il encore pour atteindre l'objectif ?", "ar": "كم يبقى لك لتصل إلى الهدف؟"},
+      {"fr": "Ce montant mensuel reste-t-il possible pendant un mois difficile ?", "ar": "هل يبقى هذا المبلغ الشهري ممكناً في شهر صعب؟"}
+    ]
+  },
+  {
+    "id": "olive_season_transfer", "version": 1, "domain": "budgeting", "engine": "income_smoothing",
+    "dimensions": ["planning", "independent_judgment"], "is_transfer": true,
+    "title": {"fr": "Défi en autonomie : la saison des olives", "ar": "تحدٍّ مستقل: موسم الزيتون"},
+    "context": {"fr": "Fictif. Défi sans mentor. Un cueilleur d'olives commence l'année avec 1000 DT d'économies. Il ne gagne rien de janvier à octobre, puis 900 DT en novembre et 900 DT en décembre. Quelle dépense mensuelle constante lui évite de manquer d'argent ?", "ar": "مثال خيالي. تحدٍّ دون مرشد. جامع زيتون يبدأ السنة بـ 1000 دينار مدخرات. لا يكسب شيئاً من جانفي إلى أكتوبر، ثم 900 دينار في نوفمبر و900 دينار في ديسمبر. ما هو المصروف الشهري الثابت الذي يجنّبه نفاد المال؟"},
+    "params": {"income_by_month": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 900000, 900000], "opening_balance": 1000000},
+    "decision_schema": {"monthly_spend": {"type": "amount", "label": {"fr": "Dépense mensuelle (DT)", "ar": "المصروف الشهري (دينار)"}}},
+    "reasons": [
+      {"id": "cover_until_season", "text": {"fr": "Les économies doivent couvrir les mois avant la saison", "ar": "المدخرات يجب أن تغطي الأشهر قبل الموسم"}, "weight": 2},
+      {"id": "count_timing", "text": {"fr": "Le moment où l'argent arrive compte autant que le total", "ar": "توقيت وصول المال مهم مثل المجموع"}, "weight": 1},
+      {"id": "use_yearly_total_only", "text": {"fr": "Je divise juste le total de l'année par 12", "ar": "أقسم فقط مجموع السنة على 12"}, "weight": -1}
+    ],
+    "pass_threshold": 2,
+    "hints": []
+  },
+  {
+    "id": "phone_seller_offer_transfer", "version": 1, "domain": "credit", "engine": "loan_comparison",
+    "dimensions": ["decision_making", "independent_judgment"], "is_transfer": true,
+    "title": {"fr": "Défi en autonomie : l'offre du vendeur de téléphones", "ar": "تحدٍّ مستقل: عرض بائع الهواتف"},
+    "context": {"fr": "Fictif. Défi sans mentor. Un téléphone coûte 900 DT. Option A : payer 900 DT comptant. Option B : « facilité » en 10 mois, 0 % mais 150 DT de frais. Vous pouvez payer comptant sans toucher à votre réserve.", "ar": "مثال خيالي. تحدٍّ دون مرشد. هاتف ثمنه 900 دينار. الخيار أ: الدفع نقداً 900 دينار. الخيار ب: «تسهيلات» على 10 أشهر، 0٪ لكن مع 150 ديناراً مصاريف. يمكنك الدفع نقداً دون المساس باحتياطيك."},
+    "params": {"offers": [
+      {"id": "A", "principal": 900000, "monthly_rate_bp": 0, "months": 1, "fees": 0},
+      {"id": "B", "principal": 900000, "monthly_rate_bp": 0, "months": 10, "fees": 150000}
+    ]},
+    "decision_schema": {"chosen_offer_id": {"type": "choice", "label": {"fr": "Option choisie", "ar": "الخيار المختار"}, "options": [
+      {"id": "A", "text": {"fr": "A : comptant", "ar": "أ: نقداً"}},
+      {"id": "B", "text": {"fr": "B : en 10 mois", "ar": "ب: على 10 أشهر"}}
+    ]}},
+    "reasons": [
+      {"id": "fees_are_cost", "text": {"fr": "Les 150 DT de frais sont un vrai coût", "ar": "مصاريف الـ 150 ديناراً كلفة حقيقية"}, "weight": 2},
+      {"id": "buffer_safe", "text": {"fr": "Ma réserve reste intacte, donc payer comptant ne me met pas en risque", "ar": "احتياطيي يبقى كما هو، فالدفع نقداً لا يعرضني للخطر"}, "weight": 1},
+      {"id": "zero_percent_free", "text": {"fr": "0 % veut dire gratuit", "ar": "0٪ تعني مجاني"}, "weight": -2}
+    ],
+    "pass_threshold": 2,
+    "hints": []
+  },
+  {
+    "id": "fake_agent_call_transfer", "version": 1, "domain": "safety", "engine": "scam_spotting",
+    "dimensions": ["risk_management"], "is_transfer": true,
+    "title": {"fr": "Défi en autonomie : l'appel d'un faux agent", "ar": "تحدٍّ مستقل: مكالمة من عون مزيف"},
+    "context": {"fr": "Fictif. Défi sans mentor. Un inconnu appelle : « Je suis du service client de votre portefeuille électronique. Votre compte sera bloqué ce soir. Installez cette application et lisez-moi le code que vous allez recevoir. » Cochez les signes d'arnaque.", "ar": "مثال خيالي. تحدٍّ دون مرشد. شخص مجهول يتصل: «أنا من خدمة حرفاء محفظتك الإلكترونية. سيُغلق حسابك الليلة. ثبّت هذا التطبيق واقرأ لي الرمز الذي سيصلك.» اختر علامات التحيل."},
+    "params": {"red_flags": ["asks_otp", "threat_block", "unsolicited_call", "install_app"], "decoys": ["working_hours", "speaks_arabic"]},
+    "decision_schema": {"selected": {"type": "multi", "label": {"fr": "Signes d'arnaque", "ar": "علامات التحيل"}, "options": [
+      {"id": "asks_otp", "text": {"fr": "Il demande le code reçu", "ar": "يطلب الرمز الذي يصلك"}},
+      {"id": "threat_block", "text": {"fr": "Menace de bloquer le compte", "ar": "تهديد بغلق الحساب"}},
+      {"id": "unsolicited_call", "text": {"fr": "Appel que je n'ai pas demandé", "ar": "مكالمة لم أطلبها"}},
+      {"id": "install_app", "text": {"fr": "Il faut installer une application", "ar": "يجب تثبيت تطبيق"}},
+      {"id": "working_hours", "text": {"fr": "L'appel a lieu en journée", "ar": "المكالمة في النهار"}},
+      {"id": "speaks_arabic", "text": {"fr": "Il parle ma langue", "ar": "يتكلم لغتي"}}
+    ]}},
+    "reasons": [
+      {"id": "never_share_code", "text": {"fr": "Un code reçu ne se partage jamais", "ar": "الرمز الذي يصلني لا يُشارك أبداً"}, "weight": 2},
+      {"id": "call_back_official", "text": {"fr": "Je raccroche et je contacte moi-même le service officiel", "ar": "أغلق الخط وأتصل أنا بالخدمة الرسمية"}, "weight": 1},
+      {"id": "trust_caller", "text": {"fr": "Il connaissait mon nom, donc c'est fiable", "ar": "كان يعرف اسمي، إذن هو موثوق"}, "weight": -2}
+    ],
+    "pass_threshold": 2,
+    "hints": []
+  },
+  {
+    "id": "price_vs_total_cost_transfer", "version": 1, "domain": "credit", "engine": "loan_comparison",
+    "dimensions": ["awareness"], "is_transfer": true,
+    "title": {"fr": "Défi en autonomie : petite mensualité ou petit coût ?", "ar": "تحدٍّ مستقل: قسط صغير أم كلفة صغيرة؟"},
+    "context": {"fr": "Fictif. Défi sans mentor. Une moto de 2000 DT. Offre A : 24 mois à 1 % par mois, sans frais. Offre B : 12 mois à 1,8 % par mois, sans frais. Les deux mensualités sont payables pour vous. Laquelle coûte le moins au total ?", "ar": "مثال خيالي. تحدٍّ دون مرشد. دراجة نارية بـ 2000 دينار. العرض أ: 24 شهراً بـ 1٪ في الشهر، بدون مصاريف. العرض ب: 12 شهراً بـ 1,8٪ في الشهر، بدون مصاريف. القسطان في متناولك. أيهما أقل كلفة في المجموع؟"},
+    "params": {"offers": [
+      {"id": "A", "principal": 2000000, "monthly_rate_bp": 100, "months": 24, "fees": 0},
+      {"id": "B", "principal": 2000000, "monthly_rate_bp": 180, "months": 12, "fees": 0}
+    ]},
+    "decision_schema": {"chosen_offer_id": {"type": "choice", "label": {"fr": "Offre choisie", "ar": "العرض المختار"}, "options": [
+      {"id": "A", "text": {"fr": "A : 24 mois", "ar": "أ: 24 شهراً"}},
+      {"id": "B", "text": {"fr": "B : 12 mois", "ar": "ب: 12 شهراً"}}
+    ]}},
+    "reasons": [
+      {"id": "duration_matters", "text": {"fr": "Plus c'est long, plus on paie d'intérêts", "ar": "كلما طالت المدة، دفعنا فوائد أكثر"}, "weight": 2},
+      {"id": "computed_totals", "text": {"fr": "J'ai calculé le total remboursé pour chaque offre", "ar": "حسبت المجموع المُرجَع لكل عرض"}, "weight": 1},
+      {"id": "small_monthly_cheaper", "text": {"fr": "La plus petite mensualité est forcément la moins chère", "ar": "أصغر قسط هو بالضرورة الأرخص"}, "weight": -2}
+    ],
+    "pass_threshold": 2,
+    "hints": []
+  }
+]
