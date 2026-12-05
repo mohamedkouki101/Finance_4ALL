@@ -55,3 +55,44 @@ def delete_consent(scope: str, user_id: str = UserId, session: Session = Db) -> 
 @router.get("/progress")
 def progress(user_id: str = UserId, session: Session = Db) -> dict:
     return get_progress(session, user_id)
+
+
+# --- Simulations -------------------------------------------------------------------------------
+from fastapi import Header  # noqa: E402
+
+from .content import load_content  # noqa: E402
+from .schemas import SimulationStart, SimulationSubmit  # noqa: E402
+from .simulation import service as sim_svc  # noqa: E402
+
+
+@router.get("/scenarios")
+def scenarios(user_id: str = UserId) -> list[dict]:
+    return [{"id": s.id, "title": s.title.model_dump(), "domain": s.domain, "dimensions": s.dimensions,
+             "personal": s.personal, "is_transfer": s.is_transfer, "lesson_id": s.lesson_id,
+             "data_label": "personal" if s.personal else "fictional"}
+            for s in load_content().scenarios.values()]
+
+
+@router.post("/simulations", status_code=201)
+def start_simulation(body: SimulationStart, user_id: str = UserId, session: Session = Db) -> dict:
+    sim, attempt, meta = sim_svc.start_simulation(session, user_id, body.scenario_id, body.inputs, body.goal_id)
+    return sim_svc.simulation_view(sim, attempt, meta)
+
+
+@router.get("/simulations/{simulation_id}")
+def get_simulation(simulation_id: str, user_id: str = UserId, session: Session = Db) -> dict:
+    sim, attempt = sim_svc.get_simulation(session, user_id, simulation_id)
+    return sim_svc.simulation_view(sim, attempt)
+
+
+@router.post("/simulations/{simulation_id}/hint")
+def simulation_hint(simulation_id: str, user_id: str = UserId, session: Session = Db) -> dict:
+    hint, used = sim_svc.request_hint(session, user_id, simulation_id)
+    return {"hint": hint, "hints_used": used}
+
+
+@router.post("/simulations/{simulation_id}/submit")
+def submit_simulation(simulation_id: str, body: SimulationSubmit, user_id: str = UserId, session: Session = Db,
+                      idempotency_key: str | None = Header(default=None, max_length=128)) -> dict:
+    return sim_svc.submit_simulation(session, user_id, simulation_id, body.decisions, body.reason_ids,
+                                     idempotency_key)
