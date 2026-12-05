@@ -54,7 +54,7 @@ dimension 4 not merged (still a separate step).
 - Baseline before the work: **362 passed, 5 skipped** (the brief said 345; a later commit had added tests).
 - After each task the full suite ran green (ledger in `.superpowers/sdd/autonomy-season-plan/progress.md`,
   git-ignored): 382 → 399 → 407 → 433 → 451 → 458 → 469 → 480 → 494 → 507 → 510 → 519.
-- Final after the task plan (commit `6bb92fa`): **519 passed, 5 skipped**; after the review fixes: see below (the 5 are the opt-in live Groq tests, `AUTONOMY_LIVE=1`).
+- Final after the task plan (commit `6bb92fa`): **519 passed, 5 skipped**; after the review fixes (commit `cf02afd`): **527 passed, 5 skipped** (the 5 are the opt-in live Groq tests, `AUTONOMY_LIVE=1`).
 - New test files: `test_season_engine.py`, `test_season_content.py`, `test_dimensions_v2.py`,
   `test_season_api.py`, `test_predictions.py`, `test_season_lab.py`, `test_mistakes_reco.py`,
   `test_agent_season.py`, `test_growth_story.py`, `test_content_v2.py`; season cases added to
