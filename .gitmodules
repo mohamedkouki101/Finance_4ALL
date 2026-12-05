@@ -1,0 +1,4 @@
+[submodule "prototype/mobile/mifos-pay"]
+	path = prototype/mobile/mifos-pay
+	url = https://github.com/openMF/mifos-pay.git
+	branch = dev
