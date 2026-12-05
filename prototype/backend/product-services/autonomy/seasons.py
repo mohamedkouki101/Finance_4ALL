@@ -19,6 +19,7 @@ from .evidence import record_evidence
 from .idempotency import request_hash
 from .models import Attempt, Prediction, SeasonRun, utcnow
 from .money import to_millimes
+from . import predictions as prediction_svc
 from .simulation import ENGINE_VERSION
 from .simulation.engines import season as engine
 
@@ -333,3 +334,36 @@ def mark_month_assisted(session: Session, user_id: str, run_id: str) -> None:
         raise api_error(403, "independent_challenge", "The mentor is off during an independent season")
     _mark(run, run.months_played + 1)
     session.commit()
+
+
+def predict(session: Session, user_id: str, run_id: str, month: int, option_id: str, set_aside, answer: str) -> dict:
+    """Checkpoint: answered after choosing, before the month is revealed. Scored at once; locks the decision."""
+    run = get_run(session, user_id, run_id)
+    if run.status == "completed":
+        raise api_error(409, "run_completed", "This season is finished")
+    if month <= run.months_played:
+        raise api_error(409, "month_already_played", "This month was already played")
+    if month != run.months_played + 1:
+        raise api_error(409, "month_out_of_order", f"Month {run.months_played + 1} is the open month")
+    season, card = _open_month(run)
+    if card.checkpoint is None:
+        raise api_error(422, "not_a_checkpoint", "This month has no prediction question")
+    amount = parse_set_aside(set_aside)
+    if _option(card, option_id) is None:
+        raise api_error(422, "invalid_decision", "Unknown option for this month")
+    if session.scalar(select(Prediction.id).where(Prediction.run_id == run.id, Prediction.month == month)):
+        raise api_error(409, "prediction_locked", "This month's prediction was already answered")
+    decision = {"option_id": option_id, "set_aside": amount}
+    outputs = engine.run(season_params(season), {"months": [*run.decisions, decision]})
+    expected = prediction_svc.checkpoint_expected(card.checkpoint.kind, outputs["months"][-1])
+    try:
+        prediction_svc.record(session, user_id=user_id, attempt_id=run.attempt_id, content_id=season.id,
+                              dimensions=season.dimensions, run_id=run.id, month=month, kind=card.checkpoint.kind,
+                              decision=decision, answer=answer, expected=expected,
+                              independent=month not in (run.assisted_months or []),
+                              hints_used=int((run.hints_by_month or {}).get(str(month), 0)))
+        session.commit()
+    except IntegrityError:  # a concurrent answer for the same month won
+        session.rollback()
+        raise api_error(409, "prediction_locked", "This month's prediction was already answered") from None
+    return {"month": month, "correct": answer == expected, "expected": expected, "locked": True}

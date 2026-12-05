@@ -84,6 +84,15 @@ class Event(BaseModel):
     text: Text
 
 
+class ScenarioPrediction(BaseModel):
+    """Asked after the learner sets the decision, before the result. ``engine_passed``: yes/no;
+    ``first_shortfall_month``: a month number or 0 for never (income_smoothing only)."""
+
+    model_config = ConfigDict(extra="forbid")
+    question: Text
+    kind: Literal["engine_passed", "first_shortfall_month"]
+
+
 class Scenario(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: str
@@ -104,6 +113,7 @@ class Scenario(BaseModel):
     hints: list[Text] = []
     lesson_id: str | None = None
     events: list[Event] = []
+    prediction: ScenarioPrediction | None = None
 
 
 class AssessmentForm(BaseModel):
@@ -227,6 +237,8 @@ def _validate(bundle: ContentBundle) -> ContentBundle:
         if m.rule_lesson_id not in bundle.lessons or m.replay_scenario_id not in bundle.scenarios:
             raise ValueError(f"mistake {m.id}: unknown rule lesson or replay scenario")
     for s in bundle.scenarios.values():
+        if s.prediction and s.prediction.kind == "first_shortfall_month" and s.engine != "income_smoothing":
+            raise ValueError(f"scenario {s.id}: first_shortfall_month needs the income_smoothing engine")
         for r in s.reasons:
             if r.mistake_tag and r.mistake_tag not in tags:
                 raise ValueError(f"scenario {s.id}: unknown mistake tag {r.mistake_tag}")

@@ -23,7 +23,7 @@ from .db import get_session
 from .errors import api_error
 from .progression import current_stages, get_progress
 from .schemas import (AnswersIn, AssessmentStart, ConsentIn, ConsentOut, MentorChatIn, ProfileOut, ProfileUpdate,
-                      CategoryCorrection, GoalEntryIn, GoalIn, GoalUpdate, LabCompare, LabPreview, RecommendationAction, SeasonMonthIn, SelfReportIn, SimulationStart, SimulationSubmit)
+                      CategoryCorrection, GoalEntryIn, GoalIn, GoalUpdate, LabCompare, LabPreview, RecommendationAction, SeasonMonthIn, SeasonPredictionIn, SelfReportIn, SimulationStart, SimulationSubmit)
 from .simulation import service as sim_svc
 from .spending import service as spending_svc
 
@@ -110,7 +110,7 @@ def simulation_hint(simulation_id: str, user_id: str = UserId, session: Session 
 def submit_simulation(simulation_id: str, body: SimulationSubmit, user_id: str = UserId, session: Session = Db,
                       idempotency_key: str | None = IdempotencyKey) -> dict:
     return sim_svc.submit_simulation(session, user_id, simulation_id, body.decisions, body.reason_ids,
-                                     idempotency_key, body.event_ids, body.explanation)
+                                     idempotency_key, body.event_ids, body.explanation, body.prediction_answer)
 
 
 # --- Lessons and assessments --------------------------------------------------------------------
@@ -317,3 +317,8 @@ def season_play(run_id: str, month: int, body: SeasonMonthIn, key: str | None = 
 @router.post("/season-runs/{run_id}/hint")
 def season_hint(run_id: str, user_id: str = UserId, session: Session = Db) -> dict:
     return season_svc.request_hint(session, user_id, run_id)
+
+
+@router.post("/season-runs/{run_id}/predictions")
+def season_predict(run_id: str, body: SeasonPredictionIn, user_id: str = UserId, session: Session = Db) -> dict:
+    return season_svc.predict(session, user_id, run_id, body.month, body.option_id, body.set_aside, body.answer)

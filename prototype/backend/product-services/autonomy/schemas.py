@@ -55,6 +55,7 @@ class SimulationSubmit(Strict):
     reason_ids: list[str] = Field(default_factory=list)
     event_ids: list[str] = Field(default_factory=list, max_length=5)
     explanation: str | None = Field(default=None, max_length=600)
+    prediction_answer: str | int | None = None  # "predict, then run": optional, skipping records nothing
 
 
 class LabPreview(Strict):
@@ -127,3 +128,10 @@ class SelfReportIn(Strict):
 class SeasonMonthIn(Strict):
     option_id: str = Field(min_length=1, max_length=64)
     set_aside: str | int = Field(description="decimal DT, e.g. \"50.000\"")
+
+
+class SeasonPredictionIn(Strict):
+    month: int = Field(ge=1, le=12)
+    option_id: str = Field(min_length=1, max_length=64)
+    set_aside: str | int
+    answer: Literal["yes", "no"]

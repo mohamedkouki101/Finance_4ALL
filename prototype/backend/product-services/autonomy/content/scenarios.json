@@ -87,7 +87,14 @@
         "fr": "Si ce total doit couvrir 12 mois, quelle opération faites-vous ?",
         "ar": "إذا كان هذا المجموع يجب أن يغطي 12 شهراً، ما العملية التي تقوم بها؟"
       }
-    ]
+    ],
+    "prediction": {
+      "kind": "first_shortfall_month",
+      "question": {
+        "fr": "Avec ce montant chaque mois, à quel mois l'argent manquera-t-il pour la première fois ? (0 si jamais)",
+        "ar": "بهذا المبلغ كل شهر، في أي شهر سينقص المال لأول مرة؟ (0 إن لم ينقص أبدًا)"
+      }
+    }
   },
   {
     "id": "two_loan_offers",
@@ -1028,7 +1035,14 @@
         "fr": "Combien faut-il garder chaque mois pour avoir 200 DT au mois 4 ?",
         "ar": "كم يجب أن تحتفظ كل شهر لتملك 200 دينار في الشهر 4؟"
       }
-    ]
+    ],
+    "prediction": {
+      "kind": "engine_passed",
+      "question": {
+        "fr": "Avec ce plan, l'argent suffira-t-il chaque mois, même avec la dépense imprévue ?",
+        "ar": "بهذه الخطة، هل سيكفي المال كل شهر، حتى مع المصروف المفاجئ؟"
+      }
+    }
   },
   {
     "id": "purchase_phone",

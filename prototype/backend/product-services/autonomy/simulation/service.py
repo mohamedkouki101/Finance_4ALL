@@ -13,6 +13,7 @@ from ..evidence import record_evidence
 from ..idempotency import claim, ensure_key_unused, replay_or_conflict, request_hash
 from ..models import Attempt, SimulationSession
 from ..money import to_millimes
+from .. import predictions
 from . import ENGINE_PASSED, ENGINE_VERSION, ENGINES
 
 RUBRIC_VERSION = "reasons-v1"
@@ -144,7 +145,7 @@ def engine_params(scenario: Scenario, sim: SimulationSession) -> dict:
 
 def submit_simulation(session: Session, user_id: str, simulation_id: str, decisions: dict, reason_ids: list[str],
                       idempotency_key: str | None, event_ids: list[str] | None = None,
-                      explanation: str | None = None) -> dict:
+                      explanation: str | None = None, prediction_answer: str | int | None = None) -> dict:
     from ..lab import params_with_events
 
     sim, attempt = get_simulation(session, user_id, simulation_id)
@@ -153,6 +154,8 @@ def submit_simulation(session: Session, user_id: str, simulation_id: str, decisi
     payload = {"decisions": decisions, "reason_ids": reason_ids}
     if event_ids or explanation:
         payload |= {"event_ids": event_ids, "explanation": explanation}
+    if prediction_answer is not None:
+        payload["prediction_answer"] = prediction_answer
     payload_hash = request_hash(payload)
     replay = replay_or_conflict(attempt, idempotency_key, payload_hash)
     if replay is not None:
@@ -165,6 +168,9 @@ def submit_simulation(session: Session, user_id: str, simulation_id: str, decisi
     params = params_with_events(scenario, params, event_ids)
     parsed = _parse_decisions(scenario, decisions)
     reasons_score = score_reasons(scenario, reason_ids)
+    answer = None
+    if prediction_answer is not None and scenario.prediction is not None:
+        answer = predictions.parse_scenario_answer(scenario, prediction_answer)
     try:
         outputs = ENGINES[scenario.engine](params, parsed)
     except ValueError as exc:
@@ -185,8 +191,15 @@ def submit_simulation(session: Session, user_id: str, simulation_id: str, decisi
         return replay
     sim.decisions, sim.outputs, sim.explanation = parsed, outputs, explanation
     result["explanation"] = explanation
-    attempt.result = result
     independent = not attempt.assisted and attempt.hints_used == 0
+    if answer is not None:
+        expected = predictions.scenario_expected(scenario, outputs)
+        predictions.record(session, user_id=user_id, attempt_id=attempt.id, content_id=scenario.id,
+                           dimensions=scenario.dimensions, run_id=None, month=None, kind=scenario.prediction.kind,
+                           decision=parsed, answer=answer, expected=expected, independent=independent,
+                           hints_used=attempt.hints_used)
+        result["prediction"] = {"answer": answer, "expected": expected, "correct": answer == expected}
+    attempt.result = result
     max_score = sum(w for w in weights.values() if w > 0) or 1
     for dimension in scenario.dimensions:
         record_evidence(session, user_id=user_id, attempt_id=attempt.id, content_id=scenario.id,
@@ -214,6 +227,8 @@ def simulation_view(sim: SimulationSession, attempt: Attempt, meta: dict | None 
         "events": [{"id": e.id, "month": e.month, "amount": e.amount, "text": e.text.model_dump()}
                    for e in scenario.events],
         "explanation": sim.explanation,
+        "prediction": ({"kind": scenario.prediction.kind, "question": scenario.prediction.question.model_dump()}
+                       if scenario.prediction else None),
     }
     if attempt.status == "submitted":
         view["result"] = attempt.result
