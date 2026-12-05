@@ -1,15 +1,20 @@
 """AUTONOMY API under /api/v1/autonomy. Thin: validate -> service -> schema."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Header, Response
 from sqlalchemy.orm import Session
 
+from . import assessment as assessment_svc
 from . import consent as consent_svc
+from . import learning as learning_svc
 from .auth import get_current_user_id
+from .content import load_content
 from .db import get_session
 from .errors import api_error
 from .progression import current_stages, get_progress
-from .schemas import ConsentIn, ConsentOut, ProfileOut, ProfileUpdate
+from .schemas import (AnswersIn, AssessmentStart, ConsentIn, ConsentOut, ProfileOut, ProfileUpdate,
+                      SimulationStart, SimulationSubmit)
+from .simulation import service as sim_svc
 
 router = APIRouter(prefix="/api/v1/autonomy", tags=["autonomy"])
 
@@ -58,12 +63,6 @@ def progress(user_id: str = UserId, session: Session = Db) -> dict:
 
 
 # --- Simulations -------------------------------------------------------------------------------
-from fastapi import Header  # noqa: E402
-
-from .content import load_content  # noqa: E402
-from .schemas import SimulationStart, SimulationSubmit  # noqa: E402
-from .simulation import service as sim_svc  # noqa: E402
-
 
 @router.get("/scenarios")
 def scenarios(user_id: str = UserId) -> list[dict]:
@@ -96,3 +95,39 @@ def submit_simulation(simulation_id: str, body: SimulationSubmit, user_id: str =
                       idempotency_key: str | None = Header(default=None, max_length=128)) -> dict:
     return sim_svc.submit_simulation(session, user_id, simulation_id, body.decisions, body.reason_ids,
                                      idempotency_key)
+
+
+IdempotencyKey = Header(default=None, alias="Idempotency-Key", max_length=128)
+
+
+# --- Lessons and assessments --------------------------------------------------------------------
+@router.get("/lessons")
+def lessons(user_id: str = UserId) -> list[dict]:
+    return learning_svc.list_lessons()
+
+
+@router.get("/lessons/{lesson_id}")
+def lesson(lesson_id: str, user_id: str = UserId) -> dict:
+    return learning_svc.lesson_view(lesson_id)
+
+
+@router.post("/lessons/{lesson_id}/check")
+def lesson_check(lesson_id: str, body: AnswersIn, user_id: str = UserId, session: Session = Db,
+                 idempotency_key: str | None = IdempotencyKey) -> dict:
+    return learning_svc.submit_lesson_check(session, user_id, lesson_id, body.answers, idempotency_key)
+
+
+@router.get("/assessments/next")
+def assessment_next(user_id: str = UserId, session: Session = Db) -> dict:
+    return assessment_svc.next_form(session, user_id)
+
+
+@router.post("/assessments", status_code=201)
+def assessment_start(body: AssessmentStart, user_id: str = UserId, session: Session = Db) -> dict:
+    return assessment_svc.start_assessment(session, user_id, body.form)
+
+
+@router.post("/assessments/{attempt_id}/submit")
+def assessment_submit(attempt_id: str, body: AnswersIn, user_id: str = UserId, session: Session = Db,
+                      idempotency_key: str | None = IdempotencyKey) -> dict:
+    return assessment_svc.submit_assessment(session, user_id, attempt_id, body.answers, idempotency_key)
