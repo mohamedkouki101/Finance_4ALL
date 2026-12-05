@@ -187,3 +187,9 @@ def money_transactions(period: Literal["week", "month"] = Period, offset: int = 
 def money_correct_category(txn_id: str, body: CategoryCorrection, user_id: str = UserId,
                            session: Session = Db) -> dict:
     return spending_svc.correct_category(session, user_id, txn_id, body.category, body.apply_to_counterparty)
+
+
+@router.get("/money/summary")
+def money_summary(period: Literal["week", "month"] = Period, offset: int = Query(default=0, ge=0, le=24),
+                  user_id: str = UserId, session: Session = Db) -> dict:
+    return spending_svc.spending_summary(session, user_id, period, offset)
