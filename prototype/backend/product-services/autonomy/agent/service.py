@@ -69,8 +69,11 @@ def mentor_status(session: Session, user_id: str) -> dict:
     settings = get_settings()
     keys = settings.groq_api_keys
     configured = bool(keys)
+    counts = _pool(keys).counts() if keys else {"available": 0, "resting": 0, "disabled": 0}
     return {"llm_configured": configured, "model": settings.llm_model if configured else None,
-            "keys_configured": len(keys), "keys_available": len(_pool(keys).available()) if keys else 0,
+            "keys_configured": len(keys), "keys_available": counts["available"], "keys_resting": counts["resting"],
+            "keys_disabled": counts["disabled"],
+            "next_key_in_s": _pool(keys).seconds_until_next() if keys else None,
             "consent": has_consent(session, user_id, LLM_SCOPE), "derja_renderer": settings.derja_renderer,
             "provider": PROVIDER}
 
@@ -126,7 +129,8 @@ def run_mentor(session: Session, user_id: str, req: MentorChatIn) -> dict:
 
     final = graph.invoke(
         {"messages": [HumanMessage(req.message)], "user_message": req.message, "tool_results": [],
-         "tools_called": [], "tool_rounds": 0, "guard_failures": 0, "outcome": None, "answer": "",
+         "tools_called": [], "tool_rounds": 0, "guard_failures": 0, "outcome": None, "fallback_reason": None,
+         "answer": "",
          "fallback_text": fallback_text, "refusal_text": templates.REFUSAL[lang],
          "consent_text": templates.NEED_SPENDING_CONSENT[lang],
          "money_allowed": has_consent(session, user_id, MONEY_SCOPE)},
@@ -134,6 +138,16 @@ def run_mentor(session: Session, user_id: str, req: MentorChatIn) -> dict:
     )
     outcome = final["outcome"]
     text, language_rendered, derja_status = final["answer"], lang, None
+    reason = retry_after = None
+    if outcome == "fallback":
+        reason = "no_consent" if not consent else ("no_llm" if llm is None else final.get("fallback_reason"))
+        if reason in ("llm_busy", "llm_error") and text == templates.OFFLINE[lang]:
+            text = templates.KEEP_GOING[lang]  # the note below already says the AI is not answering
+        if reason == "llm_busy":
+            text = templates.LLM_BUSY[lang] + text
+            retry_after = _pool(settings.groq_api_keys).seconds_until_next() if settings.groq_api_keys else None
+        elif reason == "llm_error":
+            text = templates.LLM_ERROR[lang] + text
     if language == "tn":  # experimental Derja: fixed texts for guards, renderer + number check otherwise
         if outcome in ("refused", "consent_needed"):
             text = (templates.REFUSAL if outcome == "refused" else templates.NEED_SPENDING_CONSENT)["tn"]
@@ -157,6 +171,7 @@ def run_mentor(session: Session, user_id: str, req: MentorChatIn) -> dict:
         "mode": req.mode, "tools_called": tools_called, "suggested_actions": ctx["suggested_actions"],
         "sources": sorted(set(tools_called)), "data_labels": labels, "language": language,
         "language_rendered": language_rendered, "experimental": language == "tn", "derja_status": derja_status,
+        "fallback_reason": reason, "retry_after_s": retry_after,
     }
 
 

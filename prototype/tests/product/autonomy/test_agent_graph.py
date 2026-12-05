@@ -165,6 +165,7 @@ def test_conversation_memory_keeps_history(client, baya_headers, consent, use_mo
 def test_status_reports_configuration(client, baya_headers):
     body = client.get(f"{BASE}/mentor/status", headers=baya_headers).json()
     assert body == {"llm_configured": False, "model": None, "consent": False, "keys_configured": 0, "keys_available": 0,
+                    "keys_resting": 0, "keys_disabled": 0, "next_key_in_s": None,
                     "derja_renderer": "groq", "provider": "groq"}
 
 

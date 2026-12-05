@@ -17,6 +17,7 @@ class MentorState(TypedDict, total=False):
     tool_rounds: int
     guard_failures: int
     outcome: Outcome | None
+    fallback_reason: str | None  # llm_busy | llm_error | grounding | tool_budget (set by the graph)
     answer: str
     fallback_text: str
     refusal_text: str

@@ -51,9 +51,37 @@ Tests: `prototype/.venv-autonomy/Scripts/python -m pytest tests/product/autonomy
   no preview, no compare, no hints and the mentor is disabled; 375 px width has no horizontal page scroll; no
   console errors.
 
+### Live Groq mentor (verified after the first handoff, same day)
+The first walkthrough ran without keys, so every mentor answer was a template. With the 7 keys from the
+`3d36f1` worktree's `prototype/.env` (copied here, git-ignored) and the AI consent ticked, the mentor answered
+for real (`used_llm: true`): a French lesson question, "explain my mistakes" and "comment on my explanation"
+on a failed lab exercise (tool `get_attempt_feedback`), "how much did I spend" with wallet consent (tool
+`get_my_spending_summary`), and an Arabic teaching question. Payment requests are still refused without the AI.
+
+Bugs found live and fixed (commit after `d547bef`):
+- The model wrote **"1 800 000 DT"** (its own sum of 3 × 600.000 DT) and "260 000 DT" for 260.000 DT. Grounding
+  read space-grouped thousands as separate small numbers; it now reads them as one number, the prompt says how
+  amounts are written, and budget scenarios no longer pass `income` as raw millimes.
+- "Comment on my explanation" ignored the learner's words; reflect mode now comments on them first.
+- The money answer suggested cutting family support; the prompt now forbids telling the learner to cut a
+  specific expense.
+- A JSON field name (`max_safe_monthly_spend`) reached the learner; snake_case names now trigger a rewrite.
+- When every key was resting the reply silently fell back to a template. Replies now carry
+  `fallback_reason` / `retry_after_s`, busy fallbacks start with "Le mentor IA est très sollicité…", the UI
+  labels them, and `/mentor/status` shows resting / dropped key counts.
+
+**Quota finding (important for the demo).** All 7 keys are valid, but their rate-limit headers show they belong
+to about **2 Groq accounts** (keys #0–3 and #6 share counters, #4–5 share another). The limit for
+`openai/gpt-oss-120b` is 8,000 tokens per minute per account, and one mentor turn with tools uses about
+6–8k (≈ 2.1k of prompt + tool schemas per model call, 2–3 calls). So only about **one or two AI turns per
+minute** succeed; the rotation then rests keys for Groq's `retry-after` and answers with the labelled template.
+Rotation works as designed (no key was dropped), but extra keys from the same account add no quota.
+
 ### Not verified
-- The **live Groq mentor** (no keys in this worktree): every mentor answer above came from the offline
-  templates. Run `AUTONOMY_LIVE=1` tests and `python -m autonomy.agent.evals --live` with keys before a demo.
+- `AUTONOMY_LIVE=1` tests and `python -m autonomy.agent.evals --live` were **not** rerun: at about one turn per
+  minute the 20-question eval would mostly measure the rate limit. Run them after reducing tokens per turn or
+  with keys from more accounts.
+- Derja live: the one attempt hit the rate limit after the tool call and fell back to Arabic (labelled).
 - PostgreSQL: `aut_002_autonomy_complete.sql` was only checked against the models by `test_models`; it was not
   run on a real PostgreSQL.
 
@@ -81,6 +109,8 @@ Tests: `prototype/.venv-autonomy/Scripts/python -m pytest tests/product/autonomy
   not reviewed by a native speaker, number grounding checks values not relationships).
 
 ## Next steps
+0. Cut tokens per mentor turn (send only the tools relevant to the context, smaller `max_tokens`, shorter tool
+   results) and/or use keys from more Groq accounts; then rerun the live tests and evals.
 1. Review the branch (the plan's final whole-branch review was not run as a separate reviewer this session;
    a self-review of T10–T13 against the plan's review-focus list found no regressions).
 2. Run the live mentor tests and evals with Groq keys.

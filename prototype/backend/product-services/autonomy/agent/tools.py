@@ -27,7 +27,7 @@ MONEY_KEYS = {
     # engines-v2 and wallet aggregates
     "monthly_income", "fixed_costs", "planned", "left_over", "over_budget_by", "price", "cash_available",
     "monthly_free", "min_buffer", "total_paid", "buffer_left", "monthly", "fee", "food", "transport", "savings",
-    "other", "amount",
+    "other", "amount", "income",
 }
 
 

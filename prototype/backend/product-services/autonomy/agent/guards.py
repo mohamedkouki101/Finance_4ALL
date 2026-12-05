@@ -45,9 +45,14 @@ def pre_guard(message: str) -> Verdict:
     return "ok"
 
 
+# "1 800 000" or "260 000" (space, no-break space or narrow no-break space between groups of 3) is ONE number.
+_GROUPED = re.compile(r"(?<![\d.,])\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?![\d])")
+
+
 def numbers_in(text: str) -> set[Decimal]:
     found: set[Decimal] = set()
-    for raw in _NUMBER.findall(text.translate(_DIGITS)):
+    text = _GROUPED.sub(lambda m: re.sub(r"[ \u00a0\u202f]", "", m.group(0)), text.translate(_DIGITS))
+    for raw in _NUMBER.findall(text):
         try:
             found.add(Decimal(raw.replace(",", ".")))
         except InvalidOperation:
@@ -71,3 +76,25 @@ def leaks_tool_syntax(text: str, tool_names) -> bool:
     """The model wrote a tool call (or a tool name) as text instead of calling it."""
     lowered = text.lower()
     return any(name.lower() in lowered for name in tool_names) or bool(_JSON_CALL.search(text))
+
+
+def _keys(obj, out: set[str]) -> set[str]:
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            out.add(str(k))
+            _keys(v, out)
+    elif isinstance(obj, list):
+        for v in obj:
+            _keys(v, out)
+    return out
+
+
+_SNAKE = re.compile(r"(?<![\w])[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?![\w])")
+
+
+def leaks_field_names(text: str, tool_results: list) -> list[str]:
+    """Data field names written to the learner (e.g. max_safe_monthly_spend): any field of this turn's tool
+    results, or any snake_case identifier (plain French or Arabic never contains one)."""
+    fields = {k for k in _keys(tool_results, set()) if "_" in k}
+    found = {f for f in fields if re.search(rf"(?<![\w]){re.escape(f)}(?![\w])", text)}
+    return sorted(found | set(_SNAKE.findall(text)))

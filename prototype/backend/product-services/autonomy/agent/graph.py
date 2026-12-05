@@ -14,11 +14,17 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, Tool
 from langchain_core.tools import BaseTool
 from langgraph.graph import END, START, StateGraph
 
-from .guards import leaks_tool_syntax, pre_guard, unsupported_numbers
+from .guards import leaks_field_names, leaks_tool_syntax, pre_guard, unsupported_numbers
+from .keys import AllKeysUnavailable
 from .prompts import correction
 from .state import MentorState
 
 MAX_GROUNDING_FAILURES = 2
+
+
+def _reason(exc: Exception) -> str:
+    """Why the model could not be used: every key resting after rate limits, or any other provider error."""
+    return "llm_busy" if isinstance(exc, AllKeysUnavailable) else "llm_error"
 
 
 def _text(message) -> str:
@@ -41,13 +47,13 @@ def build_graph(llm: BaseChatModel | None, tools: list[BaseTool], *, system_prom
     def after_guard(state: MentorState) -> str:
         if state.get("outcome"):
             return "finalize"
-        return "agent" if bound is not None else "fallback"
+        return "agent" if bound is not None else "fallback"  # the service names the reason (no consent / no key)
 
     def agent_node(state: MentorState) -> dict:
         try:
             reply = bound.invoke([SystemMessage(system_prompt), *state["messages"]])
-        except Exception:  # timeout, 429, network, provider error: never surface it, fall back
-            return {"outcome": "fallback"}
+        except Exception as exc:  # timeout, 429, network, provider error: never surface it, fall back
+            return {"outcome": "fallback", "fallback_reason": _reason(exc)}
         return {"messages": [reply]}
 
     def after_agent(state: MentorState) -> str:
@@ -82,10 +88,10 @@ def build_graph(llm: BaseChatModel | None, tools: list[BaseTool], *, system_prom
                              "Do not call any tool.")
         try:
             reply = bound.invoke([SystemMessage(system_prompt), *state["messages"], nudge])
-        except Exception:
-            return {"outcome": "fallback"}
+        except Exception as exc:
+            return {"outcome": "fallback", "fallback_reason": _reason(exc)}
         if isinstance(reply, AIMessage) and reply.tool_calls:
-            return {"messages": [nudge, reply], "outcome": "fallback"}
+            return {"messages": [nudge, reply], "outcome": "fallback", "fallback_reason": "tool_budget"}
         return {"messages": [nudge, reply]}
 
     def after_final(state: MentorState) -> str:
@@ -95,13 +101,17 @@ def build_graph(llm: BaseChatModel | None, tools: list[BaseTool], *, system_prom
         text = _text(state["messages"][-1])
         bad = unsupported_numbers(text, state["tool_results"], state["user_message"])
         leaked = leaks_tool_syntax(text, by_name)
-        if text.strip() and not bad and not leaked:
+        fields = leaks_field_names(text, state["tool_results"])
+        if text.strip() and not bad and not leaked and not fields:
             return {"outcome": "answer", "answer": text}
         failures = state["guard_failures"] + 1
         if failures >= MAX_GROUNDING_FAILURES:
-            return {"guard_failures": failures, "outcome": "fallback"}
+            return {"guard_failures": failures, "outcome": "fallback", "fallback_reason": "grounding"}
         if bad:
             note = correction(sorted(str(n) for n in bad))
+        elif fields:
+            note = ("Do not write data field names (" + ", ".join(fields) + ") to the learner. Say what they "
+                    "mean in plain words.")
         elif leaked:
             note = ("Do not write tool calls, tool names or JSON in your answer. Call the tool for real, "
                     "or answer the learner in plain words.")

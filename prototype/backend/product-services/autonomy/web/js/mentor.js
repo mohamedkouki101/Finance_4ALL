@@ -20,7 +20,8 @@ function renderChrome() {
   if (!s) statusEl.textContent = "";
   else if (s.llm_configured && s.consent) {
     // <bdi> keeps the Latin model name from scrambling the Arabic sentence around it.
-    statusEl.replaceChildren(t().mentorLabel, " ", h("bdi", {}, `Groq · ${s.model}`), " · ", t().keysAvailable(s.keys_available));
+    statusEl.replaceChildren(t().mentorLabel, " ", h("bdi", {}, `Groq · ${s.model}`), " · ", t().keysAvailable(s.keys_available),
+      s.keys_resting ? ` · ${t().keysResting(s.keys_resting, s.next_key_in_s ?? "?")}` : "");
   } else statusEl.textContent = t().mentorOffline;
   $("mentor-modes").replaceChildren(...Object.entries(t().modes).map(([m, label]) =>
     h("button", { type: "button", "aria-pressed": String(mentor.mode === m), onclick: () => { mentor.mode = m; renderChrome(); } }, label)));
@@ -67,7 +68,9 @@ export async function askMentor(message, ctx = {}) {
   try {
     const r = await api("/mentor/chat", { method: "POST", body: req });
     mentor.conversationId = r.conversation_id;
-    const meta = [r.used_llm ? t().ai : t().auto];
+    const meta = [r.used_llm ? t().ai
+      : r.fallback_reason === "llm_busy" ? t().aiBusy(r.retry_after_s)
+      : r.fallback_reason === "llm_error" ? t().aiError : t().auto];
     if (r.tools_called.some((x) => x === "what_if" || x === "get_simulation_result")) meta.push(t().viaSimulator);
     if (r.tools_called.some((x) => MONEY_TOOLS.includes(x))) meta.push(t().viaWallet);
     if (r.data_labels.includes("fictional")) meta.push(t().fictional);
@@ -80,6 +83,7 @@ export async function askMentor(message, ctx = {}) {
           a.kind === "assessment" ? t().takeAssessment : titleOf(a.kind, a.target_id)))));
     }
     pending.replaceWith(li);
+    if (!r.used_llm && mentor.status?.consent) loadMentorStatus(); // refresh the key counts after a busy answer
   } catch (e) {
     pending.replaceWith(h("li", { class: "mentor-msg error" }, e.code === "independent_challenge" ? t().soloNote : `${t().error} : ${e.message}`));
   }

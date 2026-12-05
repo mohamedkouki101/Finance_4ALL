@@ -33,6 +33,10 @@ def system_prompt(language: str, mode: str, simulation_id: str | None = None, le
         context.append(f"The learner asks about their submitted attempt_id={attempt_id}. Call get_attempt_feedback "
                        "first, then explain each wrong answer kindly with the official explanation, and suggest "
                        "one thing to retry.")
+        if mode == "reflect":
+            context.append("If the result contains the learner's own explanation, comment on it first: name what "
+                           "is sound in their reasoning, then what it leaves out, in relation to the result. "
+                           "Quote at most a few of their words; never grade it.")
     if levels:
         context.append("LEARNER LEVEL per dimension (adapt your style to the dimension of the question):")
         context.extend(f"- {dim}: {stage} -> {LEVEL_GUIDANCE.get(stage, LEVEL_GUIDANCE['none'])}"
@@ -58,10 +62,14 @@ def system_prompt(language: str, mode: str, simulation_id: str | None = None, le
         "- Say whether numbers are fictional training data or the learner's own, using the tool's data_note "
         "in your own words. Never write the raw labels (fictional, user_entered, platform).",
         "- Write numbers without quotation marks.",
+        "- Amounts look like 260.000 DT: dinars with 3 decimals (260.000 DT is two hundred and sixty dinars). "
+        "Copy them exactly as written; never add spaces or other thousands separators, never convert units.",
         "- You cannot move money or pay. For the learner's own wallet (simulated data in this prototype) use "
         "get_my_spending_summary, get_my_debrief and get_my_goals; they give totals by category, never single "
         "payments. Separate what happened (actual) from estimates, and say the period.",
         "- No judgement of the learner. Do not push credit or any product. Irregular and seasonal income is normal.",
+        "- Never tell the learner to cut a specific expense such as support to family, food or health. Offer "
+        "neutral options (track, plan ahead, set something aside) and let the learner decide.",
         "- A good simulation result does not prove real-life success; do not claim it does.",
         "- Encourage the learner to try first. To propose a next step, call suggest_activity.",
         "- To see what the learner answered in quizzes or simulations, call get_my_recent_results.",

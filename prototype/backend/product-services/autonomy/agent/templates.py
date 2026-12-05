@@ -42,6 +42,16 @@ CATEGORY_NAMES = {
            "transfers_out": "التحويلات الصادرة", "other": "أخرى", "uncategorized": "غير مصنّف"},
 }
 
+# Said before a template answer when the AI could not be used although the learner allowed it.
+LLM_BUSY = {
+    "fr": "Le mentor IA est très sollicité en ce moment : voici une réponse automatique. Réessayez dans une minute. ",
+    "ar": "المرشد الذكي مشغول جدًا الآن: هذه إجابة آلية. أعد المحاولة بعد دقيقة. ",
+}
+LLM_ERROR = {
+    "fr": "Le mentor IA ne répond pas pour l'instant : voici une réponse automatique. ",
+    "ar": "المرشد الذكي لا يجيب حاليًا: هذه إجابة آلية. ",
+}
+
 MONEY_HEAD = {"fr": "Données simulées, {start} au {end} : ", "ar": "بيانات محاكاة، من {start} إلى {end}: "}
 
 
@@ -78,6 +88,10 @@ OFFLINE = {
     "ar": "المرشد الذكي غير متاح حاليًا (وضع دون اتصال). "
           "واصل مهامك: النتائج يحسبها المحاكي.",
 }
+
+# The second half of OFFLINE, used when a busy/error note already says the AI is not answering.
+KEEP_GOING = {"fr": "Continuez vos missions : les résultats sont calculés par le simulateur.",
+              "ar": "واصل مهامك: النتائج يحسبها المحاكي."}
 
 NO_CONSENT = {
     "fr": "Le mentor IA est désactivé : il enverrait votre question et vos résultats d'entraînement à un "

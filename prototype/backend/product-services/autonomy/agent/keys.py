@@ -72,6 +72,21 @@ class KeyPool:
     def disable(self, index: int) -> None:
         self._disabled[index] = True
 
+    def counts(self) -> dict[str, int]:
+        """How many keys are usable now, resting after a 429, or dropped after 401/403 (counts only)."""
+        now = self._clock()
+        disabled = sum(self._disabled)
+        resting = sum(1 for i in range(len(self._keys)) if not self._disabled[i] and self._resting_until[i] > now)
+        return {"available": len(self._keys) - disabled - resting, "resting": resting, "disabled": disabled}
+
+    def seconds_until_next(self) -> int | None:
+        """0 if a key is usable now, else whole seconds until the first resting key is back; None if all dropped."""
+        now = self._clock()
+        waits = [self._resting_until[i] - now for i in range(len(self._keys)) if not self._disabled[i]]
+        if not waits:
+            return None
+        return max(0, int(-(-min(waits) // 1)))
+
 
 class _Bound:
     def __init__(self, owner: "RotatingChatModel", tools: list | None):
