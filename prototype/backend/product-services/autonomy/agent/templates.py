@@ -1,4 +1,4 @@
-"""Deterministic mentor replies: refusal, Copilot handoff and the offline/fallback explanation.
+"""Deterministic mentor replies: refusal, wallet-consent request and the offline/fallback explanation.
 
 Every number here comes from stored simulator outputs. These texts never need an LLM.
 """
@@ -19,15 +19,37 @@ REFUSAL["tn"] = ("ما نجمش نبعث فلوس ولا نخلّص: أنا مو
                  "باش تبعث ولا تخلّص استعمل شاشة الخلاص في المحفظة متاعك. "
                  "أما نجم نعاونك تثبّت في عرض ولا تكشف تحيّل.")
 
-HANDOFF = {
-    "fr": "Pour vos propres dépenses, votre solde ou vos transactions, demandez au Copilot (onglet Copilot) : "
-          "il lit vos données réelles. Ici, je vous aide à apprendre avec des situations d'entraînement.",
-    "ar": "لمصاريفك أو رصيدك أو معاملاتك، اسأل المساعد Copilot (تبويب Copilot): "
-          "هو يقرأ بياناتك الحقيقية. هنا أساعدك على التعلّم بوضعيات تدريبية.",
+NEED_SPENDING_CONSENT = {
+    "fr": "Pour parler de vos propres dépenses, j'ai besoin de votre accord pour lire les données de votre "
+          "portefeuille (onglet Mon argent, bouton Autoriser). Vous pouvez le retirer à tout moment.",
+    "ar": "للحديث عن مصاريفك الخاصة أحتاج موافقتك على قراءة بيانات محفظتك "
+          "(تبويب أموالي، زر السماح). يمكنك سحبها في أي وقت.",
+    "tn": "باش نحكيو على المصاريف متاعك، لازمني موافقتك باش نقرا معطيات المحفظة "
+          "(تبويب فلوسي، زر نسمح). تنجم تنحّيها وقتلي تحب.",
 }
 
-HANDOFF["tn"] = ("باش تعرف قدّاش صرفت ولا قدّاش عندك في الحساب، اسأل الـCopilot (تبويب Copilot): "
-                 "هو يقرا المعطيات الحقيقية متاعك. هوني نعاونك تتعلّم بوضعيات تدريب.")
+MONEY_HEAD = {"fr": "Données simulées, {start} au {end} : ", "ar": "بيانات محاكاة، من {start} إلى {end}: "}
+
+
+def money_summary_text(lang: str, summary: dict) -> str:
+    """Deterministic answer about the learner's own month, straight from the insights service."""
+    lang = "fr" if lang == "fr" else "ar"
+    p = summary["period"]
+    head = MONEY_HEAD[lang].format(start=p["start"], end=p["end"])
+    actual = summary.get("actual")
+    if not actual or summary["coverage"]["insufficient_data"]:
+        return head + ("données insuffisantes pour un résumé." if lang == "fr" else "بيانات غير كافية للملخص.")
+    top = actual["by_category"][:3]
+    if lang == "fr":
+        text = f"dépensé {actual['outflow']} DT, reçu {actual['inflow']} DT."
+        if top:
+            text += " Plus gros postes : " + ", ".join(f"{c['category']} {c['outflow']} DT" for c in top) + "."
+    else:
+        text = f"صرفت {actual['outflow']} DT، ووصلك {actual['inflow']} DT."
+        if top:
+            text += " أكبر البنود: " + "، ".join(f"{c['category']} {c['outflow']} DT" for c in top) + "."
+    return head + text
+
 
 # Shown before the Arabic answer when Derja rendering failed or is not configured.
 DERJA_FALLBACK_NOTE = "ما نجمتش نجاوب بالتونسي توّا، هاذي الإجابة بالعربية:"

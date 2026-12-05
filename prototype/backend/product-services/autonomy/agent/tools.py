@@ -148,6 +148,39 @@ def build_tools(session: Session, user_id: str, ctx: dict) -> list[BaseTool]:
         return _guard(lambda: humanize(results.attempt_feedback(session, user_id, attempt_id, lang)))
 
     @tool
+    def get_my_spending_summary(period: Literal["month", "week"] = "month", offset: int = 0) -> dict:
+        """The learner's own wallet totals (simulated data) for a month or week: inflow, outflow, net, totals
+        by category, change vs the previous period, pending payments, a labelled month-end estimate and data
+        coverage. offset 0 = current period, 1 = previous. Never single payments or who was paid."""
+        from ..spending import service as money
+
+        return _guard(lambda: money.spending_summary(session, user_id, period, max(0, min(offset, 6))))
+
+    @tool
+    def get_my_debrief(date: str | None = None) -> dict:
+        """The learner's daily debrief (simulated wallet data) for a day (YYYY-MM-DD, default yesterday):
+        facts, estimates, what is missing, one learning link and one optional suggestion."""
+        from datetime import date as _date
+
+        from ..spending import service as money
+
+        def run():
+            day = _date.fromisoformat(date) if date else None
+            out = money.debrief_for(session, user_id, day)
+            return {k: v for k, v in out.items() if k != "texts"}
+        try:
+            return _guard(run)
+        except ValueError:
+            raise ToolError("invalid_date") from None
+
+    @tool
+    def get_my_goals() -> dict:
+        """The learner's savings goals: target, saved, progress, milestones and projection."""
+        from .. import goals
+
+        return {"goals": [{k: v for k, v in g.items() if k != "suggestion"} for g in goals.list_goals(session, user_id)]}
+
+    @tool
     def list_scenarios() -> list[dict]:
         """List training scenarios with their decision fields (names, types, options) for what_if.
         Independent challenges (is_transfer) cannot be used with what_if."""
@@ -227,7 +260,7 @@ def build_tools(session: Session, user_id: str, ctx: dict) -> list[BaseTool]:
 
     tools = [get_my_progress, get_simulation_result, what_if, list_scenarios, get_lesson, search_lessons,
              list_my_recommendations, explain_rubric, suggest_activity, request_hint, get_my_recent_results,
-             get_attempt_feedback]
+             get_attempt_feedback, get_my_spending_summary, get_my_debrief, get_my_goals]
     for t in tools:
         t.handle_tool_error = True
     return tools

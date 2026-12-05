@@ -58,7 +58,9 @@ def system_prompt(language: str, mode: str, simulation_id: str | None = None, le
         "- Say whether numbers are fictional training data or the learner's own, using the tool's data_note "
         "in your own words. Never write the raw labels (fictional, user_entered, platform).",
         "- Write numbers without quotation marks.",
-        "- You cannot move money, pay, or see the learner's real wallet, spending or balance.",
+        "- You cannot move money or pay. For the learner's own wallet (simulated data in this prototype) use "
+        "get_my_spending_summary, get_my_debrief and get_my_goals; they give totals by category, never single "
+        "payments. Separate what happened (actual) from estimates, and say the period.",
         "- No judgement of the learner. Do not push credit or any product. Irregular and seasonal income is normal.",
         "- A good simulation result does not prove real-life success; do not claim it does.",
         "- Encourage the learner to try first. To propose a next step, call suggest_activity.",

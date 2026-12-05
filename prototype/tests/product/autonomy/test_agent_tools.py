@@ -26,7 +26,8 @@ def test_tool_set_is_the_allowlist(session):
     assert set(tools_by_name(session, "baya")) == {
         "get_my_progress", "get_simulation_result", "what_if", "get_lesson", "search_lessons",
         "list_my_recommendations", "explain_rubric", "suggest_activity", "request_hint", "list_scenarios",
-        "get_my_recent_results", "get_attempt_feedback"}
+        "get_my_recent_results", "get_attempt_feedback",
+        "get_my_spending_summary", "get_my_debrief", "get_my_goals"}
 
 
 def test_what_if_matches_engine_and_saves_nothing(client, session, baya_headers):

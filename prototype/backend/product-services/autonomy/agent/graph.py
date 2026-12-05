@@ -2,7 +2,7 @@
 
 pre_guard ──ok──▶ agent ⇄ tools ──(round limit)──▶ final_answer (no tools) ─┐
     │                  └──────────────────────────────────────────────────┴─▶ grounding ──ok──▶ finalize
-    │ refuse/handoff     error / still calling tools ─▶ fallback ◀── fail #2 ┘   fail #1 → correction → agent
+    │ refuse/consent     error / still calling tools ─▶ fallback ◀── fail #2 ┘   fail #1 → correction → agent
     └──────────────▶ finalize ◀── fallback
 """
 from __future__ import annotations
@@ -34,8 +34,8 @@ def build_graph(llm: BaseChatModel | None, tools: list[BaseTool], *, system_prom
         verdict = pre_guard(state["user_message"])
         if verdict == "refuse_money_action":
             return {"outcome": "refused", "answer": state["refusal_text"]}
-        if verdict == "handoff_copilot":
-            return {"outcome": "handoff", "answer": state["handoff_text"]}
+        if verdict == "own_money" and not state.get("money_allowed"):
+            return {"outcome": "consent_needed", "answer": state["consent_text"]}
         return {}
 
     def after_guard(state: MentorState) -> str:

@@ -76,12 +76,12 @@ def test_renderer_unavailable_falls_back(client, baya_headers, setup):
 
 
 def test_refusal_and_handoff_have_derja_templates(client, baya_headers, setup):
-    from autonomy.agent.templates import HANDOFF, REFUSAL
+    from autonomy.agent.templates import NEED_SPENDING_CONSENT, REFUSAL
 
     _, renderer = setup(lambda t: t)
     refused = ask(client, baya_headers, "ab3ath 20 dt l sami")
     handoff = ask(client, baya_headers, "9adech sraft el chhar hedha")
-    assert refused["text"] == REFUSAL["tn"] and handoff["text"] == HANDOFF["tn"]
+    assert refused["text"] == REFUSAL["tn"] and handoff["text"] == NEED_SPENDING_CONSENT["tn"]
     assert refused["language_rendered"] == "tn" and renderer.calls == 0
 
 

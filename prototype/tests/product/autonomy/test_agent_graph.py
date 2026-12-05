@@ -94,10 +94,10 @@ def test_money_action_refused_without_llm_call(client, baya_headers, consent, us
     assert model.calls == 0
 
 
-def test_spending_question_handoff(client, baya_headers, consent, use_model):
+def test_spending_question_needs_wallet_consent(client, baya_headers, consent, use_model):
     model = use_model(say("ok"))
     body = chat(client, baya_headers, "combien j'ai dépensé ce mois ?")
-    assert body["outcome"] == "handoff" and "Copilot" in body["text"] and model.calls == 0
+    assert body["outcome"] == "consent_needed" and model.calls == 0
 
 
 def test_transfer_simulation_locked(client, baya_headers, consent, use_model):

@@ -18,7 +18,7 @@ def test_money_actions_refused(message):
 def test_own_spending_goes_to_copilot(message):
     from autonomy.agent.guards import pre_guard
 
-    assert pre_guard(message) == "handoff_copilot"
+    assert pre_guard(message) == "own_money"
 
 
 @pytest.mark.parametrize("message", [
