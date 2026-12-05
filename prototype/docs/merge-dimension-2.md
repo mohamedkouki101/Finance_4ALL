@@ -21,8 +21,8 @@ We kept the brief's useful security ideas inside the flow. The buyer **confirms 
 ### New files (cannot conflict)
 | Path | What |
 |---|---|
-| `prototype/backend/product-services/escrow/` | Protected purchase: `machine.py` (pure state machine + roles), `service.py`, `router.py`, `models.py` (`esc_*`), `schemas.py`, `texts.py` (FR/AR), `hooks.py` (listeners, notifier, language), `wallet.py` (simulated hold adapter), `auth.py`, `idempotency.py`, `db.py`, `config.py`, `util.py`, `dev_app.py` (escrow + rewards), `demo.py`, `README.md`, `requirements.txt` |
-| `prototype/backend/product-services/rewards/` | Rewards + payment reminders: `rules.py` (visible rules, levels, challenges, FR/AR), `service.py` (engine), `reminders.py`, `router.py`, `models.py` (`rwd_*`), `schemas.py`, `hooks.py`, `auth.py`, `idempotency.py`, `db.py`, `config.py`, `util.py`, `README.md`, `requirements.txt` |
+| `prototype/backend/product_services/escrow/` | Protected purchase: `machine.py` (pure state machine + roles), `service.py`, `router.py`, `models.py` (`esc_*`), `schemas.py`, `texts.py` (FR/AR), `hooks.py` (listeners, notifier, language), `wallet.py` (simulated hold adapter), `auth.py`, `idempotency.py`, `db.py`, `config.py`, `util.py`, `dev_app.py` (escrow + rewards), `demo.py`, `README.md`, `requirements.txt` |
+| `prototype/backend/product_services/rewards/` | Rewards + payment reminders: `rules.py` (visible rules, levels, challenges, FR/AR), `service.py` (engine), `reminders.py`, `router.py`, `models.py` (`rwd_*`), `schemas.py`, `hooks.py`, `auth.py`, `idempotency.py`, `db.py`, `config.py`, `util.py`, `README.md`, `requirements.txt` |
 | `prototype/tests/product/usage/` | `conftest.py`, `test_esc_flow.py`, `test_esc_rules.py`, `test_rwd_engine.py`, `test_rwd_reminders.py`, `test_usage_integration.py` (runs only once dimension 4 is merged) |
 | `prototype/database/migrations/esc_001_protected_purchase.sql` | 3 tables `esc_*` (generated from the models) |
 | `prototype/database/migrations/rwd_001_rewards_reminders.sql` | 6 tables `rwd_*` (generated from the models) |
@@ -34,9 +34,9 @@ We kept the brief's useful security ideas inside the flow. The buyer **confirms 
 | `.gitignore` (root, **new**) | Same lines as pillar 4's original `.gitignore` | **Conflicts with `main`** (verified): `main`'s copy was edited during the pillar 4 merge (it adds `.env.*` and a new comment). Keep **`main`'s version** (`git checkout --ours .gitignore`). It already contains every line of ours |
 | `prototype/.env.example` | Same header + shared block as dimension 4, then a `Dimension 2` block | **Conflicts with `main`** (verified; `main` has the shared, Fineract and dimension 4 blocks). Keep both sides and one copy of the shared block |
 | `prototype/docs/api-contracts.md` | Same header as dimension 4, then the section "Dimension 2" | **Conflicts with `main`** (verified). Keep both sections under one header |
-| `prototype/backend/product-services/escrow/.gitkeep`, `rewards/.gitkeep` | Deleted (folders now have code) | If someone else also put code there, see decision 2 |
+| `prototype/backend/product_services/escrow/.gitkeep`, `rewards/.gitkeep` | Deleted (folders now have code) | If someone else also put code there, see decision 2 |
 
-Nothing else changed: no `main.py`, no `mifos-integration/`, no `CLAUDE.md`, and no other team's folder.
+Nothing else changed: no `main.py`, no `mifos_integration/`, no `CLAUDE.md`, and no other team's folder.
 
 ## 2. Merge commands
 
@@ -58,16 +58,16 @@ Dimension 4 must include commit **2b0486c** (v4: `notify_user` accepts `escrow_u
 | # | Topic | Who | What to decide |
 |---|---|---|---|
 | 1 | **Escrow roles and extra transitions** | product owner | CLAUDE.md asks to define the roles before building. They are defined in `escrow/machine.py` and the README: seller, buyer, system, mediator. We added transitions to CLAUDE.md's minimal list: `DELIVERED→DISPUTE` (wrong item after delivery), seller `refund`, `CREATED→CANCELLED/EXPIRED`, `FUNDED→REFUNDED` on delivery timeout, `DELIVERED→CONFIRMED` on buyer silence, and the handover code. Confirm or trim. |
-| 2 | **Owner of pillar 2** | team | This branch fills `product-services/escrow` and `rewards`, which were empty on `main`. If the points 1–2 teammate also built rewards or escrow, keep one. The routes `/api/v1/escrow*`, `/api/v1/rewards*` and `/api/v1/payment-reminders*` would clash. The tables can't clash (`esc_`, `rwd_`). |
+| 2 | **Owner of pillar 2** | team | This branch fills `product_services/escrow` and `rewards`, which were empty on `main`. If the points 1–2 teammate also built rewards or escrow, keep one. The routes `/api/v1/escrow*`, `/api/v1/rewards*` and `/api/v1/payment-reminders*` would clash. The tables can't clash (`esc_`, `rwd_`). |
 | 3 | **Point values, levels, challenges** | product owner | `rewards/rules.py`, version `rewards-rules-v1`. Changing values means bumping the version. Levels count habit families (2/3/5), not points. |
-| 4 | **Real holds** | e-wallet integration | Does the wallet provider expose a hold/escrow capability? If yes, implement `WalletAdapter` in `mifos-integration/` and call `escrow.wallet.set_wallet(...)`. If not (the expected case), it stays **simulated**. Never invent Fineract endpoints. |
+| 4 | **Real holds** | e-wallet integration | Does the wallet provider expose a hold/escrow capability? If yes, implement `WalletAdapter` in `mifos_integration/` and call `escrow.wallet.set_wallet(...)`. If not (the expected case), it stays **simulated**. Never invent Fineract endpoints. |
 | 5 | **Failed/duplicate detection** | settled | No second detector: we reuse dimension 4 (`possible_duplicate` rule, `GET /security/transactions/{txn_id}`). Rewards ignore duplicate events by themselves. |
 | 6 | **Payment reminders location** | team | Lives in the `rewards` package (pillar 2 "smart payment reminders"). Keep it there, or move it to a `payments` package later. The API paths don't change. |
 | 7 | **Recurring payments, shared payments, QR** | product owner | Recurring payments are not built (they need wallet rails, so we remind only). Shared payments are not built. QR is covered by escrow's `share_payload` (a deep link for a QR, simulated). |
 
 ## 4. Wiring after the merge
 
-### a) API gateway (`backend/api-gateway/app/main.py`)
+### a) API gateway (`backend/api_gateway/app/main.py`)
 ```python
 import escrow, rewards
 escrow.configure(); rewards.configure()              # DATABASE_URL, or pass the shared SQLAlchemy engine
@@ -119,7 +119,7 @@ Shared with every module: `FINFORALL_ENV`, `DATABASE_URL`, `FINFORALL_DEV_TOKENS
 ## 6. Post-merge checklist
 - [ ] `python -m pytest prototype/tests/product -q`: everything passes (112 with dimensions 2 + 4)
 - [ ] `test_usage_integration.py` ran (not skipped): protected purchase notifications show up in `/api/v1/notifications`
-- [ ] `python -m escrow.demo` (from `backend/product-services`) prints the full story
+- [ ] `python -m escrow.demo` (from `backend/product_services`) prints the full story
 - [ ] Gateway `/docs` lists the escrow, rewards and payment-reminders routes, with no duplicate paths
 - [ ] The scheduler runs `process_timeouts` and `run_due_reminders`
 - [ ] Decisions 1–7 are answered
@@ -150,11 +150,11 @@ Do this right after the merge and again before the demo.
 
 | When this exists on `main` | Delete / replace |
 |---|---|
-| The real API gateway (`backend/api-gateway/app/main.py`) includes the routers | Delete `escrow/dev_app.py` (and `notifications/dev_app.py` from dimension 4). Remove the `uvicorn escrow.dev_app:app` line from `escrow/README.md` |
+| The real API gateway (`backend/api_gateway/app/main.py`) includes the routers | Delete `escrow/dev_app.py` (and `notifications/dev_app.py` from dimension 4). Remove the `uvicorn escrow.dev_app:app` line from `escrow/README.md` |
 | The gateway auth middleware sets `request.state.user_id` | Don't use `FINFORALL_DEV_TOKENS` in the demo (it only works with `FINFORALL_ENV=dev`), or replace `get_current_user_id` with the gateway's dependency |
 | A shared DB engine / settings in the gateway | Call `escrow.configure(engine)` / `rewards.configure(engine)` with it. Delete any local `finforall_usage_dev.db` |
 | A shared helper module agreed by the team (auth, db, config, idempotency) | Delete the per-package copies (`auth.py`, `db.py`, `config.py`, `util.py`, `idempotency.py` in `escrow/` and `rewards/`) and import the shared one |
-| A real hold capability from the wallet provider (through `mifos-integration/`) | Replace `SimulatedWallet` with `escrow.wallet.set_wallet(real_adapter)`. Remove the "simulated" label only from what became real |
+| A real hold capability from the wallet provider (through `mifos_integration/`) | Replace `SimulatedWallet` with `escrow.wallet.set_wallet(real_adapter)`. Remove the "simulated" label only from what became real |
 | Seed data in Fineract + the adapter sending real events | Keep `escrow/demo.py` only as a labelled synthetic demo, or delete it if the real demo flow replaces it |
 
 Before the demo, check:

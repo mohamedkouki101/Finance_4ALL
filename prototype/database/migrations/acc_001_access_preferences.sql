@@ -1,5 +1,5 @@
 -- FinALL · Dimension 1 (Access): user-chosen access preferences
--- Owner module: backend/product-services/access (must match access/models.py)
+-- Owner module: backend/product_services/access (must match access/models.py)
 -- Only what the user chose. Nothing inferred (no disability, literacy or income guess).
 -- The language is not stored here: dimension 4 (ntf_preferences.language) owns it.
 

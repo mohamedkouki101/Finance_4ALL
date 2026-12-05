@@ -10,7 +10,7 @@
 
 **Spec:** `prototype/docs/autonomy-season-brief.md`. Part 2 is the source of truth. Branch `claude/financial-education-autonomy-786f26`.
 
-**Paths below** are relative to `prototype/`. `AUT` means `backend/product-services/autonomy`. Run tests from `prototype/`:
+**Paths below** are relative to `prototype/`. `AUT` means `backend/product_services/autonomy`. Run tests from `prototype/`:
 ```
 PY=C:/Users/sahra/OneDrive/Bureau/FIN4ALL/Finance_4ALL/.claude/worktrees/financial-education-autonomy-3d36f1/prototype/.venv-autonomy/Scripts/python
 $PY -m pytest tests/product/autonomy -q -p no:warnings

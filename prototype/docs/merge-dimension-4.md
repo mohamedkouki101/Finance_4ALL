@@ -18,7 +18,7 @@ Branch: `feature/4-quality-security` · Owner: point 4 · Keep this file updated
 ### New files (cannot conflict)
 | Path | What |
 |---|---|
-| `prototype/backend/product-services/notifications/` | The whole module. `router.py` + `security_router.py` (API), `service.py` (event pipeline, thresholds, delivery, `notify_user`, `get_user_language`, `set_user_language`), `risk.py` (security rules), `security.py` (reports, contacts, history, metrics), `audit.py` (activity log), `models.py`, `schemas.py`, `templates.py` (FR/AR), `channels.py`, `auth.py`, `idempotency.py`, `db.py`, `config.py`, `money.py`, `periods.py`, `dev_app.py`, `demo.py`, `requirements.txt`, `README.md` |
+| `prototype/backend/product_services/notifications/` | The whole module. `router.py` + `security_router.py` (API), `service.py` (event pipeline, thresholds, delivery, `notify_user`, `get_user_language`, `set_user_language`), `risk.py` (security rules), `security.py` (reports, contacts, history, metrics), `audit.py` (activity log), `models.py`, `schemas.py`, `templates.py` (FR/AR), `channels.py`, `auth.py`, `idempotency.py`, `db.py`, `config.py`, `money.py`, `periods.py`, `dev_app.py`, `demo.py`, `requirements.txt`, `README.md` |
 | `prototype/tests/product/quality_safety/` | 64 tests: `conftest.py`, `test_ntf_service.py`, `test_ntf_api.py`, `test_ntf_security.py`, `test_ntf_contracts.py` |
 | `prototype/database/migrations/ntf_001_notifications_thresholds.sql` | 13 PostgreSQL tables, all prefixed `ntf_` (checked against the models) |
 | `prototype/docs/merge-dimension-4.md` | This file |
@@ -30,7 +30,7 @@ Branch: `feature/4-quality-security` · Owner: point 4 · Keep this file updated
 | `prototype/.env.example` | Shared block (`FINFORALL_ENV`, `DATABASE_URL`, `FINFORALL_DEV_TOKENS`) + `NOTIFICATIONS_*` and `SECURITY_*` blocks | Keep both sides. Keep only one copy of each shared variable |
 | `prototype/docs/api-contracts.md` | Header + section "Dimension 4" | Keep both sides. Keep one header, then each dimension's section |
 
-Nothing else outside these paths was touched: no `main.py`, no `mifos-integration/`, no other product service, no `CLAUDE.md`.
+Nothing else outside these paths was touched: no `main.py`, no `mifos_integration/`, no other product service, no `CLAUDE.md`.
 
 ## 2. Merge commands (on the merge PC)
 
@@ -50,7 +50,7 @@ Merge branches one at a time and run the tests after each merge.
 
 | # | Topic | Who | What to decide |
 |---|---|---|---|
-| 1 | **Anomaly detection placement** | product owner | `CLAUDE.md` lists anomaly detection as P3 in `ai-engine/anomaly_detection`. The brief rates "security engine: explainable rules-based anomaly detection" as **Critical** for pillar 4, so it is built here as deterministic rules (no AI). Decide whether to keep it here (recommended) and update `CLAUDE.md`, or move `risk.py` to `ai-engine/`. |
+| 1 | **Anomaly detection placement** | product owner | `CLAUDE.md` lists anomaly detection as P3 in `ai_engine/anomaly_detection`. The brief rates "security engine: explainable rules-based anomaly detection" as **Critical** for pillar 4, so it is built here as deterministic rules (no AI). Decide whether to keep it here (recommended) and update `CLAUDE.md`, or move `risk.py` to `ai_engine/`. |
 | 2 | **Category slugs** | spending-tracker owner + 4 | Per-category thresholds match the event's `category` exactly (lowercase slug, `uncategorized` allowed). The AUTONOMY contract says "the same slug list that dimension 4 thresholds use", but the **spending-tracker owner** should publish the list. The demo uses `groceries`, `transport`, `shopping_online`, `restaurants`, `income`, `family`. |
 | 3 | **Duplicate detection overlap** | points 1–2 + 4 | **Settled in `feature/2-usage`:** pillar 2 builds no second detector. It reuses our `possible_duplicate` rule (`ntf_risk_assessments`) and our transaction explanation (`GET /security/transactions/{txn_id}`) for failed/duplicate payments. Rewards ignore duplicate events by themselves (event id + unique `(user, rule, source)`). |
 | 4 | **Optional event fields** | e-wallet integration | `fee`, `balance_after`, `device_id`, `location_region`, `auth_failed_attempts` are optional. Send them if Fineract/Mifos Pay can provide them. Missing ones are shown as "not provided", and the related rules are skipped. |
@@ -60,11 +60,11 @@ Merge branches one at a time and run the tests after each merge.
 
 ## 4. Wiring after the merge
 
-### a) API gateway (`backend/api-gateway/app/main.py`)
+### a) API gateway (`backend/api_gateway/app/main.py`)
 ```python
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "product-services"))  # or PYTHONPATH
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "product_services"))  # or PYTHONPATH
 
 import notifications
 notifications.configure()                 # DATABASE_URL, or pass the shared SQLAlchemy engine
@@ -135,7 +135,7 @@ Python deps (`notifications/requirements.txt`): fastapi, pydantic v2, sqlalchemy
 - [ ] `python -m pytest prototype/tests/product/quality_safety -q` → 64 passed
 - [ ] The other teams' tests still pass
 - [ ] Gateway `/docs` lists the notifications, thresholds and `/security` routes
-- [ ] `python -m notifications.demo` (from `backend/product-services`) prints the full story
+- [ ] `python -m notifications.demo` (from `backend/product_services`) prints the full story
 - [ ] A synthetic transaction produces a receipt. A large one from a new device produces a security alert
 - [ ] Make the push channel fail and check the payment still succeeds
 - [ ] Decisions 1–7 above are answered
@@ -158,7 +158,7 @@ Do this right after the merge and again before the demo.
 
 | When this exists on `main` | Delete / replace |
 |---|---|
-| The real API gateway (`backend/api-gateway/app/main.py`) includes `notifications.router` | Delete `notifications/dev_app.py` (and `escrow/dev_app.py` from dimension 2). Remove the `uvicorn notifications.dev_app:app` line from `notifications/README.md` |
+| The real API gateway (`backend/api_gateway/app/main.py`) includes `notifications.router` | Delete `notifications/dev_app.py` (and `escrow/dev_app.py` from dimension 2). Remove the `uvicorn notifications.dev_app:app` line from `notifications/README.md` |
 | The gateway auth middleware sets `request.state.user_id` | Don't use dev tokens in the demo. Delete the old `NOTIFICATIONS_DEV_TOKENS` fallback in `config.py` (the shared `FINFORALL_DEV_TOKENS` replaces it) |
 | A shared DB engine / settings in the gateway | Call `notifications.configure(engine)` with it. Delete any local `finforall_notifications_dev.db` |
 | A shared helper module agreed by the team (auth, db, config, idempotency, money, periods) | Delete the copies in `notifications/` and import the shared one |

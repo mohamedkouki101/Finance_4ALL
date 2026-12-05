@@ -5,7 +5,7 @@
 This is the handoff for whoever builds the real USSD module in `prototype/backend/ussd/`. Read `CLAUDE.md` and `prototype/IMPLEMENTATION_PLAN.md` first. This spec does not replace them; it applies them to USSD.
 
 - **Starting point:** `spike/`, a working throwaway prototype written with the standard library only. Run it to see the expected behavior: `cd spike && python ussd_spike.py`, then open http://localhost:8000.
-- **Goal:** the same behavior, rebuilt as a proper FastAPI module. It uses the real ledger (Fineract, through `mifos-integration/`) and the alerts module already merged in dimension 4.
+- **Goal:** the same behavior, rebuilt as a proper FastAPI module. It uses the real ledger (Fineract, through `mifos_integration/`) and the alerts module already merged in dimension 4.
 
 ---
 
@@ -15,7 +15,7 @@ This is the handoff for whoever builds the real USSD module in `prototype/backen
 |---|---|
 | **Barrier** | Control and autonomy. Many users have a basic phone, no data plan, or low digital literacy. USSD works on any phone, with no internet. |
 | **Dimension** | 1, Access |
-| **Owning layer** | `backend/ussd/` (FastAPI router + pure menu logic). It calls `mifos-integration/` for money and `product-services/notifications` for alerts. No UI code and no LLM. |
+| **Owning layer** | `backend/ussd/` (FastAPI router + pure menu logic). It calls `mifos_integration/` for money and `product_services/notifications` for alerts. No UI code and no LLM. |
 | **Data** | Balance and transfers come from **Fineract only**. The module stores only USSD state: sessions, PIN attempts, receipts and phone-to-user links. **No balance is stored.** |
 | **Status label** | **Simulated.** No telecom operator, synthetic accounts only, and alerts go through simulated channels. Every screen says so. |
 
@@ -68,7 +68,7 @@ backend/ussd/
 ├── pin.py             PIN check with no clear PIN stored (salted hash), attempts, lockout
 ├── sessions.py        session TTL, idempotency of the final step
 ├── ledger.py          Port: get_balance(account), transfer(from, to, amount, idem_key)
-│                        → FineractLedger (through mifos-integration) and FakeLedger (tests/demo)
+│                        → FineractLedger (through mifos_integration) and FakeLedger (tests/demo)
 ├── receipts.py        receipt numbers FF-xxxx, stored with provenance
 ├── config.py          env settings
 ├── dev_app.py         run alone: uvicorn ussd.dev_app:app --port 8001
@@ -76,7 +76,7 @@ backend/ussd/
 tests/product/access/  test_menu.py, test_pin.py, test_api.py, test_integration_alerts.py
 ```
 
-Mirror the conventions of `product-services/notifications/`: `configure()`, a router mounted by the gateway, `dev_app.py`, dev tokens from `FINFORALL_DEV_TOKENS`, and the error envelope `{"detail": {"code", "message"}}`.
+Mirror the conventions of `product_services/notifications/`: `configure()`, a router mounted by the gateway, `dev_app.py`, dev tokens from `FINFORALL_DEV_TOKENS`, and the error envelope `{"detail": {"code", "message"}}`.
 
 ## 5. Rules the module must follow
 
@@ -95,7 +95,7 @@ Mirror the conventions of `product-services/notifications/`: `configure()`, a ro
 - Low limits: 200 DT per transfer in the spike. Put the limit in config.
 - Amounts are TND with 3 decimals, handled as `Decimal`, never `float`.
 - Confirm the amount and the recipient name before asking for the PIN.
-- Transfers go **only** through `mifos-integration/`. Never call Fineract's DB.
+- Transfers go **only** through `mifos_integration/`. Never call Fineract's DB.
 - **Idempotency:** aggregators retry. The same `sessionId` plus the same final `text` must never transfer twice. Use `sha256(sessionId + text)` as the idempotency key and return the same receipt on a retry.
 
 **Screens and sessions**
@@ -128,7 +128,7 @@ The notifications module then handles the receipt alerts, thresholds, risk rules
 
 1. **Real or simulated transfer.** Recommended: a real transfer between synthetic Fineract savings accounts, which is still simulated money.
    - Check the exact Fineract endpoint against the running API before using it. The likely candidate is the account transfers API, `POST /fineract-provider/api/v1/accounttransfers`; **verify it, don't assume it**.
-   - Until `mifos-integration/` has the client, use `FakeLedger`.
+   - Until `mifos_integration/` has the client, use `FakeLedger`.
 2. **Which personas get a USSD phone link:** at least Baya and Sami, as in the spike.
 3. **The service code to display** (`*123#` is a placeholder).
 
@@ -156,4 +156,4 @@ The notifications module then handles the receipt alerts, thresholds, risk rules
 
 ### Prompt to start with Claude Code (optional)
 
-> Read `CLAUDE.md`, `prototype/IMPLEMENTATION_PLAN.md`, `prototype/backend/ussd/IMPLEMENTATION_SPEC.md`, the spike in `prototype/backend/ussd/spike/` and the integration contract in `prototype/backend/product-services/notifications/README.md`. Then implement the USSD module described in the spec, following the conventions of the notifications module. Start with `menu.py` and its tests, using `FakeLedger`, before any Fineract call. Ask me before deciding anything listed under "Open decisions".
+> Read `CLAUDE.md`, `prototype/IMPLEMENTATION_PLAN.md`, `prototype/backend/ussd/IMPLEMENTATION_SPEC.md`, the spike in `prototype/backend/ussd/spike/` and the integration contract in `prototype/backend/product_services/notifications/README.md`. Then implement the USSD module described in the spec, following the conventions of the notifications module. Start with `menu.py` and its tests, using `FakeLedger`, before any Fineract call. Ask me before deciding anything listed under "Open decisions".

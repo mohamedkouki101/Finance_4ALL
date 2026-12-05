@@ -27,12 +27,12 @@ there. The `3d36f1` branch is now behind and can be deleted once you are happy w
 ## Run and check it
 
 ```powershell
-cd prototype/backend/product-services
+cd prototype/backend/product_services
 $env:FINFORALL_ENV="dev"; ..\..\.venv-autonomy\Scripts\python -m uvicorn autonomy.dev_app:app --port 8005
 # open http://localhost:8005/autonomy-demo/   personas: Baya, Amine, Nour (dev tokens default when unset)
 ```
 The venv lives only in the `3d36f1` worktree (`prototype/.venv-autonomy`, git-ignored). Either reuse it by
-absolute path or create one in this worktree from `backend/product-services/autonomy/requirements.txt`.
+absolute path or create one in this worktree from `backend/product_services/autonomy/requirements.txt`.
 The local `.claude/launch.json` in this worktree (untracked) runs the demo on port **8006** with that venv and
 a separate SQLite file `prototype/autonomy_demo_complete.db`.
 

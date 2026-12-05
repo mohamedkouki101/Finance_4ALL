@@ -1,7 +1,7 @@
 """Who is calling.
 
 App endpoints: the user id NEVER comes from the request body or query.
-1. ``request.state.user_id`` set by the shared api-gateway auth middleware (after the merge).
+1. ``request.state.user_id`` set by the shared api_gateway auth middleware (after the merge).
 2. Dev-only bearer tokens for synthetic users (``FINFORALL_ENV=dev`` + shared ``FINFORALL_DEV_TOKENS``).
 The gateway can also use ``app.dependency_overrides[get_current_user_id] = its_dependency``.
 

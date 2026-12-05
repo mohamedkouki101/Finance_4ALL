@@ -48,7 +48,7 @@ class FineractClient:
     @classmethod
     def from_env(cls) -> "FineractClient":
         return cls(
-            base_url=os.environ.get("FINERACT_BASE_URL", "https://localhost:8443/fineract-provider/api/v1"),
+            base_url=os.environ.get("FINERACT_BASE_URL", "http://localhost:8090/fineract-provider/api/v1"),
             tenant=os.environ.get("FINERACT_TENANT", "default"),
             username=os.environ["FINERACT_USERNAME"],
             password=os.environ["FINERACT_PASSWORD"],

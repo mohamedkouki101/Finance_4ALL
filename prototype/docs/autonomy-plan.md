@@ -4,7 +4,7 @@
 
 **Goal:** Build the AUTONOMY backend module (learning, simulations, evidence-based capability stages, recommendations, controlled mentor) plus a small web demo UI, without touching other teams' modules.
 
-**Architecture:** One self-contained FastAPI module, `prototype/backend/product-services/autonomy/`, that copies the conventions of the dimension 4 notifications module. All numbers, scores and stages come from pure, deterministic Python. The mentor is a **real tool-calling agent**: a LangGraph `StateGraph` driving a Groq-hosted model through read-only, user-scoped tools. The tools wrap our deterministic services, including a what-if tool that reruns the simulation engine without saving. Pre- and post-guards (money-action refusal, Copilot handoff, independent-challenge lock, number grounding) sit outside the LLM. When Groq is down or no key is set, the mentor falls back to templates. Data owned by other teams is reached only through context adapters that fall back to labelled manual input.
+**Architecture:** One self-contained FastAPI module, `prototype/backend/product_services/autonomy/`, that copies the conventions of the dimension 4 notifications module. All numbers, scores and stages come from pure, deterministic Python. The mentor is a **real tool-calling agent**: a LangGraph `StateGraph` driving a Groq-hosted model through read-only, user-scoped tools. The tools wrap our deterministic services, including a what-if tool that reruns the simulation engine without saving. Pre- and post-guards (money-action refusal, Copilot handoff, independent-challenge lock, number grounding) sit outside the LLM. When Groq is down or no key is set, the mentor falls back to templates. Data owned by other teams is reached only through context adapters that fall back to labelled manual input.
 
 **Tech Stack:** Python 3.14 (local) · FastAPI 0.135 · Pydantic 2.12 · SQLAlchemy 2.0 · **LangGraph + langchain-core + langchain-groq** (new, justified below) · Groq API · pytest 9 · SQLite for tests and dev · PostgreSQL via raw SQL migration · vanilla HTML/JS demo page.
 
@@ -20,7 +20,7 @@
 
 ## Context
 
-The repo's `main` branch holds only docs and empty folders. The only code is on teammate branch `origin/feature/4-quality-security` (`backend/product-services/notifications/`). Our assignment is dimensions 5 and 6, reframed as AUTONOMY: help users become able to make financial decisions on their own. On 2026-12-05 the user confirmed that **another teammate** owns the spending tracker, savings goals, Copilot and daily debrief. AUTONOMY owns only learning and assessment records, and consumes everything else through proposed contracts C1–C7. None of those contracts exist yet, so every one has a fallback. The user chose **backend plus a small web demo UI**: the Mifos Pay screens are out of this plan. The user also asked for a **real working agent** powered by their Groq API key, which this plan builds with LangGraph. That settles decision D3 for AUTONOMY: Groq is the provider, and the model is set through an env var. The user also wants the mentor to **chat in Tunisian Derja**, written in Arabic script and labelled **experimental** per CLAUDE.md §3. The Hugging Face Derja chat models found ([linagora/Labess-7b-chat](https://huggingface.co/linagora/Labess-7b-chat), [TunCHAT-V0.2-GGUF](https://huggingface.co/Dali20266/TunCHAT-V0.2-GGUF)) don't support tool calling. So Groq stays the "brain" (tools and grounded numbers), and a **pluggable Derja renderer** turns the grounded answer into Derja. It starts with Groq prompting, which works on day one; Ollama/TunCHAT and HF/Labess backends can be switched in after a small Derja eval.
+The repo's `main` branch holds only docs and empty folders. The only code is on teammate branch `origin/feature/4-quality-security` (`backend/product_services/notifications/`). Our assignment is dimensions 5 and 6, reframed as AUTONOMY: help users become able to make financial decisions on their own. On 2026-12-05 the user confirmed that **another teammate** owns the spending tracker, savings goals, Copilot and daily debrief. AUTONOMY owns only learning and assessment records, and consumes everything else through proposed contracts C1–C7. None of those contracts exist yet, so every one has a fallback. The user chose **backend plus a small web demo UI**: the Mifos Pay screens are out of this plan. The user also asked for a **real working agent** powered by their Groq API key, which this plan builds with LangGraph. That settles decision D3 for AUTONOMY: Groq is the provider, and the model is set through an env var. The user also wants the mentor to **chat in Tunisian Derja**, written in Arabic script and labelled **experimental** per CLAUDE.md §3. The Hugging Face Derja chat models found ([linagora/Labess-7b-chat](https://huggingface.co/linagora/Labess-7b-chat), [TunCHAT-V0.2-GGUF](https://huggingface.co/Dali20266/TunCHAT-V0.2-GGUF)) don't support tool calling. So Groq stays the "brain" (tools and grounded numbers), and a **pluggable Derja renderer** turns the grounded answer into Derja. It starts with Groq prompting, which works on day one; Ollama/TunCHAT and HF/Labess backends can be switched in after a small Derja eval.
 
 ## System design summary
 
@@ -79,7 +79,7 @@ The repo's `main` branch holds only docs and empty folders. The only code is on 
 ## File Structure
 
 ```
-prototype/backend/product-services/autonomy/
+prototype/backend/product_services/autonomy/
   __init__.py          public surface: router, configure, init_db
   config.py            Settings from env (same shape as notifications/config.py)
   db.py                Base, configure(), init_db(), session_scope(), get_session()
@@ -127,8 +127,8 @@ prototype/.env.example                     (append AUTONOMY block)
   - `api_error(status: int, code: str, message: str) -> HTTPException`
   - `to_millimes(Decimal) -> int`, `amount_str(int) -> str`, `display(int) -> str`
   - Settings fields: `env`, `database_url`, `dev_tokens: dict[str, str]`, `enable_context_c3: bool`, `enable_context_c4: bool`
-- Pattern source: copy the shape of `notifications/{config,db,auth,money}.py` on `origin/feature/4-quality-security` (`git show origin/feature/4-quality-security:prototype/backend/product-services/notifications/auth.py`). Copy it, don't import it, because that branch isn't merged.
-- `conftest.py`: adds `backend/product-services` to `sys.path`, sets `FINFORALL_ENV=dev` and `AUTONOMY_DEV_TOKENS=tok-baya:baya,tok-amine:amine`, uses a SQLite tmp DB, and provides fixtures `client` (FastAPI app with `autonomy.router`), `session`, `baya_headers`, `amine_headers`.
+- Pattern source: copy the shape of `notifications/{config,db,auth,money}.py` on `origin/feature/4-quality-security` (`git show origin/feature/4-quality-security:prototype/backend/product_services/notifications/auth.py`). Copy it, don't import it, because that branch isn't merged.
+- `conftest.py`: adds `backend/product_services` to `sys.path`, sets `FINFORALL_ENV=dev` and `AUTONOMY_DEV_TOKENS=tok-baya:baya,tok-amine:amine`, uses a SQLite tmp DB, and provides fixtures `client` (FastAPI app with `autonomy.router`), `session`, `baya_headers`, `amine_headers`.
 
 - [ ] **Step 1: Write the failing tests** in `test_foundation.py`:
   - `test_no_token_is_401`: `GET /api/v1/autonomy/me` without a header → 401, `detail.code == "unauthorized"`.
@@ -571,7 +571,7 @@ prototype/.env.example                     (append AUTONOMY block)
   - `test_demo_page_served`: `GET /autonomy-demo/` → 200 and contains `id="app"`.
   - `test_health`: `GET /health` → `{"status": "ok", "module": "autonomy"}`.
 - [ ] **Steps 2–4:** red → implement → green.
-- [ ] **Step 5: Manual check**: from `prototype/backend/product-services`, set `FINFORALL_ENV=dev` and `AUTONOMY_DEV_TOKENS=demo-baya:baya`, then run `python -m uvicorn autonomy.dev_app:app --port 8005`. Walk the 8-step demo journey in the in-app browser at `http://localhost:8005/autonomy-demo/`: baseline → recommendation → lesson → harvest scenario (month 7) → mentor explain → submit → transfer → Progrès. Switch to AR and confirm RTL.
+- [ ] **Step 5: Manual check**: from `prototype/backend/product_services`, set `FINFORALL_ENV=dev` and `AUTONOMY_DEV_TOKENS=demo-baya:baya`, then run `python -m uvicorn autonomy.dev_app:app --port 8005`. Walk the 8-step demo journey in the in-app browser at `http://localhost:8005/autonomy-demo/`: baseline → recommendation → lesson → harvest scenario (month 7) → mentor explain → submit → transfer → Progrès. Switch to AR and confirm RTL.
 - [ ] **Step 6: Commit** `feat(autonomy): web demo UI`
 
 ---

@@ -1,6 +1,6 @@
 # Dimension 1 (Access): USSD channel
 
-**Status: SIMULATED channel, implemented module.** No telecom operator: the network is simulated (browser phone or any HTTP client acting as the aggregator). Money goes through a ledger port. Until `backend/mifos-integration/` provides the Fineract adapter, a `SimulatedLedger` with synthetic, in-memory accounts stands in, and every screen and receipt says "simulation".
+**Status: SIMULATED channel, implemented module.** No telecom operator: the network is simulated (browser phone or any HTTP client acting as the aggregator). Money goes through a ledger port. Until `backend/mifos_integration/` provides the Fineract adapter, a `SimulatedLedger` with synthetic, in-memory accounts stands in, and every screen and receipt says "simulation".
 
 | | |
 |---|---|
@@ -81,7 +81,7 @@ app.include_router(ussd.router)
 app.include_router(ussd.simulator_router)          # dev-only browser phone (404 outside dev)
 ussd.hooks.wire_notifications()                    # dimension 4: receipt alerts, app language (read + write), security notices
 ussd.hooks.set_daily_summary_provider(fn)          # dimension 5 debrief, when it exists (must answer fast)
-ussd.set_ledger(FineractLedger(...))               # when mifos-integration provides it (see ledger.py Protocol)
+ussd.set_ledger(FineractLedger(...))               # when mifos_integration provides it (see ledger.py Protocol)
 if settings.env == "dev": ussd.seed_demo(session)  # synthetic personas only
 ```
 

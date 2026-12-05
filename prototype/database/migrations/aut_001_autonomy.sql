@@ -1,5 +1,5 @@
 -- FINFORALL · Dimensions 5-6 (AUTONOMY): financial education + impact and autonomy
--- Owner module: backend/product-services/autonomy (must match autonomy/models.py)
+-- Owner module: backend/product_services/autonomy (must match autonomy/models.py)
 -- Learning and assessment records only. No balances, transactions, goals or ledger copy.
 -- Timestamps are UTC stored WITHOUT time zone. No foreign keys to other teams' tables.
 

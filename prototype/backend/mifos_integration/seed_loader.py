@@ -144,7 +144,7 @@ def save_mapping(rows: list[tuple[str, int, int]]) -> None:
 
 def main() -> int:
     admin = FineractClient(
-        base_url=os.environ.get("FINERACT_BASE_URL", "https://localhost:8443/fineract-provider/api/v1"),
+        base_url=os.environ.get("FINERACT_BASE_URL", "http://localhost:8090/fineract-provider/api/v1"),
         tenant=os.environ.get("FINERACT_TENANT", "default"),
         username=os.environ["FINERACT_ADMIN_USERNAME"], password=os.environ["FINERACT_ADMIN_PASSWORD"],
         verify_tls=os.environ.get("FINERACT_VERIFY_TLS", "true").lower() != "false",

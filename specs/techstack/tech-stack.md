@@ -19,7 +19,7 @@
 | AI | Python module | `prototype/backend/ai_engine/` | categorization, copilot, prediction, anomaly, common |
 | Database | **PostgreSQL** | `prototype/database/` | Derived and app data only — **never balances** |
 | DB driver | **psycopg 3** (`psycopg[binary]`) | `backend/storage/` | Reason: plain SQL + migrations, no ORM needed for a few tables (added 2026-12-05) |
-| Ledger runtime | **apache/fineract:latest** Docker image (1.17.0-SNAPSHOT at time of writing) + its own postgres | `infrastructure/docker-compose.yml` | Dev/test image. Tenant `default`, HTTPS 8443 self-signed, HTTP Basic, header `Fineract-Platform-TenantId`. Env names copied from apache/fineract `config/docker/env/*.env` |
+| Ledger runtime | **Apache Fineract 1.16.1**, built from the Apache release binary (pinned, SHA-512 checked) + its own postgres | `infrastructure/docker-compose.yml`, `infrastructure/fineract/` | Tenant `default`, plain HTTP on 127.0.0.1:8090 (local only), HTTP Basic, header `Fineract-Platform-TenantId`. Kept from `main` at the integration merge (2026-12-05), replacing the Docker Hub dev image |
 | Infra | Docker Compose | `prototype/infrastructure/` | Fineract + Postgres + backend |
 | Tests | pytest | `prototype/tests/{api,ai,product,integration}` | Behaviour tests per layer |
 

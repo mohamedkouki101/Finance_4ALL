@@ -1,6 +1,6 @@
 """Configuration for the USSD channel (dimension 1, Access). SIMULATED: no telecom operator.
 
-Read from environment variables so the shared api-gateway can configure it at merge
+Read from environment variables so the shared api_gateway can configure it at merge
 time without touching this module. See ``prototype/.env.example``.
 """
 from __future__ import annotations

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 BACKEND = Path(__file__).resolve().parents[3] / "backend"
-for p in (BACKEND, BACKEND / "product-services"):
+for p in (BACKEND, BACKEND / "product_services"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 

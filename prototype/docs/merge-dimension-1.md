@@ -8,7 +8,7 @@ Branch: `feature/1-access-ussd` · Owner: point 1 · Keep this file updated on e
 |---|---|
 | 2026-12-05 | v1.2: USSD side of decision 5 done: `wire_notifications()` also wires dimension 4 v4.2 `set_user_language` (a language chosen on USSD becomes the app language) and `account_security` notices (PIN locked, transfers blocked/unblocked, PIN changed, activated, activation cancelled; FR/AR, after commit, once on retries). Detected at runtime, so an older dimension 4 still works. 54 tests. |
 | 2026-12-05 | v1.1: decision 5 provided by dimension 4 v4.2; the USSD side of that wiring is still to do (see §3.5). |
-| 2026-12-05 | v1: the real USSD module (`backend/ussd/`), replacing the spike: aggregator endpoint, FR/AR menu, PIN hash + persistent lockout, limits, idempotent transfers with receipts, alerts through dimension 4, enrollment by activation code, self-block, browser phone simulator. Plus `product-services/access` (access preferences + context-aware profile). 45 tests, 6 tables. |
+| 2026-12-05 | v1: the real USSD module (`backend/ussd/`), replacing the spike: aggregator endpoint, FR/AR menu, PIN hash + persistent lockout, limits, idempotent transfers with receipts, alerts through dimension 4, enrollment by activation code, self-block, browser phone simulator. Plus `product_services/access` (access preferences + context-aware profile). 45 tests, 6 tables. |
 | 2026-12-05 | v0 (point 1 owner): `IMPLEMENTATION_SPEC.md` + `spike/` (throwaway standard-library server). |
 
 ## 0. What was on the branch before v1, checked against the code
@@ -33,7 +33,7 @@ The spec itself was a good handoff; v1 implements it (see `backend/ussd/README.m
 | Path | What |
 |---|---|
 | `prototype/backend/ussd/` (module files) | `router.py` (POST `/api/v1/ussd` + app routes), `menu.py` (pure state machine), `texts.py` (FR/AR + screen-length rules), `service.py`, `pin.py`, `ledger.py` (port + `SimulatedLedger`), `hooks.py`, `models.py`, `schemas.py`, `auth.py`, `db.py`, `config.py`, `util.py`, `seed.py`, `simulator.py` + `simulator_phone.html`, `dev_app.py`, `__init__.py`, `README.md`, `requirements.txt` |
-| `prototype/backend/product-services/access/` | Access preferences + `/access/profile` |
+| `prototype/backend/product_services/access/` | Access preferences + `/access/profile` |
 | `prototype/tests/product/access/` | 54 tests: `conftest.py`, `test_ussd_flows.py`, `test_ussd_security.py`, `test_ussd_app.py`, `test_ussd_notices.py`, `test_ussd_integration.py` (needs `notifications`; the language/notice test needs v4.2), `test_acc_profile.py` |
 | `prototype/database/migrations/ussd_001_ussd_channel.sql` | 5 tables `ussd_*` |
 | `prototype/database/migrations/acc_001_access_preferences.sql` | 1 table `acc_preferences` |
@@ -66,7 +66,7 @@ cd prototype && python -m pytest tests/product -q
 
 ## 3. Decisions for the team (nothing below is settled)
 
-1. **Real or simulated transfer.** Recommended: a real transfer between synthetic Fineract savings accounts, through `mifos-integration/` (owner: wallet integration). Implement the `Ledger` protocol in `backend/ussd/ledger.py`, verify the endpoint (likely `POST /fineract-provider/api/v1/accounttransfers`) against the running API, then `ussd.set_ledger(adapter)`.
+1. **Real or simulated transfer.** Recommended: a real transfer between synthetic Fineract savings accounts, through `mifos_integration/` (owner: wallet integration). Implement the `Ledger` protocol in `backend/ussd/ledger.py`, verify the endpoint (likely `POST /fineract-provider/api/v1/accounttransfers`) against the running API, then `ussd.set_ledger(adapter)`.
 2. **Branding**: USSD shows `USSD_BRAND_NAME` (default FINFORALL). The spike/spec said "IncluMe". One env var changes it.
 3. **Service code**: `*123#` is a placeholder (`USSD_SERVICE_CODE`).
 4. **Personas with a USSD phone**: Baya, Sami, Amine (`seed.py`, demo PIN `1357`). Add more there.
@@ -77,7 +77,7 @@ cd prototype && python -m pytest tests/product -q
 6. **Daily debrief (points 5–6)**: plug it with `ussd.hooks.set_daily_summary_provider(fn(user_id, lang) -> str | None)`. It must answer in well under a second (aggregator timeout) and fit one screen.
 7. **Rewards (dimension 2)**: a first USSD transfer could count as "first digital payment". Bridge `ussd.hooks.subscribe(...)` to `rewards` in the gateway, or let the Fineract event pipeline do it once transfers are real (better: one source of events).
 
-## 4. Wiring in the api-gateway
+## 4. Wiring in the api_gateway
 
 ```python
 import access, ussd
@@ -96,7 +96,7 @@ access.hooks.wire()                          # language from dimension 4, USSD s
 #               app.dependency_overrides[access.auth.get_current_user_id] = gateway_user
 ```
 
-`backend/ussd` sits outside `product-services/`: the gateway needs both `prototype/backend` and `prototype/backend/product-services` on `sys.path` (the tests' `conftest.py` does the same).
+`backend/ussd` sits outside `product_services/`: the gateway needs both `prototype/backend` and `prototype/backend/product_services` on `sys.path` (the tests' `conftest.py` does the same).
 
 ## 5. Environment variables (all in `.env.example`)
 
@@ -140,8 +140,8 @@ Do this right after the merge and again before the demo. A leftover stand-in sho
 | Delete or replace | When |
 |---|---|
 | `prototype/backend/ussd/spike/` and `prototype/backend/ussd/IMPLEMENTATION_SPEC.md` | **As soon as the point 1 owner has checked the module** (the module replaces both; the spike's ntfy topic file is git-ignored, delete it locally too) |
-| `prototype/backend/ussd/dev_app.py` | When the api-gateway mounts `ussd.router` |
-| `SimulatedLedger` in `ussd/ledger.py` (and the `SIM-ACC-*` accounts in `seed.py`) | When `mifos-integration` provides the Fineract adapter (decision 1). Then remove "simulation" only from what became real; the network stays simulated |
+| `prototype/backend/ussd/dev_app.py` | When the api_gateway mounts `ussd.router` |
+| `SimulatedLedger` in `ussd/ledger.py` (and the `SIM-ACC-*` accounts in `seed.py`) | When `mifos_integration` provides the Fineract adapter (decision 1). Then remove "simulation" only from what became real; the network stays simulated |
 | Duplicated helpers (`auth.py`, `db.py`, `config.py` dev-token parsing in `ussd/` and `access/`) | When the team agrees on a shared module in the gateway |
 | `ussd.seed_demo` call | Keep only behind `FINFORALL_ENV=dev`, never in a real run |
 | `/ussd-simulator` | Keep for the demo (it is the USSD simulator of CLAUDE.md), dev only, clearly labelled |

@@ -19,7 +19,7 @@ yet.
    `prototype/docs/superpowers/specs/2026-12-05-autonomy-season-lab-design.md` on branch
    `claude/autonomy-content-vision-0a5ac0`.)
 3. The previous handoff for the existing module: `prototype/docs/autonomy-handoff.md` and
-   `prototype/backend/product-services/autonomy/README.md`, both on branch
+   `prototype/backend/product_services/autonomy/README.md`, both on branch
    `claude/financial-education-autonomy-786f26`.
 
 ## 2. Why this work exists (one paragraph)
@@ -52,14 +52,14 @@ it unless the user asks.
 - Run tests (from `prototype/`):
   `C:/Users/sahra/OneDrive/Bureau/FIN4ALL/Finance_4ALL/.claude/worktrees/financial-education-autonomy-3d36f1/prototype/.venv-autonomy/Scripts/python -m pytest tests/product/autonomy -q -p no:warnings`
   (the venv only exists in the `3d36f1` worktree; reuse it by absolute path or create one from
-  `backend/product-services/autonomy/requirements.txt`).
+  `backend/product_services/autonomy/requirements.txt`).
 - Demo: `.claude/launch.json` (untracked) in the `786f26` worktree runs `autonomy.dev_app:app` on **port 8006**
   with dev tokens `demo-baya:baya, demo-amine:amine, demo-nour:nour` and SQLite
   `prototype/autonomy_demo_complete.db`. Open `http://localhost:8006/autonomy-demo/`.
 - `prototype/.env` (git-ignored) holds 7 Groq keys, but they belong to ~2 accounts: about one or two live mentor
   turns per minute, then labelled template fallbacks. Do not rely on the live mentor for tests.
 
-### Module map (`prototype/backend/product-services/autonomy/`) and what this work touches
+### Module map (`prototype/backend/product_services/autonomy/`) and what this work touches
 
 | File | Today | Change for Season |
 |---|---|---|

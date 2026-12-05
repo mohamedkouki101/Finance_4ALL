@@ -1,5 +1,5 @@
 -- FinALL · Dimension 4 (Quality & security): notifications, spending thresholds, security engine, audit
--- Owner module: backend/product-services/notifications (must match notifications/models.py)
+-- Owner module: backend/product_services/notifications (must match notifications/models.py)
 -- Derived/app data only. No balances, no ledger copy: Fineract stays the source of truth.
 -- Timestamps are UTC stored WITHOUT time zone. Amounts are integer millimes (1 DT = 1000).
 -- Device ids / regions are stored ONLY as salted SHA-256 hashes, and only with user consent.

@@ -29,7 +29,7 @@ evidence: what the learner knows, what they decide in simulations, and how indep
 ### New files (cannot conflict)
 | Path | What |
 |---|---|
-| `prototype/backend/product-services/autonomy/` | The whole module: `router.py` (all routes under `/api/v1/autonomy`), `seasons.py`, `predictions.py`, `mistakes.py`, `growth.py`, `lab.py`, `learning.py`, `assessment.py`, `progression.py`, `evidence.py`, `recommendations.py`, `journey.py`, `report.py`, `nudges.py`, `goals.py`, `consent.py`, `context.py` (provider seams C2/C3/C4), `privacy.py`, `simulation/` (7 pure engines incl. `season`), `spending/` (categories, insights, debrief), `wallet/` (synthetic source), `agent/` (LangGraph mentor, tools, guards, Derja), `content/*.json` (FR/AR), `web/` (demo UI), `dev_app.py`, `README.md`, `requirements.txt` |
+| `prototype/backend/product_services/autonomy/` | The whole module: `router.py` (all routes under `/api/v1/autonomy`), `seasons.py`, `predictions.py`, `mistakes.py`, `growth.py`, `lab.py`, `learning.py`, `assessment.py`, `progression.py`, `evidence.py`, `recommendations.py`, `journey.py`, `report.py`, `nudges.py`, `goals.py`, `consent.py`, `context.py` (provider seams C2/C3/C4), `privacy.py`, `simulation/` (7 pure engines incl. `season`), `spending/` (categories, insights, debrief), `wallet/` (synthetic source), `agent/` (LangGraph mentor, tools, guards, Derja), `content/*.json` (FR/AR), `web/` (demo UI), `dev_app.py`, `README.md`, `requirements.txt` |
 | `prototype/tests/product/autonomy/` | 527 offline tests + 5 opt-in live Groq tests (`AUTONOMY_LIVE=1`) |
 | `prototype/database/migrations/aut_001_autonomy.sql`, `aut_002_autonomy_complete.sql`, `aut_003_season.sql` | PostgreSQL tables, all prefixed `aut_`. **Run in order.** `aut_003` also renames stored dimension ids and expires next steps that point at removed content |
 | `prototype/docs/merge-dimensions-5-6.md` (this file), `autonomy-*.md`, `derja-eval-groq.md` | Design, plans, handoffs (`autonomy-season-handoff.md` is the latest) |
@@ -41,7 +41,7 @@ evidence: what the learner knows, what they decide in simulations, and how indep
 | `prototype/.env.example` | Header + shared block + `# --- Dimensions 5-6: AUTONOMY ---` block | **Conflicts with `main`** (verified, 2 hunks). Hunk 1 (header): keep `main`'s. Hunk 2: keep **both** (`main`'s Fineract + dimension 4 blocks, then our AUTONOMY block). One copy of `FINFORALL_ENV` / `DATABASE_URL` |
 | `prototype/docs/api-contracts.md` | Conventions paragraph + section "Dimensions 5-6: AUTONOMY" | **Conflicts with `main`** (verified, 1 hunk). Keep **both** sides: `main`'s conventions and dimension 4 section, then ours |
 
-Nothing else changed: no `main.py`, no `mifos-integration/`, no `CLAUDE.md`, no other team's folder.
+Nothing else changed: no `main.py`, no `mifos_integration/`, no `CLAUDE.md`, no other team's folder.
 
 ## 2. Merge commands
 
@@ -76,11 +76,11 @@ dimension's block or section, one shared header.
 
 ## 4. Wiring after the merge
 
-### a) API gateway (`backend/api-gateway/app/main.py`)
+### a) API gateway (`backend/api_gateway/app/main.py`)
 ```python
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "product-services"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "product_services"))
 
 import autonomy, notifications
 autonomy.configure()                       # DATABASE_URL, or pass the shared SQLAlchemy engine
@@ -89,7 +89,7 @@ autonomy.context.set_provider("c2", notifications.get_user_language)   # decisio
 ```
 - Auth: the gateway middleware sets `request.state.user_id` (same as dimension 4). Dev tokens only work with `FINFORALL_ENV=dev`.
 - The mentor needs `langgraph`, `langchain-core`, `langchain-groq` (pinned in `autonomy/requirements.txt`). They are imported lazily, so the rest of the module works without them.
-- Demo page: mount `autonomy/web` as in `dev_app.py`, or run `python -m uvicorn autonomy.dev_app:app --port 8006` from `prototype/backend/product-services`. Keep `.js` served as `text/javascript` (a Windows MIME issue is handled in `dev_app`).
+- Demo page: mount `autonomy/web` as in `dev_app.py`, or run `python -m uvicorn autonomy.dev_app:app --port 8006` from `prototype/backend/product_services`. Keep `.js` served as `text/javascript` (a Windows MIME issue is handled in `dev_app`).
 
 ### b) Database
 PostgreSQL: run `aut_001_autonomy.sql`, then `aut_002_autonomy_complete.sql`, then `aut_003_season.sql`, once.
@@ -99,7 +99,7 @@ recreated (old dimension ids).
 ### c) Hooks with other dimensions
 - Dimension 4: language (C2) above; `notify_user` (C5) only after decision 3.
 - The mentor can explain dimension 4's security alerts through `GET /api/v1/security/alerts` (not wired: a later step).
-- Wallet data: `autonomy/wallet` is synthetic (`AUTONOMY_WALLET_SOURCE=synthetic`). A real source implements `WalletSource` through `mifos-integration/` (the Fineract adapter). Never read Fineract's DB.
+- Wallet data: `autonomy/wallet` is synthetic (`AUTONOMY_WALLET_SOURCE=synthetic`). A real source implements `WalletSource` through `mifos_integration/` (the Fineract adapter). Never read Fineract's DB.
 
 ## 5. Env vars (`prototype/.env.example`, AUTONOMY block)
 

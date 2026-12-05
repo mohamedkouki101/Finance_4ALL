@@ -9,7 +9,7 @@ resolved by the backend (never from the client), `Idempotency-Key` header on ret
 
 ## Dimension 4: Quality & security (notifications, spending thresholds, security engine)
 
-Owner module: `backend/product-services/notifications`. Full details are in its README.
+Owner module: `backend/product_services/notifications`. Full details are in its README.
 
 | Method | Path | Status | Auth |
 |---|---|---|---|
@@ -72,7 +72,7 @@ The response is `202 {"event_id", "status": "processed|duplicate|failed|error", 
 
 ## Dimension 2: Usage (protected purchase, rewards, payment reminders)
 
-Owner modules: `backend/product-services/escrow` and `backend/product-services/rewards`. Full details are in their READMEs.
+Owner modules: `backend/product_services/escrow` and `backend/product_services/rewards`. Full details are in their READMEs.
 
 | Method | Path | Status | Auth |
 |---|---|---|---|
@@ -114,11 +114,11 @@ The response is `{event_id, status: processed|duplicate|not_eligible|disabled|er
 
 ## Dimension 1: Access (USSD channel, access preferences)
 
-Owner modules: `backend/ussd` (USSD, **simulated**: no telecom operator) and `backend/product-services/access`. Full details are in their READMEs.
+Owner modules: `backend/ussd` (USSD, **simulated**: no telecom operator) and `backend/product_services/access`. Full details are in their READMEs.
 
 | Method | Path | Status | Auth |
 |---|---|---|---|
-| POST | `/ussd` (form: `sessionId, serviceCode, phoneNumber, text`) → `text/plain` `CON …` / `END …` | **simulated** network; ledger **simulated** until `mifos-integration` exists | `X-USSD-Gateway-Token` (the caller is the aggregator; the user is the network-provided `phoneNumber`) |
+| POST | `/ussd` (form: `sessionId, serviceCode, phoneNumber, text`) → `text/plain` `CON …` / `END …` | **simulated** network; ledger **simulated** until `mifos_integration` exists | `X-USSD-Gateway-Token` (the caller is the aggregator; the user is the network-provided `phoneNumber`) |
 | POST | `/ussd/enrollments` `{phone, display_name}` | functional (activation on the phone, simulated channel) | user |
 | GET / DELETE | `/ussd/me` | functional | user (own link only) |
 | PUT | `/ussd/me/transfers-block` `{blocked}` | functional | user |
@@ -141,7 +141,7 @@ A screen is at most 182 characters in GSM-7, 80 when the text needs UCS-2 (Arabi
 
 ## Dimensions 5-6: AUTONOMY (financial education + autonomy)
 
-Module `backend/product-services/autonomy`, prefix `/api/v1/autonomy`. All routes require auth (401
+Module `backend/product_services/autonomy`, prefix `/api/v1/autonomy`. All routes require auth (401
 otherwise). Another user's resource id → **404 `not_found`**. Request bodies reject unknown fields (422).
 
 Wallet data (`/money/*`, debrief, goal suggestion, wallet-aware recommendations, mentor money tools) comes from
@@ -206,7 +206,7 @@ Full text: the teammate contracts doc (C1–C7). AUTONOMY works without any of t
 | C2 | user profile | `profile.get_user_language(user_id) -> "fr"\|"ar"\|None` | `fr`, user picks in `/me` |
 | C3 | spending tracker | `spending_tracker.get_spending_summary(user_id, period) -> dict` (aggregates only, `completeness`) behind consent + `AUTONOMY_ENABLE_CONTEXT_C3` | AUTONOMY now ships its own `/money/*` on the synthetic wallet source; C3 stays off |
 | C4 | savings goals | `savings_goals.list_savings_goals(user_id) -> [{goal_id, target_amount, saved_amount, as_of, source}]` behind consent + `AUTONOMY_ENABLE_CONTEXT_C4` | served by AUTONOMY's own `/goals` (default provider `goals.context_provider`, on); null stays null, never 0; > 35 days → `stale` |
-| Wallet | ledger owner (Fineract adapter) | a `WalletSource.transactions(user_id, start, end)` implementation through `backend/mifos-integration` | `AUTONOMY_WALLET_SOURCE=synthetic`; `fineract` raises `NotImplementedError` (**planned**) |
+| Wallet | ledger owner (Fineract adapter) | a `WalletSource.transactions(user_id, start, end)` implementation through `backend/mifos_integration` | `AUTONOMY_WALLET_SOURCE=synthetic`; `fineract` raises `NotImplementedError` (**planned**) |
 | C5, C6 | see contracts doc | not called by AUTONOMY code in this branch | n/a |
 | C7 | shared LLM client | AUTONOMY ships its own (`agent/service.get_chat_model`, Groq, key pool); offered to the Copilot owner | n/a |
 

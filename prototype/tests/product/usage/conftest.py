@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-PRODUCT_SERVICES = Path(__file__).resolve().parents[3] / "backend" / "product-services"
+PRODUCT_SERVICES = Path(__file__).resolve().parents[3] / "backend" / "product_services"
 sys.path.insert(0, str(PRODUCT_SERVICES))
 
 USAGE_INTERNAL = "test-usage-internal"

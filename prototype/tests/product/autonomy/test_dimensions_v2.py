@@ -32,7 +32,7 @@ def test_content_uses_only_new_ids():
 
 
 def test_ui_labels_use_new_ids():
-    core = (Path(__file__).resolve().parents[3] / "backend" / "product-services" / "autonomy" / "web" / "js"
+    core = (Path(__file__).resolve().parents[3] / "backend" / "product_services" / "autonomy" / "web" / "js"
             / "core.js").read_text(encoding="utf-8")
     assert all(d in core for d in NEW)
     assert not any(re.search(r"(?<![\w])" + d + ":", core) for d in OLD)

@@ -10,7 +10,7 @@ import pytest
 # Never let dev_app pull real keys from prototype/.env into the test process.
 os.environ["AUTONOMY_SKIP_DOTENV"] = "1"
 
-PRODUCT_SERVICES = Path(__file__).resolve().parents[3] / "backend" / "product-services"
+PRODUCT_SERVICES = Path(__file__).resolve().parents[3] / "backend" / "product_services"
 sys.path.insert(0, str(PRODUCT_SERVICES))
 
 

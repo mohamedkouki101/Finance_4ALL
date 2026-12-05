@@ -59,7 +59,7 @@ def test_mentor_on_a_played_month_does_not_mark_the_next(client, baya_headers):
 def test_ui_sends_the_month_it_shows():
     from pathlib import Path
 
-    web = Path(__file__).resolve().parents[3] / "backend" / "product-services" / "autonomy" / "web" / "js"
+    web = Path(__file__).resolve().parents[3] / "backend" / "product_services" / "autonomy" / "web" / "js"
     assert "season_month" in (web / "mentor.js").read_text(encoding="utf-8")
     assert "shownMonth" in (web / "season.js").read_text(encoding="utf-8")
 
@@ -69,7 +69,7 @@ def test_lab_ui_asks_scenario_prediction_before_preview():
     import re
     from pathlib import Path
 
-    web = Path(__file__).resolve().parents[3] / "backend" / "product-services" / "autonomy" / "web" / "js"
+    web = Path(__file__).resolve().parents[3] / "backend" / "product_services" / "autonomy" / "web" / "js"
     lab = (web / "lab.js").read_text(encoding="utf-8")
     assert "prediction_answer" in lab and "sim.prediction" in lab and "previewAfterPredict" in lab
     core = (web / "core.js").read_text(encoding="utf-8")

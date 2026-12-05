@@ -1,13 +1,13 @@
 """FinALL dimension 1 — Access: USSD channel (SIMULATED, no telecom operator).
 
-Public surface for the api-gateway::
+Public surface for the api_gateway::
 
     import ussd
     ussd.configure(); ussd.init_db()
     app.include_router(ussd.router)                 # POST /api/v1/ussd + /api/v1/ussd/* (app side)
     app.include_router(ussd.simulator_router)       # dev-only browser phone at /ussd-simulator
     ussd.hooks.wire_notifications()                 # receipts alerts through dimension 4, once merged
-    ussd.set_ledger(real_adapter)                   # when mifos-integration provides one
+    ussd.set_ledger(real_adapter)                   # when mifos_integration provides one
 
 See README.md in this folder for the contract.
 """

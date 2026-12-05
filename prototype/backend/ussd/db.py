@@ -1,6 +1,6 @@
 """Database wiring, local to this module so the branch merges without conflicts.
 
-At merge time the api-gateway can call ``configure(engine)`` with the shared engine.
+At merge time the api_gateway can call ``configure(engine)`` with the shared engine.
 All tables use the ``ussd_`` prefix and their own metadata, so ``init_db()`` only
 creates this module's tables. No balance is ever stored here (Fineract owns money).
 """

@@ -1,6 +1,6 @@
 """Ledger port for the USSD channel. Fineract is the source of truth for money.
 
-The real adapter belongs in ``backend/mifos-integration/`` (owned by the wallet-integration
+The real adapter belongs in ``backend/mifos_integration/`` (owned by the wallet-integration
 teammate). Plug it in with ``set_ledger(adapter)``; its endpoints must be checked against the
 running Fineract API, never invented. Until then ``SimulatedLedger`` stands in: synthetic
 accounts **in memory only** (nothing is written to the database), clearly labelled simulated.

@@ -1,4 +1,4 @@
-"""Standalone dev server for the USSD channel, until the api-gateway exists. Delete it after
+"""Standalone dev server for the USSD channel, until the api_gateway exists. Delete it after
 the merge once the gateway mounts ``ussd.router`` (see merge-dimension-1.md §9).
 
 From ``prototype/backend``::
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "product-services"))  # notifications, if merged
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "product_services"))  # notifications, if merged
 
 import ussd  # noqa: E402
 
