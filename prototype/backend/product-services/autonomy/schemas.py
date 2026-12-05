@@ -122,3 +122,8 @@ class SelfReportIn(Strict):
     set_aside: bool
     checked_offer: bool
     week_of: date | None = None  # any day of the week the check-in is about; default this week
+
+
+class SeasonMonthIn(Strict):
+    option_id: str = Field(min_length=1, max_length=64)
+    set_aside: str | int = Field(description="decimal DT, e.g. \"50.000\"")

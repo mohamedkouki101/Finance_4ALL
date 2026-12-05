@@ -16,13 +16,14 @@ from . import learning as learning_svc
 from . import nudges as nudges_svc
 from . import recommendations as reco_svc
 from . import report as report_svc
+from . import seasons as season_svc
 from .auth import get_current_user_id
 from .content import load_content
 from .db import get_session
 from .errors import api_error
 from .progression import current_stages, get_progress
 from .schemas import (AnswersIn, AssessmentStart, ConsentIn, ConsentOut, MentorChatIn, ProfileOut, ProfileUpdate,
-                      CategoryCorrection, GoalEntryIn, GoalIn, GoalUpdate, LabCompare, LabPreview, RecommendationAction, SelfReportIn, SimulationStart, SimulationSubmit)
+                      CategoryCorrection, GoalEntryIn, GoalIn, GoalUpdate, LabCompare, LabPreview, RecommendationAction, SeasonMonthIn, SelfReportIn, SimulationStart, SimulationSubmit)
 from .simulation import service as sim_svc
 from .spending import service as spending_svc
 
@@ -285,3 +286,34 @@ def self_report_upsert(body: SelfReportIn, key: str | None = IdempotencyKey, use
     # An upsert per ISO week: replaying the same body is naturally idempotent; the key is accepted for clients
     # that always send one.
     return report_svc.upsert_self_report(session, user_id, body.model_dump(exclude={"week_of"}), body.week_of)
+
+
+# --- Seasons (fictional 12-month story games in the Lab) -----------------------------------------
+@router.get("/seasons")
+def seasons_list(user_id: str = UserId) -> list[dict]:
+    return season_svc.list_seasons()
+
+
+@router.post("/seasons/{season_id}/runs", status_code=201)
+def season_start(season_id: str, response: Response, key: str | None = IdempotencyKey, user_id: str = UserId,
+                 session: Session = Db) -> dict:
+    run, created = season_svc.start_run(session, user_id, season_id, key)
+    if not created:
+        response.status_code = 200
+    return season_svc.run_view(session, run)
+
+
+@router.get("/season-runs/{run_id}")
+def season_run(run_id: str, user_id: str = UserId, session: Session = Db) -> dict:
+    return season_svc.run_view(session, season_svc.get_run(session, user_id, run_id))
+
+
+@router.post("/season-runs/{run_id}/months/{month}")
+def season_play(run_id: str, month: int, body: SeasonMonthIn, key: str | None = IdempotencyKey,
+                user_id: str = UserId, session: Session = Db) -> dict:
+    return season_svc.play_month(session, user_id, run_id, month, body.option_id, body.set_aside, key)
+
+
+@router.post("/season-runs/{run_id}/hint")
+def season_hint(run_id: str, user_id: str = UserId, session: Session = Db) -> dict:
+    return season_svc.request_hint(session, user_id, run_id)
