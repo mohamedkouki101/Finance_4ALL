@@ -114,3 +114,11 @@ class GoalUpdate(Strict):
 class GoalEntryIn(Strict):
     amount: str = Field(min_length=1, max_length=20)
     entered_on: date | None = None
+
+
+class SelfReportIn(Strict):
+    tracked_spending: bool
+    kept_budget: bool
+    set_aside: bool
+    checked_offer: bool
+    week_of: date | None = None  # any day of the week the check-in is about; default this week

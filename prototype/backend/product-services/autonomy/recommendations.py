@@ -1,8 +1,12 @@
-"""Rule-based next steps (reco-v1). Deterministic, explainable, never pushes credit or products.
+"""Rule-based next steps (reco-v2). Deterministic, explainable, never pushes credit or products.
 
 Rules, in priority order (max 3 open):
 1. no submitted assessment               -> take_baseline        (no_baseline)
 2. a concept missed >= 2x in last 10 answers -> lesson of concept (repeated_mistake)
+2b. with spending consent only (wallet data labelled simulated, aggregates only):
+   last full month outflow > 1.3x the month before   -> scenario monthly_budget     (spending_spike)
+   >= 2 of the last 3 months with a negative net      -> scenario unexpected_expense (no_buffer)
+   an active goal that misses its date at its pace    -> lesson saving_goals         (goal_off_track)
 3. per dimension, lowest latest % first:
    stage none     -> the dimension's lesson               (knowledge_gap)
    stage discover -> an unpassed practice scenario         (practice_next)
@@ -21,16 +25,19 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .assessment import next_form
+from .consent import has_consent
 from .content import Text, get_item, load_content
 from .errors import not_found
-from .models import DIMENSIONS, STAGE_RANK, Attempt, AttemptResponse, CapabilityEvidence, Recommendation, utcnow
+from .models import (DIMENSIONS, STAGE_RANK, Attempt, AttemptResponse, CapabilityEvidence, Recommendation, SavingsGoal,
+                     utcnow)
 from .progression import current_stages
 
-RULE_VERSION = "reco-v1"
+RULE_VERSION = "reco-v2"
 MAX_OPEN = 3
 DISMISS_COOLDOWN = timedelta(days=7)
 REASSESS_AFTER = timedelta(days=14)
 RECENT_RESPONSES = 10
+SPIKE_NUM, SPIKE_DEN = 13, 10  # last month > 1.3x the previous one
 
 REASONS: dict[str, Text] = {
     "no_baseline": Text(fr="Un court point de départ (10 questions) pour choisir vos prochaines étapes.",
@@ -44,6 +51,16 @@ REASONS: dict[str, Text] = {
     "ready_for_independent_challenge": Text(
         fr="Vous avez réussi plusieurs situations : essayez un défi nouveau, sans aide.",
         ar="نجحت في عدة وضعيات: جرّب تحديًا جديدًا بدون مساعدة."),
+    "spending_spike": Text(fr="Le mois dernier, vos dépenses ont nettement augmenté. Un exercice de budget peut vous "
+                              "aider à y voir clair, si vous le souhaitez.",
+                           ar="في الشهر الماضي ارتفعت مصاريفك بوضوح. تمرين ميزانية قد يساعدك على الفهم، إن أردت."),
+    "no_buffer": Text(fr="Plusieurs mois récents ont fini avec plus de sorties que d'entrées. Un exercice sur les "
+                         "dépenses imprévues peut aider à préparer une réserve.",
+                      ar="انتهت عدة أشهر مؤخرًا بمصاريف أكثر من المداخيل. تمرين عن المصاريف المفاجئة قد يساعد على "
+                         "تحضير احتياطي."),
+    "goal_off_track": Text(fr="Au rythme actuel, votre objectif d'épargne risque de dépasser sa date. Une courte "
+                              "leçon peut aider à ajuster le plan.",
+                           ar="بالنسق الحالي قد يتجاوز هدف ادخارك موعده. درس قصير قد يساعد على تعديل الخطة."),
     "reassess": Text(fr="Deux semaines sont passées : refaites le point pour voir votre évolution.",
                      ar="مرّ أسبوعان: أعد التقييم لترى تطورك."),
 }
@@ -62,6 +79,26 @@ def _assessments(session: Session, user_id: str) -> list[Attempt]:
     return list(session.scalars(select(Attempt).where(
         Attempt.user_id == user_id, Attempt.kind == "assessment", Attempt.status == "submitted",
     ).order_by(Attempt.submitted_at)))
+
+
+def _wallet_signals(session: Session, user_id: str) -> list[tuple[str, str, str]]:
+    """(kind, target, reason) from the user's own wallet and goals. Needs the spending consent."""
+    from . import goals
+    from .spending import service as spending
+
+    if not has_consent(session, user_id, spending.SPENDING_SCOPE):
+        return []
+    out = []
+    flows = {f["offset"]: f for f in spending.monthly_flows(session, user_id, 3)}
+    last, prev = flows.get(1), flows.get(2)
+    if last and prev and prev["outflow"] > 0 and last["outflow"] * SPIKE_DEN > prev["outflow"] * SPIKE_NUM:
+        out.append(("scenario", "monthly_budget", "spending_spike"))
+    if sum(1 for f in flows.values() if f["net"] < 0) >= 2:
+        out.append(("scenario", "unexpected_expense", "no_buffer"))
+    active = session.scalars(select(SavingsGoal).where(SavingsGoal.user_id == user_id, SavingsGoal.status == "active"))
+    if any(goals.off_track(session, g) for g in active):
+        out.append(("lesson", "saving_goals", "goal_off_track"))
+    return out
 
 
 def _candidates(session: Session, user_id: str, now: datetime) -> list[dict]:
@@ -86,6 +123,9 @@ def _candidates(session: Session, user_id: str, now: datetime) -> list[dict]:
             ids = [r.id for r in recent if r.concept_id == concept and r.correct is False]
             item = get_item(next(r.item_id for r in recent if r.concept_id == concept))
             add("lesson", item.lesson_id, "repeated_mistake", item.dimension, ids)
+
+    for kind, target, reason in _wallet_signals(session, user_id):
+        add(kind, target, reason)
 
     stages = current_stages(session, user_id)
     latest = (assessments[-1].result or {}).get("by_dimension", {}) if assessments else {}

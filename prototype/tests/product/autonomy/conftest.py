@@ -17,7 +17,7 @@ sys.path.insert(0, str(PRODUCT_SERVICES))
 @pytest.fixture(autouse=True)
 def aut_env(tmp_path, monkeypatch):
     monkeypatch.setenv("FINFORALL_ENV", "dev")
-    monkeypatch.setenv("AUTONOMY_DEV_TOKENS", "tok-baya:baya,tok-amine:amine")
+    monkeypatch.setenv("AUTONOMY_DEV_TOKENS", "tok-baya:baya,tok-amine:amine,tok-nour:nour")
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.delenv("GROQ_API_KEYS", raising=False)
     from autonomy import config, db

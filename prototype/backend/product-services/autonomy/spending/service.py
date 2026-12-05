@@ -151,3 +151,21 @@ def monthly_nets_from(txns: list[Txn], ref: date, months: int = 6) -> list[int]:
 def monthly_nets(session: Session, user_id: str, months: int = 6) -> list[int]:
     ref = today()
     return monthly_nets_from(history(user_id, ref), ref, months)
+
+
+def monthly_flows(session: Session, user_id: str, months: int = 3) -> list[dict]:
+    """Completed inflow/outflow/net of each of the last ``months`` full calendar months that have data, oldest
+    first. Refunds and reversals offset outflow (same rule as the summaries). ``offset`` 1 = last full month."""
+    from .insights import _flows
+
+    ref = today()
+    txns = history(user_id, ref)
+    out = []
+    for offset in range(months, 0, -1):
+        start, end = period_bounds("month", offset, ref)
+        rows = [(t, {"category": ""}) for t in txns if start <= t.booked_on <= end and t.status == "completed"]
+        if rows:
+            inflow, outflow, _ = _flows(rows)
+            out.append({"offset": offset, "start": start, "inflow": inflow, "outflow": outflow,
+                        "net": inflow - outflow})
+    return out

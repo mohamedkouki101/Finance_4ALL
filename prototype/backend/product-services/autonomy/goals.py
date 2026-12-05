@@ -109,6 +109,24 @@ def goal_view(session: Session, goal: SavingsGoal, monthly_plan: int | None = No
     }
 
 
+def off_track(session: Session, goal: SavingsGoal, today: date | None = None) -> bool | None:
+    """At the pace set aside so far (saved / months since the goal was created, at least 1), will the goal miss
+    its target date? None when it cannot be judged: no date, nothing entered yet, or not active."""
+    today = today or date.today()
+    entries = _entries(session, goal.id)
+    if goal.status != "active" or goal.target_date is None or not entries:
+        return None
+    saved = sum(e.amount for e in entries)
+    remaining = goal.target - saved
+    if remaining <= 0:
+        return False
+    rate = saved // max(1, _months_between(goal.created_at.date(), today))
+    if rate <= 0:
+        return True
+    months_needed = -(-remaining // rate)
+    return months_needed > _months_between(today, goal.target_date)
+
+
 def list_goals(session: Session, user_id: str) -> list[dict]:
     goals = session.scalars(select(SavingsGoal).where(SavingsGoal.user_id == user_id)
                             .order_by(SavingsGoal.created_at))

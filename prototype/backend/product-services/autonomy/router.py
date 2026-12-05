@@ -10,17 +10,19 @@ from sqlalchemy.orm import Session
 from . import assessment as assessment_svc
 from . import consent as consent_svc
 from . import goals as goals_svc
+from . import journey as journey_svc
 from . import lab as lab_svc
 from . import learning as learning_svc
 from . import nudges as nudges_svc
 from . import recommendations as reco_svc
+from . import report as report_svc
 from .auth import get_current_user_id
 from .content import load_content
 from .db import get_session
 from .errors import api_error
 from .progression import current_stages, get_progress
 from .schemas import (AnswersIn, AssessmentStart, ConsentIn, ConsentOut, MentorChatIn, ProfileOut, ProfileUpdate,
-                      CategoryCorrection, GoalEntryIn, GoalIn, GoalUpdate, LabCompare, LabPreview, RecommendationAction, SimulationStart, SimulationSubmit)
+                      CategoryCorrection, GoalEntryIn, GoalIn, GoalUpdate, LabCompare, LabPreview, RecommendationAction, SelfReportIn, SimulationStart, SimulationSubmit)
 from .simulation import service as sim_svc
 from .spending import service as spending_svc
 
@@ -259,3 +261,27 @@ def nudges_list(user_id: str = UserId, session: Session = Db) -> list[dict]:
 @router.post("/nudges/{key}/dismiss")
 def nudges_dismiss(key: str, user_id: str = UserId, session: Session = Db) -> dict:
     return nudges_svc.dismiss(session, user_id, key)
+
+
+# --- Report, journey and weekly self-reports ------------------------------------------------------
+@router.get("/report")
+def report(user_id: str = UserId, session: Session = Db) -> dict:
+    return report_svc.build_report(session, user_id)
+
+
+@router.get("/journey")
+def journey(user_id: str = UserId, session: Session = Db) -> dict:
+    return journey_svc.build_journey(session, user_id)
+
+
+@router.get("/self-reports")
+def self_reports(user_id: str = UserId, session: Session = Db) -> list[dict]:
+    return report_svc.list_self_reports(session, user_id)
+
+
+@router.post("/self-reports")
+def self_report_upsert(body: SelfReportIn, key: str | None = IdempotencyKey, user_id: str = UserId,
+                       session: Session = Db) -> dict:
+    # An upsert per ISO week: replaying the same body is naturally idempotent; the key is accepted for clients
+    # that always send one.
+    return report_svc.upsert_self_report(session, user_id, body.model_dump(exclude={"week_of"}), body.week_of)
