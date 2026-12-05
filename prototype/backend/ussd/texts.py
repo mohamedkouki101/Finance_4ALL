@@ -121,6 +121,52 @@ KINDS = {
 }
 CREDIT_KINDS = {"deposit", "transfer_in"}
 
+# Security notices sent through dimension 4 (app notification + the user's simulated push/SMS).
+# Never an amount, a PIN or a full phone number. Calm wording: what happened, what to do if it wasn't you.
+NOTICES: dict[str, dict[str, tuple[str, str]]] = {
+    "fr": {
+        "pin_locked": ("Code PIN USSD bloqué",
+                       "3 PIN incorrects ont été saisis sur votre numéro {phone}. L'accès USSD est bloqué "
+                       "{minutes} min. Si ce n'était pas vous, bloquez vos envois dans l'application."),
+        "transfers_blocked": ("Envois USSD bloqués",
+                              "Vos envois par USSD sont bloqués. Pour les débloquer: menu 5 avec votre PIN, "
+                              "ou l'application."),
+        "transfers_unblocked": ("Envois USSD débloqués",
+                                "Vos envois par USSD sont de nouveau possibles. Si ce n'était pas vous, "
+                                "bloquez-les dans l'application et changez votre PIN."),
+        "pin_changed": ("Code PIN USSD modifié",
+                        "Votre PIN USSD vient d'être modifié. Si ce n'était pas vous, bloquez vos envois "
+                        "dans l'application."),
+        "activated": ("USSD activé",
+                      "Le numéro {phone} peut maintenant utiliser le service USSD (simulation). "
+                      "Si ce n'était pas vous, retirez-le dans l'application."),
+        "activation_failed": ("Activation USSD annulée",
+                              "3 codes incorrects ont été saisis pour le numéro {phone}. Recommencez depuis "
+                              "l'application si vous le souhaitez."),
+    },
+    "ar": {
+        "pin_locked": ("تم قفل الرمز السري لـ USSD",
+                       "تم إدخال 3 رموز خاطئة على رقمك {phone}. الدخول عبر USSD مقفل {minutes} دقيقة. "
+                       "إذا لم تكن أنت، اقفل الإرسال من التطبيق."),
+        "transfers_blocked": ("تم قفل الإرسال عبر USSD",
+                              "الإرسال عبر USSD مقفل. لإلغاء القفل: القائمة 5 مع رمزك السري أو التطبيق."),
+        "transfers_unblocked": ("تم إلغاء قفل الإرسال عبر USSD",
+                                "يمكنك الإرسال عبر USSD من جديد. إذا لم تكن أنت، اقفله من التطبيق وغير رمزك السري."),
+        "pin_changed": ("تم تغيير الرمز السري لـ USSD",
+                        "تم تغيير رمزك السري لـ USSD. إذا لم تكن أنت، اقفل الإرسال من التطبيق."),
+        "activated": ("تم تفعيل USSD",
+                      "يمكن للرقم {phone} الآن استعمال خدمة USSD (محاكاة). إذا لم تكن أنت، احذفه من التطبيق."),
+        "activation_failed": ("تم إلغاء تفعيل USSD",
+                              "تم إدخال 3 رموز خاطئة للرقم {phone}. يمكنك إعادة المحاولة من التطبيق."),
+    },
+}
+
+
+def notice(lang: str, action: str, **params: object) -> tuple[str, str]:
+    title, body = (NOTICES.get(lang) or NOTICES["fr"])[action]
+    return title, body.format(**params)
+
+
 # Shown before the user's language is known (unknown number): both languages, still within 80.
 UNKNOWN_NUMBER = "Numéro non inscrit.\nرقم غير مسجل."
 

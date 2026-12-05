@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import math
+import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
@@ -37,6 +38,27 @@ def audit(session: Session, link: PhoneLink | None, action: str, phone: str, **d
 
 def resolve_language(link: PhoneLink) -> str:
     return link.language or hooks.app_language(link.user_id) or "fr"
+
+
+NOTICE_ACTIONS = {"pin_locked", "transfers_blocked", "transfers_unblocked", "pin_changed", "activated",
+                  "activation_failed"}
+
+
+def queue_notice(session: Session, link: PhoneLink, action: str, **params: object) -> None:
+    """Security notice sent through dimension 4 once the change is committed (never before)."""
+    session.info.setdefault("ussd_notices", []).append(
+        (link.user_id, resolve_language(link), action, mask_phone(link.phone_e164), params))
+
+
+def flush_notices(session: Session) -> None:
+    for user_id, lang, action, phone, params in session.info.pop("ussd_notices", []):
+        title, body = texts.notice(lang, action, phone=phone, **params)
+        hooks.security_notice(user_id, title, body, f"ussd:{action}:{uuid.uuid4().hex}",
+                              {"action": action, "channel": "ussd", "simulated": True})
+
+
+def drop_notices(session: Session) -> None:
+    session.info.pop("ussd_notices", None)
 
 
 def sent_today(session: Session, user_id: str, now: datetime) -> int:
@@ -93,6 +115,7 @@ class _MenuPorts:
                 link.failed_pin_attempts, left, verdict = 0, 0, "locked"
                 link.locked_until = naive(self.now + timedelta(minutes=self._s.lockout_minutes))
                 audit(self.session, link, "pin_locked", link.phone_e164, minutes=self._s.lockout_minutes)
+                queue_notice(self.session, link, "pin_locked", minutes=self._s.lockout_minutes)
         self.session.add(StepCheck(session_id=self.session_id, position=position, kind="pin",
                                    verdict=verdict, attempts_left=left))
         self.session.flush()
@@ -169,18 +192,21 @@ class _MenuPorts:
             return None
 
     def set_language(self, lang: str) -> None:
-        self.link.language = lang
+        # One language for app, alerts and USSD when dimension 4 can store it; else a USSD-only choice.
+        self.link.language = None if hooks.save_app_language(self.link.user_id, lang) else lang
 
     def set_transfers_blocked(self, blocked: bool) -> None:
         if self.link.transfers_blocked != blocked:
             self.link.transfers_blocked = blocked
-            audit(self.session, self.link, "transfers_blocked" if blocked else "transfers_unblocked",
-                  self.link.phone_e164, via="ussd")
+            action = "transfers_blocked" if blocked else "transfers_unblocked"
+            audit(self.session, self.link, action, self.link.phone_e164, via="ussd")
+            queue_notice(self.session, self.link, action)
 
     def change_pin(self, new_pin: str) -> None:
         salt = pin.new_salt()
         self.link.pin_salt, self.link.pin_hash = salt, pin.hash_pin(new_pin, salt)
         audit(self.session, self.link, "pin_changed", self.link.phone_e164, via="ussd")
+        queue_notice(self.session, self.link, "pin_changed")
 
 
 @dataclass
@@ -214,6 +240,7 @@ class _ActivationPorts:
                 verdict, left = "failed", 0
                 link.activation_hash = link.activation_expires_at = None
                 audit(self.session, link, "activation_failed", link.phone_e164)
+                queue_notice(self.session, link, "activation_failed")
         self.session.add(StepCheck(session_id=self.session_id, position=position, kind="activation",
                                    verdict=verdict, attempts_left=left))
         self.session.flush()
@@ -229,6 +256,7 @@ class _ActivationPorts:
         link.activation_hash = link.activation_expires_at = None
         link.activation_attempts = 0
         audit(self.session, link, "activated", link.phone_e164)
+        queue_notice(self.session, link, "activated")
 
 
 # ------------------------------------------------------------------ USSD request
@@ -268,8 +296,10 @@ def handle_request(session: Session, *, session_id: str, phone: str, service_cod
         session.commit()
     except IntegrityError:  # two identical retries raced on the same step: let the next retry answer
         session.rollback()
+        drop_notices(session)
         log.warning("ussd concurrent retry session=%s", session_id[:8])
         screen = menu.end(texts.t(lang, "unavailable"))
+    flush_notices(session)
     for transfer in after:
         hooks.emit_transfer(transfer)
     log.info("ussd session=%s phone=%s steps=%d -> %s", session_id[:8], mask_phone(phone), len(parts), screen.kind)
@@ -331,8 +361,11 @@ def set_blocked_from_app(session: Session, user_id: str, blocked: bool) -> Phone
         return None
     if link.transfers_blocked != blocked:
         link.transfers_blocked = blocked
-        audit(session, link, "transfers_blocked" if blocked else "transfers_unblocked", link.phone_e164, via="app")
+        action = "transfers_blocked" if blocked else "transfers_unblocked"
+        audit(session, link, action, link.phone_e164, via="app")
+        queue_notice(session, link, action)
         session.commit()
+        flush_notices(session)
     return link
 
 

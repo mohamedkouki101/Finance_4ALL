@@ -8,6 +8,10 @@
 - ``set_daily_summary_provider(fn)``: ``fn(user_id, lang) -> str | None``, the daily debrief
   (dimension 5) once it exists. Must answer fast: USSD aggregators time out after a few seconds.
 - ``subscribe(fn)``: called with a ``UssdTransfer`` after each committed transfer (e.g. rewards).
+- ``set_language_writer(fn)``: ``fn(user_id, lang) -> bool`` saves a language chosen on USSD as the
+  app language (dimension 4 ``set_user_language``), so app, alerts and USSD use one language.
+- ``set_security_notifier(fn)``: ``fn(user_id, title, body, dedupe_key, data)`` sends a security notice
+  (dimension 4 ``notify_user`` type ``account_security``): PIN locked, transfers blocked, PIN changed...
 
 A failing hook is logged and never breaks the transfer.
 """
@@ -42,6 +46,8 @@ _listeners: list[Callable[[UssdTransfer], None]] = []
 _sink: Callable[[dict], None] | None = None
 _language: Callable[[str], str | None] | None = None
 _summary: Callable[[str, str], str | None] | None = None
+_lang_writer: Callable[[str, str], bool] | None = None
+_security: Callable[[str, str, str, str, dict], None] | None = None
 
 
 def subscribe(fn: Callable[[UssdTransfer], None]) -> None:
@@ -64,12 +70,44 @@ def set_daily_summary_provider(fn: Callable[[str, str], str | None] | None) -> N
     _summary = fn
 
 
+def set_language_writer(fn: Callable[[str, str], bool] | None) -> None:
+    global _lang_writer
+    _lang_writer = fn
+
+
+def set_security_notifier(fn: Callable[[str, str, str, str, dict], None] | None) -> None:
+    global _security
+    _security = fn
+
+
 def reset() -> None:
     """Tests only."""
     _listeners.clear()
     set_event_sink(None)
     set_language_provider(None)
     set_daily_summary_provider(None)
+    set_language_writer(None)
+    set_security_notifier(None)
+
+
+def save_app_language(user_id: str, lang: str) -> bool:
+    """True if the app language now follows the USSD choice."""
+    if _lang_writer is None:
+        return False
+    try:
+        return bool(_lang_writer(user_id, lang))
+    except Exception:  # noqa: BLE001
+        log.exception("language writer failed")
+        return False
+
+
+def security_notice(user_id: str, title: str, body: str, dedupe_key: str, data: dict) -> None:
+    if _security is None:
+        return
+    try:
+        _security(user_id, title, body, dedupe_key, data)
+    except Exception:  # noqa: BLE001
+        log.exception("ussd security notifier failed key=%s", dedupe_key)
 
 
 def app_language(user_id: str) -> str | None:
@@ -119,7 +157,11 @@ def emit_transfer(t: UssdTransfer) -> None:
 
 
 def wire_notifications() -> bool:
-    """Use dimension 4's notifications when available (after the merge). Returns True if wired."""
+    """Use dimension 4's notifications when available (after the merge). Returns True if wired.
+
+    The language writer and the security notices need dimension 4 v4.2 or later; with an older
+    version only the receipts alerts and the language reader are wired.
+    """
     try:
         from notifications import TransactionEvent, get_user_language, handle_transaction_event
     except ImportError:
@@ -130,4 +172,26 @@ def wire_notifications() -> bool:
 
     set_event_sink(_send)
     set_language_provider(get_user_language)
+
+    try:
+        from notifications import set_user_language
+    except ImportError:
+        pass
+    else:
+        set_language_writer(lambda user_id, lang: set_user_language(user_id, lang, via="ussd"))
+
+    try:
+        from typing import get_args
+
+        from notifications import UserNotification, notify_user
+        allowed = get_args(UserNotification.model_fields["type"].annotation)
+    except (ImportError, KeyError):
+        allowed = ()
+    if "account_security" in allowed:
+        def _notice(user_id: str, title: str, body: str, dedupe_key: str, data: dict) -> None:
+            notify_user(UserNotification(user_id=user_id, type="account_security", title=title[:120],
+                                         body=body[:500], dedupe_key=dedupe_key, data=data,
+                                         rule_version="ussd-v1", simulated=True))
+
+        set_security_notifier(_notice)
     return True

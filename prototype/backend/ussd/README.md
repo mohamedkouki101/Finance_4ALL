@@ -66,6 +66,7 @@ A phone that is not linked gets `END Numéro non inscrit.` in French and Arabic,
 | PIN after the confirmation | Amount and recipient's first name are confirmed before the PIN. Balance is checked only after the PIN |
 | Idempotent transfer | Key = sha256(session, phone, PIN-step position, recipient, amount). **The PIN is not in the key**, so a leaked key can't be brute-forced into a PIN. A retry gets the same receipt and no second transfer |
 | Self-block | Menu 5 or `PUT /ussd/me/transfers-block`. Blocking needs no PIN; unblocking does |
+| Security notices | PIN locked, transfers blocked/unblocked, PIN changed, USSD activated, activation cancelled → a FR/AR notice through dimension 4 (`account_security`, v4.2), sent only after the commit, once even on retries. No amount, PIN or full phone number |
 | Alerts never fail a transfer | Two `TransactionEvent`s (debit, credit, `source="ussd_simulator"`) after the commit; hook errors are logged only |
 | Caller auth | `X-USSD-Gateway-Token` (compare in constant time). App routes use the user id from auth, never from the body |
 | Screen length | 182 chars when GSM-7, 80 when UCS-2 (Arabic). Tests render every text and every flow in both languages |
@@ -78,7 +79,7 @@ import ussd
 ussd.configure(engine); ussd.init_db()
 app.include_router(ussd.router)
 app.include_router(ussd.simulator_router)          # dev-only browser phone (404 outside dev)
-ussd.hooks.wire_notifications()                    # receipts alerts + app language from dimension 4
+ussd.hooks.wire_notifications()                    # dimension 4: receipt alerts, app language (read + write), security notices
 ussd.hooks.set_daily_summary_provider(fn)          # dimension 5 debrief, when it exists (must answer fast)
 ussd.set_ledger(FineractLedger(...))               # when mifos-integration provides it (see ledger.py Protocol)
 if settings.env == "dev": ussd.seed_demo(session)  # synthetic personas only
@@ -92,7 +93,7 @@ The ledger adapter implements `account_for_user`, `get_balance`, `recent`, `tran
 - `USSD_PIN_PEPPER` instead of `USSD_PIN_SALT`: a single env secret is a pepper; each row has its own random salt.
 - Idempotency key without the PIN (the spec's `sha256(sessionId + text)` would contain it).
 - Demo PIN `1357`: `1234` is now refused as too weak for real users.
-- Language: chosen on USSD → stored on the phone link; otherwise the app language from dimension 4. Dimension 4 has no language setter yet, so USSD can't write the app language.
+- Language: with dimension 4 v4.2, a language chosen on USSD becomes the app language (`set_user_language`, via `ussd`), so app, alerts and USSD share it. With an older dimension 4 it is kept on the phone link only.
 - "Bilan du jour" shows today's totals from the ledger until dimension 5 provides the debrief (instead of "bientôt disponible").
 - Real push through ntfy.sh (spike) is not ported: it sends amounts and names to a public third-party server. Alerts go through dimension 4's simulated channels.
 

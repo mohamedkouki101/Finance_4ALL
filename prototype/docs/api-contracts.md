@@ -87,6 +87,6 @@ A screen is at most 182 characters in GSM-7, 80 when the text needs UCS-2 (Arabi
 
 **Receipt:** `{"reference": "FF-1001", "direction": "sent|received", "counterparty_label", "amount": "50.500", "currency": "TND", "created_at", "channel": "ussd", "ledger_txn_id", "ledger_kind": "simulated|fineract", "rule_version", "simulated"}`.
 
-**Events:** each final transfer emits two dimension 4 `TransactionEvent`s (`event_id` `ussd-FF-1001-debit` / `-credit`, `source: "ussd_simulator"`), through `notifications.handle_transaction_event` once wired.
+**Events:** each final transfer emits two dimension 4 `TransactionEvent`s (`event_id` `ussd-FF-1001-debit` / `-credit`, `source: "ussd_simulator"`), through `notifications.handle_transaction_event` once wired. Security events (PIN locked, transfers blocked/unblocked, PIN changed, activation) go to `notify_user(type="account_security")`, and a language chosen on USSD to `set_user_language(..., via="ussd")` (dimension 4 v4.2).
 
 **Profile:** `{"interface_mode", "guided_help", "lite_mode", "text_size", "high_contrast", "reduce_motion", "screen_reader_hints", "language", "language_source", "ussd": {"suggested", "status", "service_code", "simulated"}, "reasons": [{"code", "fr", "ar"}], "hints_used": {"save_data", "ect", "stored": false}, "rule_version"}`.
