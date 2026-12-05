@@ -26,7 +26,8 @@ Owner module: `backend/product-services/notifications`. Full details are in its 
 | DELETE | `/security/trusted-contacts/{id}` | functional (soft) | user (owner only) |
 | GET | `/security/trusted-contacts/alerts` | functional; SMS **simulated** | user |
 | GET | `/security/transactions/{txn_id}` | functional | user (owner only) |
-| POST | `/internal/transaction-events` | internal | `X-Internal-Token` |
+| GET | `/security/audit?page=1&page_size=20` | functional | user |
+| POST | `/internal/transaction-events` | internal | `X-Internal-Token` (+ `X-FinALL-Timestamp` / `X-FinALL-Signature` when `NOTIFICATIONS_WEBHOOK_SECRET` is set) |
 | POST | `/internal/notifications/retry` | internal | `X-Internal-Token` |
 | GET | `/internal/security/metrics` | internal (prototype results) | `X-Internal-Token` |
 
@@ -45,7 +46,13 @@ The response is `202 {"event_id", "status": "processed|duplicate|failed|error", 
 
 **Threshold body:** `{"kind": "period_total", "period": "week", "amount": "150.000", "category": "food", "warn_at_percent": 80, "label": "Courses"}`. `kind` is `single_transaction` or `period_total`. `period` is required for `period_total`.
 
-**Preferences body (partial):** `language` (`fr`/`ar`), `transaction_receipts`, `threshold_alerts`, `push_simulated`, `sms_simulated`, `lock_screen_details`, `quiet_hours_start`/`quiet_hours_end` (`HH:MM`, null = off), `security_signals_consent`.
+**Preferences body (partial):** `language` (`fr`/`ar`), `transaction_receipts`, `threshold_alerts`, `push_simulated`, `sms_simulated`, `lock_screen_details`, `quiet_hours_start`/`quiet_hours_end` (`HH:MM`, null = off), `security_signals_consent` (turning it off erases stored device/region hashes), `learning_suggestions` (opt-in, default off).
+
+**Signature:** `X-FinALL-Signature: sha256=<hex HMAC-SHA256(secret, "<X-FinALL-Timestamp>.<raw body>")>`. A timestamp older than 300 s returns 401 `stale_timestamp`. A bad signature returns 401 `bad_signature`.
+
+**In-process functions for other modules (no HTTP):**
+- `notify_user(UserNotification) -> NotifyResult`. `type` is `learning_suggestion`; `title` ≤ 120 chars, `body` ≤ 500 chars, `dedupe_key`, `data`, `rule_version`, `simulated`. `status` is `created`, `duplicate`, `suppressed_by_preference` or `error`. It never raises.
+- `get_user_language(user_id) -> "fr" | "ar" | None`. It never raises.
 
 **Risk assessment:** `{id, txn_id, risk_score, risk_level: none|low|medium|high, reasons: [{code, points, detail}], checks: [{code, result: triggered|passed|skipped, note}], explanation, recommended_action, provider_verification, rule_version, user_feedback, assessed_at, disclaimer}`.
 
@@ -53,6 +60,6 @@ The response is `202 {"event_id", "status": "processed|duplicate|failed|error", 
 
 **Trusted contact body:** `{"display_name", "phone": "+216XXXXXXXX", "user_alias", "language", "events": ["security_alert_high", "fraud_report"]}`. Max 2. The phone is returned masked.
 
-**Notification types:** `transaction_receipt`, `transaction_failed`, `transaction_reversed`, `threshold_warning`, `threshold_reached`, `security_alert`, `fraud_report_received`. Each carries provenance: `source_txn_id`, `threshold_id`, `rule_version`, `simulated`, `created_at`.
+**Notification types:** `transaction_receipt`, `transaction_failed`, `transaction_reversed`, `threshold_warning`, `threshold_reached`, `security_alert`, `fraud_report_received`, `learning_suggestion` (sent by other modules). Each carries provenance: `source_txn_id`, `threshold_id`, `rule_version`, `simulated`, `created_at`.
 
 **Errors:** `{"detail": {"code", "message"}}` with 401, 403, 404, 409 (idempotency conflict) or 422.

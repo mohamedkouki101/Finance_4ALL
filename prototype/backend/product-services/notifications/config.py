@@ -21,6 +21,8 @@ class Settings:
     max_trusted_contacts: int
     signal_salt: str
     support_contact: str
+    webhook_secret: str | None
+    webhook_tolerance_seconds: int
 
     @property
     def dev_auth_enabled(self) -> bool:
@@ -43,7 +45,10 @@ def get_settings() -> Settings:
         env=os.getenv("FINFORALL_ENV", "dev"),
         database_url=os.getenv("DATABASE_URL", "sqlite:///./finforall_notifications_dev.db"),
         internal_token=os.getenv("NOTIFICATIONS_INTERNAL_TOKEN") or None,
-        dev_tokens=_parse_dev_tokens(os.getenv("NOTIFICATIONS_DEV_TOKENS", "")),
+        # One shared variable for every module (AUTONOMY contract C1); the old name still works.
+        dev_tokens=_parse_dev_tokens(
+            os.getenv("FINFORALL_DEV_TOKENS") or os.getenv("NOTIFICATIONS_DEV_TOKENS", "")
+        ),
         max_delivery_attempts=int(os.getenv("NOTIFICATIONS_MAX_DELIVERY_ATTEMPTS", "5")),
         max_thresholds_per_user=int(os.getenv("NOTIFICATIONS_MAX_THRESHOLDS_PER_USER", "20")),
         max_trusted_contacts=int(os.getenv("SECURITY_MAX_TRUSTED_CONTACTS", "2")),
@@ -52,4 +57,7 @@ def get_settings() -> Settings:
         support_contact=os.getenv(
             "SECURITY_SUPPORT_CONTACT", "Service client de votre portefeuille électronique (simulé)"
         ),
+        # When set, /internal/transaction-events requires an HMAC signature + fresh timestamp
+        webhook_secret=os.getenv("NOTIFICATIONS_WEBHOOK_SECRET") or None,
+        webhook_tolerance_seconds=int(os.getenv("NOTIFICATIONS_WEBHOOK_TOLERANCE_SECONDS", "300")),
     )

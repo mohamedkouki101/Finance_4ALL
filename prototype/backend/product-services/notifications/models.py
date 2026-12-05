@@ -102,6 +102,8 @@ class NotificationPreference(Base):
     quiet_hours_end: Mapped[str | None] = mapped_column(String(5))
     # Consent to use device and coarse location signals in security checks (off by default)
     security_signals_consent: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Opt-in nudges sent by other modules through notify_user (AUTONOMY contract C5)
+    learning_suggestions: Mapped[bool] = mapped_column(Boolean, default=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=_now, onupdate=_now)
 
 
@@ -248,3 +250,19 @@ class TrustedContactAlert(Base):
     rendered_text: Mapped[str] = mapped_column(String(400))
     simulated: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
+
+
+class AuditEvent(Base):
+    """Who changed what, visible to the user. Minimal details: never amounts, phones or free text."""
+
+    __tablename__ = "ntf_audit_events"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    actor: Mapped[str] = mapped_column(String(16))  # user | system | module:<name>
+    action: Mapped[str] = mapped_column(String(64))
+    object_type: Mapped[str] = mapped_column(String(32))
+    object_id: Mapped[str | None] = mapped_column(String(128))
+    outcome: Mapped[str] = mapped_column(String(16), default="ok")
+    details: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_now, index=True)

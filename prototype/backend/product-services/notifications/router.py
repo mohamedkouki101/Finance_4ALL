@@ -6,15 +6,16 @@ Every user route derives the user from auth and filters by it (ownership check).
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import idempotency, money, service
-from .auth import get_current_user_id, require_internal_token
+from .audit import audit
+from .auth import get_current_user_id, require_internal_token, verify_event_signature
 from .config import get_settings
 from .db import get_session
-from .models import Notification, SpendingThreshold
+from .models import Notification, SecurityBaseline, SpendingThreshold
 from .periods import from_naive_utc, to_naive_utc, utcnow
 from .schemas import (
     DeliveryOut,
@@ -90,6 +91,7 @@ def _prefs_out(p) -> PreferencesOut:
         quiet_hours_start=p.quiet_hours_start,
         quiet_hours_end=p.quiet_hours_end,
         security_signals_consent=bool(p.security_signals_consent),
+        learning_suggestions=bool(p.learning_suggestions),
     )
 
 
@@ -153,11 +155,25 @@ def set_preferences(
     session: Session = Depends(get_session),
 ) -> PreferencesOut:
     prefs = service.get_preferences(session, user_id)
+    had_consent = bool(prefs.security_signals_consent)
+    changed = []
     for field, value in body.model_dump(exclude_unset=True).items():
         if value is None and field not in ("quiet_hours_start", "quiet_hours_end"):
             continue  # booleans/language can't be cleared; quiet hours can (null = off)
+        if getattr(prefs, field) != value:
+            changed.append(field)
         setattr(prefs, field, value)
     session.add(prefs)
+    if had_consent and not prefs.security_signals_consent:
+        # Withdrawal = erasure of the stored device/region hashes
+        erased = session.execute(delete(SecurityBaseline).where(SecurityBaseline.user_id == user_id)).rowcount
+        audit(session, user_id, "consent.security_signals.withdrawn", "consent", None,
+              details={"baseline_hashes_deleted": erased or 0})
+    elif not had_consent and prefs.security_signals_consent:
+        audit(session, user_id, "consent.security_signals.granted", "consent", None)
+    other = [f for f in changed if f != "security_signals_consent"]
+    if other:
+        audit(session, user_id, "preferences.updated", "preferences", None, details={"fields": sorted(other)})
     session.commit()
     return _prefs_out(prefs)
 
@@ -197,6 +213,7 @@ def create_threshold(
     )
     session.add(t)
     session.flush()
+    audit(session, user_id, "threshold.created", "threshold", t.id, details={"kind": t.kind, "period": t.period})
     out = _threshold_out(t)
     idempotency.remember(session, user_id, scope, idempotency_key, body, out.model_dump(mode="json"))
     try:
@@ -267,6 +284,7 @@ def update_threshold(
         changes.pop("active", None)
     for field, value in changes.items():
         setattr(t, field, value)
+    audit(session, user_id, "threshold.updated", "threshold", t.id, details={"fields": sorted(body.model_dump(exclude_unset=True))})
     session.commit()
     return _threshold_out(t)
 
@@ -279,6 +297,7 @@ def delete_threshold(
 ) -> Response:
     t = _owned_threshold(session, user_id, threshold_id)
     t.active = False  # soft delete keeps past alerts' provenance valid
+    audit(session, user_id, "threshold.deleted", "threshold", t.id)
     session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -289,7 +308,7 @@ def delete_threshold(
     response_model=EventResult,
     status_code=status.HTTP_202_ACCEPTED,
     tags=["internal"],
-    dependencies=[Depends(require_internal_token)],
+    dependencies=[Depends(require_internal_token), Depends(verify_event_signature)],
 )
 def ingest_transaction_event(event: TransactionEvent, session: Session = Depends(get_session)) -> EventResult:
     """Called by the wallet integration after a Fineract transaction is final. Never fails the caller."""

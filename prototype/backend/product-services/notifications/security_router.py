@@ -10,14 +10,17 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import idempotency, security, service
+from .audit import audit
 from .auth import get_current_user_id, require_internal_token
 from .config import get_settings
 from .db import get_session
-from .models import FraudReport, RiskAssessment, TrustedContact, TrustedContactAlert
+from .models import AuditEvent, FraudReport, RiskAssessment, TrustedContact, TrustedContactAlert
 from .periods import from_naive_utc
 from .schemas import (
     AlertFeedbackIn,
     AlertPage,
+    AuditOut,
+    AuditPage,
     FraudReportIn,
     FraudReportOut,
     RiskAssessmentOut,
@@ -92,6 +95,8 @@ def alert_feedback(
             "report": security.report_out(existing, prefs.language) if existing else None,
         }
     security.record_feedback(session, a, body.recognized)
+    audit(session, user_id, "alert.feedback", "risk_assessment", a.id,
+          details={"recognized": body.recognized, "freeze_requested": body.request_freeze})
     report = None
     if not body.recognized:
         report = security.create_report(
@@ -150,6 +155,8 @@ def create_report(
         description=body.description,
         request_freeze=body.request_freeze,
     )
+    audit(session, user_id, "report.created", "fraud_report", report.id,
+          details={"reason": body.reason, "freeze_requested": body.request_freeze})
     out = security.report_out(report, prefs.language)
     idempotency.remember(session, user_id, scope, idempotency_key, body, out.model_dump(mode="json"))
     session.commit()
@@ -186,6 +193,8 @@ def add_contact(
         raise HTTPException(422, detail={"code": "too_many_contacts", "message": "Maximum trusted contacts reached"})
     c = TrustedContact(user_id=user_id, **{**body.model_dump(), "events": sorted(set(body.events))})
     session.add(c)
+    session.flush()
+    audit(session, user_id, "trusted_contact.added", "trusted_contact", c.id, details={"events": c.events})
     session.commit()
     return security.contact_out(c)
 
@@ -206,6 +215,7 @@ def remove_contact(contact_id: str, user_id: str = Depends(get_current_user_id),
     if c is None or c.user_id != user_id or not c.active:
         raise _404("Contact")
     c.active = False
+    audit(session, user_id, "trusted_contact.removed", "trusted_contact", c.id)
     session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -239,6 +249,32 @@ def explain(txn_id: str, user_id: str = Depends(get_current_user_id), session: S
     if out is None:
         raise _404("Transaction")
     return out
+
+
+# ----------------------------------------------------------------- audit log
+@router.get("/audit", response_model=AuditPage)
+def my_activity(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    user_id: str = Depends(get_current_user_id),
+    session: Session = Depends(get_session),
+) -> AuditPage:
+    """Everything that changed my security settings or was decided about my account."""
+    base = select(AuditEvent).where(AuditEvent.user_id == user_id)
+    total = session.scalar(select(func.count()).select_from(base.subquery())) or 0
+    rows = session.scalars(
+        base.order_by(AuditEvent.created_at.desc(), AuditEvent.id).offset((page - 1) * page_size).limit(page_size)
+    ).all()
+    return AuditPage(
+        items=[
+            AuditOut(action=r.action, actor=r.actor, object_type=r.object_type, object_id=r.object_id,
+                     outcome=r.outcome, details=r.details or {}, created_at=from_naive_utc(r.created_at))
+            for r in rows
+        ],
+        page=page,
+        page_size=page_size,
+        total=total,
+    )
 
 
 # ------------------------------------------------------------------- metrics

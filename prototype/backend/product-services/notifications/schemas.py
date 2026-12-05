@@ -118,6 +118,7 @@ class PreferencesIn(BaseModel):
     quiet_hours_start: HHMM | None = None
     quiet_hours_end: HHMM | None = None
     security_signals_consent: bool | None = None
+    learning_suggestions: bool | None = None
 
 
 class PreferencesOut(BaseModel):
@@ -130,6 +131,7 @@ class PreferencesOut(BaseModel):
     quiet_hours_start: str | None
     quiet_hours_end: str | None
     security_signals_consent: bool
+    learning_suggestions: bool
     channels_note: str = (
         "in_app is functional. push_simulated and sms_simulated are SIMULATED: no message leaves the system. "
         "Security alerts are always kept in-app and ignore quiet hours."
@@ -289,3 +291,41 @@ class TransactionExplanation(BaseModel):
     source: str
     simulated: bool
     data_note: str = "Built from events sent by the wallet integration. The wallet ledger remains the source of truth."
+
+
+# ------------------------------------------------- cross-module (contract C5)
+class UserNotification(BaseModel):
+    """Non-transaction notification requested by another module (e.g. AUTONOMY learning nudges)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    user_id: str = Field(min_length=1, max_length=64)  # backend-resolved
+    type: Literal["learning_suggestion"]
+    title: str = Field(min_length=1, max_length=120)  # already in the user's language
+    body: str = Field(min_length=1, max_length=500)  # plain text, no amounts about the user
+    dedupe_key: str = Field(min_length=1, max_length=150, pattern=r"^[A-Za-z0-9:_.\-]+$")
+    data: dict = Field(default_factory=dict)
+    rule_version: str = Field(min_length=1, max_length=32)
+    simulated: bool = False
+
+
+class NotifyResult(BaseModel):
+    status: Literal["created", "duplicate", "suppressed_by_preference", "error"]
+    notification_id: str | None = None
+
+
+class AuditOut(BaseModel):
+    action: str
+    actor: str
+    object_type: str
+    object_id: str | None
+    outcome: str
+    details: dict
+    created_at: datetime
+
+
+class AuditPage(BaseModel):
+    items: list[AuditOut]
+    page: int
+    page_size: int
+    total: int

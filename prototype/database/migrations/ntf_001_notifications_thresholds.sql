@@ -1,4 +1,4 @@
--- FinALL · Dimension 4 (Quality & security): notifications, spending thresholds, security engine
+-- FinALL · Dimension 4 (Quality & security): notifications, spending thresholds, security engine, audit
 -- Owner module: backend/product-services/notifications (must match notifications/models.py)
 -- Derived/app data only. No balances, no ledger copy: Fineract stays the source of truth.
 -- Timestamps are UTC stored WITHOUT time zone. Amounts are integer millimes (1 DT = 1000).
@@ -67,6 +67,7 @@ CREATE TABLE IF NOT EXISTS ntf_preferences (
     quiet_hours_start         VARCHAR(5),               -- HH:MM Tunis time
     quiet_hours_end           VARCHAR(5),
     security_signals_consent  BOOLEAN     NOT NULL DEFAULT FALSE,
+    learning_suggestions      BOOLEAN     NOT NULL DEFAULT FALSE,   -- opt-in nudges via notify_user
     updated_at                TIMESTAMP   NOT NULL
 );
 
@@ -190,5 +191,20 @@ CREATE TABLE IF NOT EXISTS ntf_trusted_contact_alerts (
 );
 CREATE INDEX IF NOT EXISTS ix_ntf_trusted_contact_alerts_contact_id ON ntf_trusted_contact_alerts (contact_id);
 CREATE INDEX IF NOT EXISTS ix_ntf_trusted_contact_alerts_user_id    ON ntf_trusted_contact_alerts (user_id);
+
+-- User-visible activity log: minimal details, never amounts / phones / free text
+CREATE TABLE IF NOT EXISTS ntf_audit_events (
+    id           VARCHAR(36)  PRIMARY KEY,
+    user_id      VARCHAR(64)  NOT NULL,
+    actor        VARCHAR(16)  NOT NULL,                 -- user | system
+    action       VARCHAR(64)  NOT NULL,
+    object_type  VARCHAR(32)  NOT NULL,
+    object_id    VARCHAR(128),
+    outcome      VARCHAR(16)  NOT NULL DEFAULT 'ok',
+    details      JSON         NOT NULL,
+    created_at   TIMESTAMP    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_ntf_audit_events_user_id    ON ntf_audit_events (user_id);
+CREATE INDEX IF NOT EXISTS ix_ntf_audit_events_created_at ON ntf_audit_events (created_at);
 
 COMMIT;

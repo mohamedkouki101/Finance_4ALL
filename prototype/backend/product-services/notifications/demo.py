@@ -85,21 +85,21 @@ def main(argv: list[str] | None = None) -> None:
         today = datetime.now(TUNIS).replace(hour=8, minute=0, second=0, microsecond=0)
         # Short synthetic history on her usual phone, in Kairouan (builds the baseline)
         for i, amt in enumerate(["22.000", "35.000", "18.500", "40.000", "27.000", "30.000"]):
-            send("debit", "merchant_payment", amt, "completed", "food", f"Épicerie {i} (synthetic)",
+            send("debit", "merchant_payment", amt, "completed", "groceries", f"Épicerie {i} (synthetic)",
                  today - timedelta(days=20 - i * 2), device_id="phone-baya", location_region="Kairouan")
         hist_ids = {f"demo-txn-{i}" for i in range(1, n + 1)}
 
         # Brief's demo scenario (today)
         send("credit", "deposit", "1200.000", "completed", "income", "Coopérative agricole (synthetic)",
              today, device_id="phone-baya", location_region="Kairouan")
-        send("debit", "merchant_payment", "85.000", "completed", "food", "Supermarché (synthetic)",
+        send("debit", "merchant_payment", "85.000", "completed", "groceries", "Supermarché (synthetic)",
              today + timedelta(hours=1), device_id="phone-baya", location_region="Kairouan")
         send("debit", "merchant_payment", "15.000", "completed", "transport", "Louage (synthetic)",
              today + timedelta(hours=2), device_id="phone-baya", location_region="Kairouan")
         online = send("debit", "merchant_payment", "320.000", "completed", "shopping_online",
                       "Boutique en ligne (synthetic)", today + timedelta(hours=3),
                       device_id="unknown-phone", location_region="Tunis", fee=Decimal("1.500"))
-        send("debit", "merchant_payment", "45.000", "completed", "food_dining", "Restaurant (synthetic)",
+        send("debit", "merchant_payment", "45.000", "completed", "restaurants", "Restaurant (synthetic)",
              today + timedelta(hours=4), device_id="phone-baya", location_region="Kairouan")
         send("debit", "transfer", "50.000", "failed", "family", "Famille (synthetic)", today + timedelta(hours=5),
              device_id="phone-baya", location_region="Kairouan")

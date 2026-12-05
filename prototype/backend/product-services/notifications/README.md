@@ -12,6 +12,10 @@ Source of the ideas: *FinALL Feature Brainstorm & Developer Brief*, pillar 4. Th
 | Trusted contact alerts | Up to 2 nominated contacts get a simulated SMS on a high-risk alert or a fraud report. The text has no amounts and gives **no account access**. The user can see exactly what was sent. | **simulated** |
 | Transparent transaction history | `GET /security/transactions/{txn_id}` shows the status timeline in plain FR/AR, the fee, the counterparty, the wallet-provided balance snapshot, the risk assessment and notifications sent, and **lists the missing fields** explicitly. | **implemented** (from received events) |
 | Security metrics (brief §17) | Duplicate events ignored, alerts by level, alert latency, a false-positive proxy (alerts the user marked "it was me"), reports. Labelled as prototype results. | **implemented** (internal) |
+| Webhook security (brief §12) | Optional HMAC-SHA256 signature + timestamp window on event intake (`NOTIFICATIONS_WEBHOOK_SECRET`). Replays inside the window are harmless (idempotent). | **implemented** |
+| Auditability (brief §11) | `GET /security/audit`: the user's own log of consent changes, settings changes, thresholds, contacts, reports, feedback, and system risk decisions. No amounts or phone numbers. | **implemented** |
+| Consent withdrawal = erasure | Turning `security_signals_consent` off deletes the stored device/region hashes and logs the count. | **implemented** |
+| Cross-module notifications (AUTONOMY C5) | `notify_user()` for opt-in `learning_suggestion` nudges: namespaced dedupe, lock-screen privacy and quiet hours apply, never raises. | **implemented** |
 
 ## Feature card (CLAUDE.md §11.3)
 
@@ -24,7 +28,7 @@ Source of the ideas: *FinALL Feature Brainstorm & Developer Brief*, pillar 4. Th
 | **Fairness** | Short history is **never** a penalty: the amount check is skipped until 5 past payments exist, and says so. Everyday amounts are never flagged (≥ 4× the user's median **and** ≥ 100 DT). No credit, income or sensitive-trait inference. |
 | **Failure handling** | `handle_transaction_event()` **never raises**, so a notification or security failure cannot fail a payment. A DB inbox plus retries handle failures, and each delivery is tracked. Alerts never block, delay or reverse anything. |
 | **Idempotency** | `event_id` (event), `(user_id, txn_id)` (spending, risk assessment), `(user_id, dedupe_key)` (notification), `(contact, source)` (contact alert), and an `Idempotency-Key` header on `POST /spending-thresholds` and `POST /security/reports`. |
-| **Tests** | `prototype/tests/product/quality_safety/`: 45 tests |
+| **Tests** | `prototype/tests/product/quality_safety/`: 58 tests |
 
 ## Security rules (`risk.py`, version `risk-rules-v1`)
 
@@ -68,7 +72,30 @@ handle_transaction_event(TransactionEvent(
 
 Over HTTP: `POST /api/v1/internal/transaction-events` with `X-Internal-Token`.
 
-### 2. API gateway: mount one router
+### 2. Other modules: notify a user, read the language (AUTONOMY contract C2 / C5)
+
+```python
+from notifications import UserNotification, get_user_language, notify_user
+
+lang = get_user_language(user_id) or "fr"           # "fr" | "ar" | None, never raises
+res = notify_user(UserNotification(
+    user_id=user_id, type="learning_suggestion",     # allowlisted types only
+    title="Revenu saisonnier", body="Une leçon de 90 secondes…",   # already in `lang`, no amounts
+    dedupe_key="aut:rec:r1", data={"deep_link": "autonomy/rec/r1"}, rule_version="aut-reco-v1",
+))  # status: created | duplicate | suppressed_by_preference | error. Never raises
+```
+`learning_suggestions` is an **opt-in** preference (default off). The caller keeps its own frequency caps.
+
+### 3. Signed event intake (optional, recommended once merged)
+
+```python
+from notifications.auth import sign_event
+body = json.dumps(event_dict).encode()
+requests.post(url, data=body, headers={"X-Internal-Token": token, "Content-Type": "application/json",
+                                       **sign_event(os.environ["NOTIFICATIONS_WEBHOOK_SECRET"], body)})
+```
+
+### 4. API gateway: mount one router
 
 ```python
 import notifications                      # with backend/product-services on sys.path / PYTHONPATH
@@ -94,6 +121,7 @@ Auth: the gateway middleware sets `request.state.user_id`, or overrides `notific
 | POST / GET | `/security/trusted-contacts` · DELETE `/security/trusted-contacts/{id}` | functional |
 | GET | `/security/trusted-contacts/alerts` | functional (SMS **simulated**) |
 | GET | `/security/transactions/{txn_id}` | functional |
+| GET | `/security/audit?page=&page_size=` | functional |
 | POST | `/internal/transaction-events` | internal |
 | POST | `/internal/notifications/retry` | internal |
 | GET | `/internal/security/metrics` | internal |
@@ -106,7 +134,7 @@ Errors: `{"detail": {"code", "message"}}` with 401/403/404/409/422.
 cd prototype/backend/product-services
 pip install -r notifications/requirements.txt
 python -m notifications.demo            # full synthetic story (or --lang ar)
-FINFORALL_ENV=dev NOTIFICATIONS_DEV_TOKENS="demo-token-baya:demo-baya" \
+FINFORALL_ENV=dev FINFORALL_DEV_TOKENS="demo-token-baya:demo-baya" \
 NOTIFICATIONS_INTERNAL_TOKEN=change-me uvicorn notifications.dev_app:app --port 8004   # /docs
 cd ../.. && python -m pytest tests/product/quality_safety -q
 ```

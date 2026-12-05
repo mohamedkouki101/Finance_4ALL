@@ -323,3 +323,13 @@ def test_everyday_amount_not_flagged(session, ev):
     e = ev(amount=Decimal("85"))  # 3.4x but a normal shopping trip
     h(e, session)
     assert _assessment(session, e.txn_id).risk_level == "none"
+
+
+def test_risk_decision_is_audited_without_amounts(session, ev):
+    from notifications import handle_transaction_event as h
+    from notifications.models import AuditEvent
+
+    _history(lambda e: h(e, session), ev)
+    h(ev(amount=Decimal("100")), session)
+    (a,) = session.scalars(select(AuditEvent).where(AuditEvent.action == "risk.flagged")).all()
+    assert a.actor == "system" and a.details == {"level": "medium", "reasons": ["amount_deviation"]}

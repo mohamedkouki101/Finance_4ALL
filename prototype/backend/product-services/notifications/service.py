@@ -22,11 +22,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import channels, money, risk, security, templates
+from .audit import audit
 from .config import get_settings
 from .db import session_scope
 from .models import Delivery, InboxEvent, Notification, NotificationPreference, ObservedSpending, SpendingThreshold
 from .periods import TUNIS, local_date_label, local_display, period_bounds, to_naive_utc, utcnow
-from .schemas import EventResult, TransactionEvent
+from .schemas import EventResult, NotifyResult, TransactionEvent, UserNotification
 
 log = logging.getLogger("finforall.notifications")
 
@@ -49,8 +50,23 @@ def get_preferences(session: Session, user_id: str) -> NotificationPreference:
             quiet_hours_start=None,
             quiet_hours_end=None,
             security_signals_consent=False,
+            learning_suggestions=False,
         )
     return prefs
+
+
+def get_user_language(user_id: str, session: Session | None = None) -> str | None:
+    """AUTONOMY contract C2: the user's app language, or None if never set. Never raises."""
+    try:
+        if session is None:
+            with session_scope() as s:
+                prefs = s.get(NotificationPreference, user_id)
+                return prefs.language if prefs else None
+        prefs = session.get(NotificationPreference, user_id)
+        return prefs.language if prefs else None
+    except Exception:  # noqa: BLE001
+        log.exception("get_user_language failed")
+        return None
 
 
 def in_quiet_hours(prefs: NotificationPreference, now: datetime | None = None) -> bool:
@@ -300,8 +316,17 @@ def _security_check(session: Session, event: TransactionEvent, prefs: Notificati
         source_txn_id=event.txn_id,
         simulated=event.simulated,
     )
+    audit(
+        session, event.user_id, "risk.flagged", "transaction", event.txn_id, actor="system",
+        details={"level": assessment.risk_level, "reasons": [r["code"] for r in assessment.reasons]},
+    )
     if assessment.risk_level == "high":
-        security.alert_trusted_contacts(session, event.user_id, "security_alert_high", f"risk:{assessment.id}")
+        sent = security.alert_trusted_contacts(
+            session, event.user_id, "security_alert_high", f"risk:{assessment.id}"
+        )
+        if sent:
+            audit(session, event.user_id, "trusted_contacts.alerted", "risk_assessment", assessment.id,
+                  actor="system", details={"contacts": sent, "channel": "sms_simulated"})
     return [n] if n else []
 
 
@@ -461,6 +486,48 @@ def process_pending_events(session: Session, limit: int = 100) -> list[EventResu
         .limit(limit)
     ).all()
     return [process_inbox_event(session, row) for row in rows]
+
+
+# ------------------------------------------------ cross-module notifications
+# type -> preference that must be ON (opt-in). AUTONOMY contract C5.
+NOTIFY_TYPES = {"learning_suggestion": "learning_suggestions"}
+
+
+def notify_user(req: UserNotification, session: Session | None = None) -> NotifyResult:
+    """Public entry point for other modules. In-app notification (+ the user's simulated
+    push/SMS switches, quiet hours, lock-screen privacy). Never raises.
+    """
+    try:
+        if session is None:
+            with session_scope() as s:
+                return _notify(s, req)
+        return _notify(session, req)
+    except Exception:  # noqa: BLE001
+        log.exception("notify_user failed type=%s", getattr(req, "type", "?"))
+        return NotifyResult(status="error")
+
+
+def _notify(session: Session, req: UserNotification) -> NotifyResult:
+    prefs = get_preferences(session, req.user_id)
+    if not getattr(prefs, NOTIFY_TYPES[req.type]):
+        return NotifyResult(status="suppressed_by_preference")
+    n = create_notification(
+        session,
+        user_id=req.user_id,
+        prefs=prefs,
+        ntype=req.type,
+        title=req.title,
+        body=req.body,
+        data=req.data,
+        dedupe_key=f"ext:{req.dedupe_key}",  # namespaced: can't collide with this module's keys
+        rule_version=req.rule_version,
+        simulated=req.simulated,
+    )
+    if n is None:
+        return NotifyResult(status="duplicate")
+    session.commit()
+    deliver_pending(session, [n.id])
+    return NotifyResult(status="created", notification_id=n.id)
 
 
 # ------------------------------------------------------------------ delivery
