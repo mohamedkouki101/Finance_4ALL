@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -13,7 +15,7 @@ class Settings:
     dev_tokens: dict[str, str]
     enable_context_c3: bool
     enable_context_c4: bool
-    groq_api_key: str | None
+    groq_api_keys: tuple[str, ...]
     llm_model: str
     llm_timeout_s: float
     llm_max_tool_rounds: int
@@ -23,6 +25,10 @@ class Settings:
     derja_ollama_model: str | None
     hf_token: str | None
     derja_hf_model: str
+
+    @property
+    def groq_api_key(self) -> str | None:
+        return self.groq_api_keys[0] if self.groq_api_keys else None
 
     @property
     def dev_auth_enabled(self) -> bool:
@@ -39,6 +45,44 @@ def _parse_dev_tokens(raw: str) -> dict[str, str]:
     return tokens
 
 
+def _parse_keys(*raw: str) -> tuple[str, ...]:
+    """GROQ_API_KEY first, then GROQ_API_KEYS (comma / semicolon / whitespace separated), deduplicated."""
+    keys: list[str] = []
+    for chunk in raw:
+        for key in re.split(r"[,;\s]+", chunk.strip().strip('"').strip("'")):
+            if key and key not in keys:
+                keys.append(key)
+    return tuple(keys)
+
+
+def read_env_file(path: Path) -> dict[str, str]:
+    """Parse KEY=VALUE lines (comments, blank lines and ``export`` allowed). Values are never logged."""
+    values: dict[str, str] = {}
+    if not path.is_file():
+        return values
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        name, value = line.removeprefix("export ").split("=", 1)
+        name, value = name.strip(), value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        if name:
+            values[name] = value
+    return values
+
+
+def load_env_file(path: Path) -> int:
+    """Dev convenience (no python-dotenv dependency): set missing env vars from a .env file."""
+    count = 0
+    for name, value in read_env_file(path).items():
+        if name not in os.environ:
+            os.environ[name] = value
+            count += 1
+    return count
+
+
 def _flag(name: str) -> bool:
     return os.getenv(name, "false").strip().lower() in {"1", "true", "yes", "on"}
 
@@ -51,7 +95,7 @@ def get_settings() -> Settings:
         dev_tokens=_parse_dev_tokens(os.getenv("AUTONOMY_DEV_TOKENS", "")),
         enable_context_c3=_flag("AUTONOMY_ENABLE_CONTEXT_C3"),
         enable_context_c4=_flag("AUTONOMY_ENABLE_CONTEXT_C4"),
-        groq_api_key=os.getenv("GROQ_API_KEY") or None,
+        groq_api_keys=_parse_keys(os.getenv("GROQ_API_KEY", ""), os.getenv("GROQ_API_KEYS", "")),
         llm_model=os.getenv("AUTONOMY_LLM_MODEL", "openai/gpt-oss-120b"),
         llm_timeout_s=float(os.getenv("AUTONOMY_LLM_TIMEOUT_S", "20")),
         llm_max_tool_rounds=int(os.getenv("AUTONOMY_LLM_MAX_TOOL_ROUNDS", "4")),

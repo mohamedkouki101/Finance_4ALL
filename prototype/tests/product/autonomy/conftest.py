@@ -15,6 +15,7 @@ def aut_env(tmp_path, monkeypatch):
     monkeypatch.setenv("FINFORALL_ENV", "dev")
     monkeypatch.setenv("AUTONOMY_DEV_TOKENS", "tok-baya:baya,tok-amine:amine")
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEYS", raising=False)
     from autonomy import config, db
 
     config.get_settings.cache_clear()
