@@ -13,7 +13,7 @@ from ..evidence import record_evidence
 from ..idempotency import claim, ensure_key_unused, replay_or_conflict, request_hash
 from ..models import Attempt, SimulationSession
 from ..money import to_millimes
-from .. import predictions
+from .. import mistakes, predictions
 from . import ENGINE_PASSED, ENGINE_VERSION, ENGINES
 
 RUBRIC_VERSION = "reasons-v1"
@@ -185,6 +185,7 @@ def submit_simulation(session: Session, user_id: str, simulation_id: str, decisi
         "passed": passed, "rubric_version": RUBRIC_VERSION, "is_transfer": scenario.is_transfer,
         "hints_used": attempt.hints_used, "assisted": attempt.assisted,
         "reason_feedback": [{"id": r, "helpful": weights[r] > 0} for r in dict.fromkeys(reason_ids)],
+        "mistake_tags": mistakes.tags_from_reasons(scenario, reason_ids),
     }
     replay = claim(session, attempt, idempotency_key, payload_hash)  # one concurrent submit wins
     if replay is not None:

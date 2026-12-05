@@ -1,8 +1,11 @@
-"""Rule-based next steps (reco-v2). Deterministic, explainable, never pushes credit or products.
+"""Rule-based next steps (reco-v3). Deterministic, explainable, never pushes credit or products.
 
 Rules, in priority order (max 3 open):
 1. no submitted assessment               -> take_baseline        (no_baseline)
 2. a concept missed >= 2x in last 10 answers -> lesson of concept (repeated_mistake)
+2a. (v3) a mistake tag in >= 2 distinct Lab attempts among the last 10 (submitted simulations, completed
+   seasons) -> the tag's golden rule, then its replay scenario (mistake_pattern); ``detail`` names what was
+   observed (e.g. the months), never a trait of the person
 2b. with spending consent only (wallet data labelled simulated, aggregates only):
    last full month outflow > 1.3x the month before   -> scenario monthly_budget     (spending_spike)
    >= 2 of the last 3 months with a negative net      -> scenario unexpected_expense (no_buffer)
@@ -26,13 +29,15 @@ from sqlalchemy.orm import Session
 
 from .assessment import next_form
 from .consent import has_consent
-from .content import Text, get_item, load_content
+from . import mistakes
+from .content import Text, get_item, get_mistake, load_content
 from .errors import not_found
 from .models import (DIMENSIONS, STAGE_RANK, Attempt, AttemptResponse, CapabilityEvidence, Recommendation, SavingsGoal,
                      utcnow)
 from .progression import current_stages
 
-RULE_VERSION = "reco-v2"
+RULE_VERSION = "reco-v3"
+MIN_PATTERN_ATTEMPTS = 2
 MAX_OPEN = 3
 DISMISS_COOLDOWN = timedelta(days=7)
 REASSESS_AFTER = timedelta(days=14)
@@ -44,6 +49,9 @@ REASONS: dict[str, Text] = {
                         ar="نقطة انطلاق قصيرة (10 أسئلة) لاختيار خطواتك القادمة."),
     "repeated_mistake": Text(fr="Cette notion a posé problème deux fois récemment : un rappel peut aider.",
                              ar="هذه الفكرة كانت صعبة مرتين مؤخرًا: مراجعة قصيرة قد تساعد."),
+    "mistake_pattern": Text(fr="La même situation est revenue dans plusieurs exercices : une règle d'or et un "
+                               "exercice pour la rejouer peuvent aider.",
+                            ar="نفس الوضعية تكرّرت في عدة تمارين: قاعدة ذهبية وتمرين لإعادتها قد يساعدان."),
     "knowledge_gap": Text(fr="Une courte leçon pour découvrir les bases de cette compétence.",
                           ar="درس قصير لاكتشاف أساسيات هذه المهارة."),
     "practice_next": Text(fr="Vous connaissez les bases : essayez maintenant une situation concrète.",
@@ -105,11 +113,12 @@ def _candidates(session: Session, user_id: str, now: datetime) -> list[dict]:
     out: list[dict] = []
     seen: set[tuple[str, str]] = set()
 
-    def add(kind: str, target: str | None, reason: str, dimension: str | None = None, triggers=()) -> None:
+    def add(kind: str, target: str | None, reason: str, dimension: str | None = None, triggers=(),
+            detail: dict | None = None) -> None:
         if target and (kind, target) not in seen:
             seen.add((kind, target))
             out.append({"kind": kind, "target_id": target, "reason_code": reason, "dimension": dimension,
-                        "trigger_ids": list(triggers)})
+                        "trigger_ids": list(triggers), "detail": detail})
 
     assessments = _assessments(session, user_id)
     if not assessments:
@@ -123,6 +132,13 @@ def _candidates(session: Session, user_id: str, now: datetime) -> list[dict]:
             ids = [r.id for r in recent if r.concept_id == concept and r.correct is False]
             item = get_item(next(r.item_id for r in recent if r.concept_id == concept))
             add("lesson", item.lesson_id, "repeated_mistake", item.dimension, ids)
+
+    for pattern in mistakes.mistake_patterns(session, user_id):
+        if pattern["attempts"] >= MIN_PATTERN_ATTEMPTS:
+            mistake = get_mistake(pattern["tag"])
+            detail = mistakes.observed_text(pattern["tag"], pattern["season_id"], pattern["months"]).model_dump()
+            add("lesson", mistake.rule_lesson_id, "mistake_pattern", None, pattern["attempt_ids"], detail)
+            add("scenario", mistake.replay_scenario_id, "mistake_pattern", None, pattern["attempt_ids"], detail)
 
     for kind, target, reason in _wallet_signals(session, user_id):
         add(kind, target, reason)
@@ -193,6 +209,7 @@ def refresh_recommendations(session: Session, user_id: str, now: datetime | None
             session.add(rec)
         rec.reason_code, rec.dimension = cand["reason_code"], cand["dimension"]
         rec.trigger_evidence_ids = cand["trigger_ids"]
+        rec.detail = cand.get("detail")
         result.append(rec)
     for rec in live.values():
         if rec.status == "open" and rec not in result:
@@ -208,7 +225,7 @@ def _iso(value: datetime | None) -> str | None:
 def recommendation_view(rec: Recommendation) -> dict:
     return {"id": rec.id, "kind": rec.kind, "target_id": rec.target_id, "reason_code": rec.reason_code,
             "reason": REASONS[rec.reason_code].model_dump(), "dimension": rec.dimension,
-            "trigger_ids": rec.trigger_evidence_ids or [], "status": rec.status,
+            "trigger_ids": rec.trigger_evidence_ids or [], "detail": rec.detail, "status": rec.status,
             "snoozed_until": _iso(rec.snoozed_until), "rule_version": rec.rule_version,
             "created_at": _iso(rec.created_at)}
 

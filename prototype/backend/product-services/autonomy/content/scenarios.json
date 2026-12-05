@@ -66,7 +66,8 @@
           "fr": "Je dépense plus pendant la récolte puisque l'argent est là",
           "ar": "أصرف أكثر في موسم الحصاد لأن المال موجود"
         },
-        "weight": -2
+        "weight": -2,
+        "mistake_tag": "good_month_illusion"
       },
       {
         "id": "borrow_later",
@@ -181,7 +182,8 @@
           "fr": "J'ai pris le taux le plus bas sans regarder les frais",
           "ar": "اخترت أقل نسبة دون النظر إلى المصاريف"
         },
-        "weight": -2
+        "weight": -2,
+        "mistake_tag": "monthly_vs_total"
       }
     ],
     "pass_threshold": 2,
@@ -303,7 +305,8 @@
           "fr": "Le message est poli donc il est sûr",
           "ar": "الرسالة مؤدبة إذن هي آمنة"
         },
-        "weight": -2
+        "weight": -2,
+        "mistake_tag": "shared_code"
       }
     ],
     "pass_threshold": 2,
@@ -547,7 +550,8 @@
           "fr": "0 % veut dire gratuit",
           "ar": "0٪ تعني مجاني"
         },
-        "weight": -2
+        "weight": -2,
+        "mistake_tag": "monthly_vs_total"
       }
     ],
     "pass_threshold": 2,
@@ -658,7 +662,8 @@
           "fr": "Il connaissait mon nom, donc c'est fiable",
           "ar": "كان يعرف اسمي، إذن هو موثوق"
         },
-        "weight": -2
+        "weight": -2,
+        "mistake_tag": "shared_code"
       }
     ],
     "pass_threshold": 2,
@@ -747,7 +752,8 @@
           "fr": "La plus petite mensualité est forcément la moins chère",
           "ar": "أصغر قسط هو بالضرورة الأرخص"
         },
-        "weight": -2
+        "weight": -2,
+        "mistake_tag": "monthly_vs_total"
       }
     ],
     "pass_threshold": 2,
@@ -927,7 +933,8 @@
           "fr": "Je profite maintenant, c'est une grosse somme",
           "ar": "أستمتع الآن، إنه مبلغ كبير"
         },
-        "weight": -2
+        "weight": -2,
+        "mistake_tag": "good_month_illusion"
       }
     ],
     "pass_threshold": 2,
@@ -1014,7 +1021,8 @@
           "fr": "Je dépense tout chaque mois",
           "ar": "أصرف كل شيء كل شهر"
         },
-        "weight": -2
+        "weight": -2,
+        "mistake_tag": "empty_reserve_at_event"
       },
       {
         "id": "borrow_then",
@@ -1129,7 +1137,8 @@
           "fr": "85 DT par mois, ça a l'air petit",
           "ar": "85 ديناراً في الشهر تبدو قليلة"
         },
-        "weight": -2
+        "weight": -2,
+        "mistake_tag": "monthly_vs_total"
       },
       {
         "id": "need_now",
@@ -1137,7 +1146,8 @@
           "fr": "Je le veux tout de suite, quoi qu'il en coûte",
           "ar": "أريده فوراً مهما كلّف"
         },
-        "weight": -1
+        "weight": -1,
+        "mistake_tag": "unplanned_big_purchase"
       }
     ],
     "pass_threshold": 2,
