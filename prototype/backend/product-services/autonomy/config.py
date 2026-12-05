@@ -25,6 +25,7 @@ class Settings:
     derja_ollama_model: str | None
     hf_token: str | None
     derja_hf_model: str
+    wallet_source: str = "synthetic"
 
     @property
     def groq_api_key(self) -> str | None:
@@ -105,4 +106,5 @@ def get_settings() -> Settings:
         derja_ollama_model=os.getenv("AUTONOMY_DERJA_OLLAMA_MODEL") or None,
         hf_token=os.getenv("HF_TOKEN") or None,
         derja_hf_model=os.getenv("AUTONOMY_DERJA_HF_MODEL", "linagora/Labess-7b-chat"),
+        wallet_source=os.getenv("AUTONOMY_WALLET_SOURCE", "synthetic"),
     )
