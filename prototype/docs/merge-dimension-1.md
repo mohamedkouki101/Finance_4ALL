@@ -102,13 +102,13 @@ access.hooks.wire()                          # language from dimension 4, USSD s
 
 ## 6. Checklist after the merge
 
-- [ ] `python -m pytest tests/product -q` passes (trial merge of 4 + 2 + 1: see the result line below).
+- [ ] `python -m pytest tests/product -q` passes (157 tests in the trial merge, see below).
 - [ ] Apply `ussd_001_*.sql` and `acc_001_*.sql` on PostgreSQL (or `init_db()` in dev).
 - [ ] `USSD_GATEWAY_TOKEN` and `USSD_PIN_PEPPER` set in `.env` (random values), never committed.
 - [ ] Demo: open `/ussd-simulator`, Baya sends 25 DT to Sami with PIN 1357, Sami gets the receipt notification in dimension 4.
 - [ ] Every USSD screen still says SIMULATION while the network (and the ledger, until decision 1) is simulated.
 
-Trial merge result: _filled in below after the trial run._
+Trial merge result (2026-12-05, `main` 5786f53 + `feature/4` 73b734f + `feature/2` 173fda9 + this branch, in that order, in a throwaway worktree deleted afterwards): merging this branch last gives **2 conflicts**, `prototype/.env.example` and `prototype/docs/api-contracts.md`, both because dimensions 2 and 1 append at the end. Keep both blocks (dimension 2 first, then dimension 1). Result: **157 tests pass** (61 dimension 4, 51 dimension 2, 45 dimension 1), including both cross-dimension integration tests.
 
 ## 7. Limitations
 
