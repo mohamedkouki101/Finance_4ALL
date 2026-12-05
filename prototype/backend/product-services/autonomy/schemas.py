@@ -1,0 +1,68 @@
+"""Request/response models. Requests forbid extra fields (a body can never carry a user_id)."""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+Language = Literal["fr", "ar", "tn"]
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ProfileUpdate(Strict):
+    language: Language
+
+
+class ProfileOut(BaseModel):
+    user_id: str
+    language: Language
+    language_experimental: bool
+    onboarding_state: str
+    stages: dict[str, str]
+
+
+class ConsentIn(Strict):
+    scope: str
+
+
+class ConsentOut(BaseModel):
+    scope: str
+    granted: bool
+    granted_at: datetime | None
+    withdrawn_at: datetime | None
+
+
+class SimulationStart(Strict):
+    scenario_id: str
+    inputs: dict[str, str] | None = None  # decimal DT strings for personal inputs, e.g. {"target": "900.000"}
+    goal_id: str | None = None
+
+
+class SimulationSubmit(Strict):
+    decisions: dict[str, Any]
+    reason_ids: list[str] = Field(default_factory=list)
+
+
+class AnswersIn(Strict):
+    answers: dict[str, str | float | int]
+
+
+class AssessmentStart(Strict):
+    form: Literal["baseline_a", "baseline_b"]
+
+
+class RecommendationAction(Strict):
+    action: Literal["dismiss", "snooze", "done"]
+    snooze_days: int | None = Field(default=None, ge=1, le=14)
+
+
+class MentorChatIn(Strict):
+    message: str = Field(min_length=1, max_length=2000)
+    mode: Literal["explain", "teach", "challenge", "reflect", "hint"] = "explain"
+    simulation_id: str | None = None
+    lesson_id: str | None = None
+    conversation_id: str | None = Field(default=None, max_length=64)
