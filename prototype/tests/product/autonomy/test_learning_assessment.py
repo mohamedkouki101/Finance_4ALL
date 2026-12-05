@@ -18,7 +18,8 @@ def evidence(session):
 
 def test_list_lessons_has_titles(client, baya_headers):
     rows = client.get(f"{BASE}/lessons", headers=baya_headers).json()
-    assert {r["id"] for r in rows} == {"budget_irregular_income", "saving_goals", "credit_cost_and_scams"}
+    assert {"budget_irregular_income", "saving_goals", "credit_cost_and_scams", "emergency_fund"} <= {
+        r["id"] for r in rows}
 
 
 def test_reading_lesson_creates_no_evidence(client, baya_headers, session):
@@ -110,3 +111,10 @@ def test_assessment_other_user_404(client, baya_headers, amine_headers):
     a = client.post(f"{BASE}/assessments", json={"form": "baseline_a"}, headers=baya_headers).json()
     r = client.post(f"{BASE}/assessments/{a['attempt_id']}/submit", json={"answers": {}}, headers=amine_headers)
     assert r.status_code == 404
+
+
+def test_lessons_expose_lab_exercise(client, baya_headers):
+    rows = client.get(f"{BASE}/lessons", headers=baya_headers).json()
+    assert {r["id"]: r["exercise_scenario_id"] for r in rows}["emergency_fund"] == "unexpected_expense"
+    one = client.get(f"{BASE}/lessons/emergency_fund", headers=baya_headers).json()
+    assert one["exercise_scenario_id"] == "unexpected_expense"

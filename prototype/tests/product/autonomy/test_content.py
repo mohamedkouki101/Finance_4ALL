@@ -20,9 +20,9 @@ def test_all_content_loads():
     from autonomy.content import load_content
 
     bundle = load_content()
-    assert len(bundle.lessons) == 3
-    assert len(bundle.items) == 20
-    assert len(bundle.scenarios) == 8
+    assert len(bundle.lessons) == 9
+    assert len(bundle.items) == 38
+    assert len(bundle.scenarios) == 13
 
 
 def test_every_text_has_fr_and_ar():
@@ -81,3 +81,52 @@ def test_unknown_id_raises_keyerror():
         get_lesson("nope")
     with pytest.raises(KeyError):
         get_scenario("nope")
+
+
+NEW_LESSONS = ("interest_basics", "debt_management", "emergency_fund", "protect_my_account", "financial_planning",
+               "understanding_my_spending")
+
+
+def test_new_lesson_items_not_in_forms():
+    from autonomy.content import get_form, get_lesson
+
+    in_forms = set(get_form("baseline_a").item_ids) | set(get_form("baseline_b").item_ids)
+    for lesson_id in NEW_LESSONS:
+        items = get_lesson(lesson_id).check_item_ids
+        assert len(items) == 3 and not set(items) & in_forms
+
+
+def test_every_lesson_has_practice_exercise():
+    from autonomy.content import get_scenario, load_content
+
+    for lesson in load_content().lessons.values():
+        scenario = get_scenario(lesson.exercise_scenario_id)
+        assert not scenario.is_transfer, lesson.id
+
+
+def test_new_scenarios_and_events():
+    from autonomy.content import get_scenario
+
+    assert get_scenario("monthly_budget").engine == "budget_plan"
+    assert get_scenario("first_harvest_income").params["months_covered"] == 4
+    assert get_scenario("purchase_phone").engine == "purchase_options"
+    assert get_scenario("market_stall_budget_transfer").is_transfer
+    event = get_scenario("unexpected_expense").events[0]
+    assert event.id == "medical_bill" and event.amount > 0 and event.text.fr and event.text.ar
+
+
+def test_debrief_links_exist():
+    from autonomy.content import get_lesson, get_scenario
+
+    get_lesson("understanding_my_spending")
+    get_lesson("protect_my_account")
+    get_scenario("first_harvest_income")
+
+
+def test_no_salary_as_default_income():
+    import json
+
+    from autonomy.content import load_content
+
+    text = json.dumps(load_content().model_dump(), ensure_ascii=False).lower()
+    assert "premier salaire" not in text and "votre salaire" not in text

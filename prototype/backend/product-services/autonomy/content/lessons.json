@@ -3,9 +3,20 @@
     "id": "budget_irregular_income",
     "version": 1,
     "domain": "budgeting",
-    "dimensions": ["planning", "decision_making", "risk_management"],
-    "concept_ids": ["smooth_irregular_income", "needs_vs_wants", "emergency_buffer"],
-    "title": {"fr": "Faire durer un revenu irrégulier", "ar": "كيف تجعل دخلاً غير منتظم يكفي طوال السنة"},
+    "dimensions": [
+      "planning",
+      "decision_making",
+      "risk_management"
+    ],
+    "concept_ids": [
+      "smooth_irregular_income",
+      "needs_vs_wants",
+      "emergency_buffer"
+    ],
+    "title": {
+      "fr": "Faire durer un revenu irrégulier",
+      "ar": "كيف تجعل دخلاً غير منتظم يكفي طوال السنة"
+    },
     "summary": {
       "fr": "Quand l'argent arrive en une saison, on le répartit sur tous les mois et on garde une petite réserve.",
       "ar": "عندما يأتي المال في موسم واحد، نوزّعه على كل الأشهر ونحتفظ باحتياطي صغير."
@@ -24,15 +35,30 @@
         "ar": "ادفع أولاً الحاجيات (الأكل، الكراء، المدرسة)، ثم الرغبات. احتفظ باحتياطي للطوارئ، ولو كان صغيراً."
       }
     ],
-    "check_item_ids": ["a_smooth_irregular_income", "a_needs_vs_wants", "a_emergency_buffer"]
+    "check_item_ids": [
+      "a_smooth_irregular_income",
+      "a_needs_vs_wants",
+      "a_emergency_buffer"
+    ],
+    "exercise_scenario_id": "harvest_income"
   },
   {
     "id": "saving_goals",
     "version": 1,
     "domain": "saving",
-    "dimensions": ["planning", "independent_judgment"],
-    "concept_ids": ["goal_timeline", "tradeoff_reasoning", "verify_before_acting"],
-    "title": {"fr": "Atteindre un objectif d'épargne", "ar": "الوصول إلى هدف ادخار"},
+    "dimensions": [
+      "planning",
+      "independent_judgment"
+    ],
+    "concept_ids": [
+      "goal_timeline",
+      "tradeoff_reasoning",
+      "verify_before_acting"
+    ],
+    "title": {
+      "fr": "Atteindre un objectif d'épargne",
+      "ar": "الوصول إلى هدف ادخار"
+    },
     "summary": {
       "fr": "Un objectif clair, un montant mensuel tenable et un calcul simple : (objectif − déjà épargné) ÷ montant mensuel.",
       "ar": "هدف واضح، ومبلغ شهري يمكن الالتزام به، وحساب بسيط: (الهدف − ما تم ادخاره) ÷ المبلغ الشهري."
@@ -51,15 +77,32 @@
         "ar": "لكل اختيار ثمن: الادخار بسرعة أكبر يعني إنفاقاً أقل في مكان آخر. لا توجد إجابة واحدة صحيحة للجميع."
       }
     ],
-    "check_item_ids": ["a_goal_timeline", "a_tradeoff_reasoning", "a_verify_before_acting"]
+    "check_item_ids": [
+      "a_goal_timeline",
+      "a_tradeoff_reasoning",
+      "a_verify_before_acting"
+    ],
+    "exercise_scenario_id": "reach_my_goal"
   },
   {
     "id": "credit_cost_and_scams",
     "version": 1,
     "domain": "credit_and_safety",
-    "dimensions": ["awareness", "decision_making", "risk_management"],
-    "concept_ids": ["interest_cost", "compare_offers", "scam_signs", "pin_secrecy"],
-    "title": {"fr": "Le vrai coût d'un crédit et les arnaques", "ar": "الكلفة الحقيقية للقرض وطرق التحيل"},
+    "dimensions": [
+      "awareness",
+      "decision_making",
+      "risk_management"
+    ],
+    "concept_ids": [
+      "interest_cost",
+      "compare_offers",
+      "scam_signs",
+      "pin_secrecy"
+    ],
+    "title": {
+      "fr": "Le vrai coût d'un crédit et les arnaques",
+      "ar": "الكلفة الحقيقية للقرض وطرق التحيل"
+    },
     "summary": {
       "fr": "Comparez le coût total (tout ce que vous remboursez moins ce que vous recevez), pas la mensualité. Et ne donnez jamais votre code.",
       "ar": "قارن الكلفة الجملية (كل ما ترجعه ناقص ما تتحصل عليه)، وليس القسط الشهري. ولا تعطِ رمزك السري أبداً."
@@ -78,6 +121,263 @@
         "ar": "علامات التحيل: يطلبون رمزك السري أو رمزاً وصلك في إرسالية، أو دفع مصاريف لتتحصل على ربح، أو التصرف بسرعة. الخدمة الحقيقية لا تطلب رمزك أبداً."
       }
     ],
-    "check_item_ids": ["a_interest_cost", "a_scam_signs", "a_pin_secrecy"]
+    "check_item_ids": [
+      "a_interest_cost",
+      "a_scam_signs",
+      "a_pin_secrecy"
+    ],
+    "exercise_scenario_id": "two_loan_offers"
+  },
+  {
+    "id": "interest_basics",
+    "version": 1,
+    "domain": "awareness",
+    "dimensions": [
+      "awareness",
+      "decision_making"
+    ],
+    "concept_ids": [
+      "interest_rate",
+      "monthly_vs_total",
+      "fees_in_cost"
+    ],
+    "title": {
+      "fr": "Comprendre l'intérêt et le coût total",
+      "ar": "فهم الفائدة والكلفة الإجمالية"
+    },
+    "summary": {
+      "fr": "Le vrai prix d'un crédit, c'est tout ce que vous rendez en plus de ce que vous empruntez.",
+      "ar": "السعر الحقيقي للقرض هو كل ما ترجعه زيادة على ما اقترضته."
+    },
+    "body": [
+      {
+        "fr": "L'intérêt est le prix de l'argent prêté. 2 % par mois sur 500 DT, c'est 10 DT par mois.",
+        "ar": "الفائدة هي ثمن المال المُقرَض. 2% في الشهر على 500 دينار تعني 10 دنانير في الشهر."
+      },
+      {
+        "fr": "Les frais (dossier, assurance) s'ajoutent. Un crédit « sans intérêt » peut quand même coûter.",
+        "ar": "المصاريف (الملف، التأمين) تُضاف. قرض «بدون فائدة» قد يكلّف رغم ذلك."
+      },
+      {
+        "fr": "Comparez toujours le total remboursé, pas seulement la mensualité.",
+        "ar": "قارن دائماً المجموع المُرجَع، وليس القسط الشهري فقط."
+      }
+    ],
+    "check_item_ids": [
+      "l_interest_rate_meaning",
+      "l_monthly_vs_total",
+      "l_fees_count"
+    ],
+    "exercise_scenario_id": "two_loan_offers"
+  },
+  {
+    "id": "debt_management",
+    "version": 1,
+    "domain": "decision_making",
+    "dimensions": [
+      "decision_making",
+      "risk_management"
+    ],
+    "concept_ids": [
+      "repayment_capacity",
+      "debt_priority",
+      "debt_spiral"
+    ],
+    "title": {
+      "fr": "Gérer ses dettes sans s'épuiser",
+      "ar": "تسيير الديون دون إرهاق"
+    },
+    "summary": {
+      "fr": "Savoir combien on peut rembourser, quoi payer d'abord, et quand demander un arrangement.",
+      "ar": "معرفة كم يمكنك أن تسدد، وماذا تدفع أولاً، ومتى تطلب ترتيباً."
+    },
+    "body": [
+      {
+        "fr": "Calculez la part de vos revenus qui part en remboursements. Avec des revenus irréguliers, regardez aussi les mois faibles.",
+        "ar": "احسب النسبة من دخلك التي تذهب إلى الأقساط. مع دخل غير منتظم، انظر أيضاً إلى الأشهر الضعيفة."
+      },
+      {
+        "fr": "Avec un peu d'argent en plus, réduisez d'abord la dette la plus chère.",
+        "ar": "إذا توفر مال إضافي، قلّص أولاً الدَّين الأغلى."
+      },
+      {
+        "fr": "En difficulté, parlez tôt au prêteur. Un nouveau crédit pour payer l'ancien aggrave souvent la situation.",
+        "ar": "عند الصعوبة، تحدث مبكراً مع المُقرض. قرض جديد لدفع القديم غالباً يزيد الوضع سوءاً."
+      }
+    ],
+    "check_item_ids": [
+      "l_debt_ratio",
+      "l_debt_priority",
+      "l_new_loan_to_repay"
+    ],
+    "exercise_scenario_id": "purchase_phone"
+  },
+  {
+    "id": "emergency_fund",
+    "version": 1,
+    "domain": "risk_management",
+    "dimensions": [
+      "risk_management",
+      "planning"
+    ],
+    "concept_ids": [
+      "emergency_buffer_size",
+      "emergency_use",
+      "save_small_regularly"
+    ],
+    "title": {
+      "fr": "Une réserve pour les imprévus",
+      "ar": "احتياطي للطوارئ"
+    },
+    "summary": {
+      "fr": "Une petite réserve évite de s'endetter quand la vie surprend.",
+      "ar": "احتياطي صغير يجنّبك الاقتراض عندما تفاجئك الحياة."
+    },
+    "body": [
+      {
+        "fr": "Un premier objectif : un mois de dépenses essentielles. Il se construit petit à petit.",
+        "ar": "هدف أول: مصاريف شهر أساسية. يُبنى شيئاً فشيئاً."
+      },
+      {
+        "fr": "Avec des revenus saisonniers, mettez de côté à chaque rentrée, davantage les bons mois.",
+        "ar": "مع الدخل الموسمي، خصّص جزءاً مع كل دخل، وأكثر في الأشهر الجيدة."
+      },
+      {
+        "fr": "La réserve se dépense pour un imprévu, puis se reconstitue. C'est son rôle.",
+        "ar": "الاحتياطي يُصرف عند الطارئ ثم يُعاد بناؤه. هذا دوره."
+      }
+    ],
+    "check_item_ids": [
+      "l_buffer_size",
+      "l_buffer_use",
+      "l_buffer_small_steps"
+    ],
+    "exercise_scenario_id": "unexpected_expense"
+  },
+  {
+    "id": "protect_my_account",
+    "version": 1,
+    "domain": "risk_management",
+    "dimensions": [
+      "risk_management",
+      "independent_judgment"
+    ],
+    "concept_ids": [
+      "never_share_code",
+      "check_duplicates",
+      "urgency_pressure"
+    ],
+    "title": {
+      "fr": "Protéger mon compte",
+      "ar": "حماية حسابي"
+    },
+    "summary": {
+      "fr": "Codes, doublons, messages pressants : les bons réflexes pour garder la main.",
+      "ar": "الرموز، الدفعات المزدوجة، الرسائل المستعجلة: ردود الفعل الصحيحة للحفاظ على السيطرة."
+    },
+    "body": [
+      {
+        "fr": "Votre code ou PIN ne se partage jamais, même avec quelqu'un qui dit travailler pour un service.",
+        "ar": "رمزك أو PIN لا يُشارك أبداً، حتى مع من يقول إنه يعمل في خدمة ما."
+      },
+      {
+        "fr": "Un paiement en double peut être une erreur. Vérifiez vos opérations régulièrement.",
+        "ar": "الدفع المزدوج قد يكون خطأ. راجع عملياتك بانتظام."
+      },
+      {
+        "fr": "L'urgence et la menace sont des signaux d'alerte. Prenez le temps de vérifier par un canal officiel.",
+        "ar": "الاستعجال والتهديد علامات خطر. خذ وقتك للتحقق عبر قناة رسمية."
+      }
+    ],
+    "check_item_ids": [
+      "l_code_sharing",
+      "l_duplicate_check",
+      "l_urgency_signal"
+    ],
+    "exercise_scenario_id": "suspicious_sms"
+  },
+  {
+    "id": "financial_planning",
+    "version": 1,
+    "domain": "planning",
+    "dimensions": [
+      "planning",
+      "independent_judgment"
+    ],
+    "concept_ids": [
+      "plan_by_months",
+      "fixed_costs_first",
+      "review_plan"
+    ],
+    "title": {
+      "fr": "Planifier ses mois",
+      "ar": "تخطيط الأشهر"
+    },
+    "summary": {
+      "fr": "Un plan simple : ce qui rentre, ce qui doit sortir, ce qu'on garde, et on ajuste.",
+      "ar": "خطة بسيطة: ما يدخل، ما يجب أن يخرج، ما نحتفظ به، ثم نعدّل."
+    },
+    "body": [
+      {
+        "fr": "Si une paie couvre plusieurs mois, divisez-la par le nombre de mois qu'elle doit couvrir.",
+        "ar": "إذا كان أجر واحد يغطي عدة أشهر، اقسمه على عدد الأشهر."
+      },
+      {
+        "fr": "Prévoyez d'abord les charges fixes et la nourriture, puis le reste.",
+        "ar": "خطط أولاً للمصاريف القارة والأكل، ثم الباقي."
+      },
+      {
+        "fr": "Un plan n'est pas figé : quand un revenu change, on l'ajuste.",
+        "ar": "الخطة ليست ثابتة: عندما يتغير الدخل نعدّلها."
+      }
+    ],
+    "check_item_ids": [
+      "l_plan_months",
+      "l_plan_fixed_first",
+      "l_plan_review"
+    ],
+    "exercise_scenario_id": "first_harvest_income"
+  },
+  {
+    "id": "understanding_my_spending",
+    "version": 1,
+    "domain": "awareness",
+    "dimensions": [
+      "awareness",
+      "planning"
+    ],
+    "concept_ids": [
+      "spending_categories",
+      "actual_vs_estimate",
+      "read_spike"
+    ],
+    "title": {
+      "fr": "Comprendre mes dépenses",
+      "ar": "فهم مصاريفي"
+    },
+    "summary": {
+      "fr": "Lire ses dépenses par catégorie, distinguer le réel de l'estimation, repérer les pics.",
+      "ar": "قراءة المصاريف حسب الفئات، التمييز بين الفعلي والتقدير، ورصد الذروات."
+    },
+    "body": [
+      {
+        "fr": "Les catégories montrent où va l'argent. Elles peuvent se tromper : vous pouvez les corriger.",
+        "ar": "الفئات تُظهر أين يذهب المال. قد تخطئ: يمكنك تصحيحها."
+      },
+      {
+        "fr": "Le réel est ce qui est payé. Une estimation projette le rythme actuel et peut changer.",
+        "ar": "الفعلي هو ما دُفع. التقدير يُسقط النسق الحالي وقد يتغير."
+      },
+      {
+        "fr": "Un pic (rentrée scolaire, fête) n'est pas une faute : c'est un mois à préparer la prochaine fois.",
+        "ar": "الذروة (العودة المدرسية، عيد) ليست خطأ: إنها شهر نستعد له في المرة القادمة."
+      }
+    ],
+    "check_item_ids": [
+      "l_categories_purpose",
+      "l_actual_vs_estimate",
+      "l_spike_reading"
+    ],
+    "exercise_scenario_id": "monthly_budget"
   }
 ]
