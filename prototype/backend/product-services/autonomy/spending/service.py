@@ -107,3 +107,20 @@ def correct_category(session: Session, user_id: str, txn_id: str, category: str,
     session.commit()
     (t, c), = categorized(session, user_id, [txn], every)
     return txn_view(t, c)
+
+
+def spending_summary(session: Session, user_id: str, period: Period, offset: int) -> dict:
+    from .insights import summarize
+
+    require_money_consent(session, user_id)
+    ref = today()
+    start, end = period_bounds(period, offset, ref)
+    prev_start, prev_end = period_bounds(period, offset + 1, ref)
+    every = history(user_id, ref)
+    cur = categorized(session, user_id, [t for t in every if start <= t.booked_on <= end], every)
+    prev = categorized(session, user_id, [t for t in every if prev_start <= t.booked_on <= prev_end], every)
+    first = min((t.booked_on for t in every), default=None)
+    out = summarize(cur, start, end, ref, prev, first)
+    out["period"] = {"kind": period, "start": start.isoformat(), "end": end.isoformat(), "is_current": offset == 0}
+    out["data_label"] = "simulated"
+    return out
