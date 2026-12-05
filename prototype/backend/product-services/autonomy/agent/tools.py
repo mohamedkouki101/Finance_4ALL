@@ -28,6 +28,10 @@ MONEY_KEYS = {
     "monthly_income", "fixed_costs", "planned", "left_over", "over_budget_by", "price", "cash_available",
     "monthly_free", "min_buffer", "total_paid", "buffer_left", "monthly", "fee", "food", "transport", "savings",
     "other", "amount", "income",
+    # season-v1
+    "balance", "reserve", "short_by", "scheduled_due", "family_debt", "family_repaid", "reserve_drawn",
+    "set_aside_applied", "set_aside", "lowest_balance", "reserve_end", "cost_now", "income_change", "essentials",
+    "opening_reserve",
 }
 
 
@@ -70,6 +74,17 @@ def _data(scenario, lang: str) -> dict:
     return {"data_label": label, "data_note": DATA_NOTES[(label, "fr" if lang == "fr" else "ar")]}
 
 
+def localize(obj: Any, lang: str) -> Any:
+    """Keep only the learner's language in {"fr", "ar"} texts (fewer tokens, no mixed languages)."""
+    if isinstance(obj, dict):
+        if set(obj) == {"fr", "ar"}:
+            return obj["fr" if lang == "fr" else "ar"]
+        return {k: localize(v, lang) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [localize(v, lang) for v in obj]
+    return obj
+
+
 def _decision_fields(scenario) -> dict:
     return {name: {"type": f.type, "label": f.label.fr, **({"options": [o.id for o in f.options]} if f.options else {})}
             for name, f in scenario.decision_schema.items()}
@@ -107,13 +122,24 @@ def build_tools(session: Session, user_id: str, ctx: dict) -> list[BaseTool]:
 
     @tool
     def what_if(scenario_id: str, decisions: dict[str, Any], simulation_id: str | None = None,
-                event_ids: list[str] | None = None) -> dict:
+                event_ids: list[str] | None = None, season_run_id: str | None = None,
+                from_month: int | None = None) -> dict:
         """Re-run the deterministic simulator for a practice scenario with different decisions, WITHOUT
         saving anything (same as the lab). Amounts are DT strings like "200.000". Personal scenarios need the
         learner's simulation_id for their inputs. event_ids triggers a scenario's surprise events (see
-        list_scenarios). Independent challenges cannot be simulated here."""
+        list_scenarios). Independent challenges cannot be simulated here.
+        For a SEASON run: give season_run_id, from_month (a month already played) and
+        decisions={"months": [{"option_id": ..., "set_aside": "50.000"}, ...]} for from_month onward; months
+        before from_month keep the learner's choices. Returns both timelines (original and replay)."""
         def run():
             from .. import lab
+
+            if season_run_id:
+                out = lab.season_replay(session, user_id, season_run_id, from_month or 1,
+                                        list((decisions or {}).get("months", [])))
+                return {**humanize({k: out[k] for k in ("original", "replay", "from_month", "saved")}),
+                        "data_label": "fictional", "data_note": DATA_NOTES[("fictional", "fr" if lang == "fr" else "ar")],
+                        "engine_version": out["engine_version"]}
 
             scenario = get_scenario(scenario_id)
             try:
@@ -258,7 +284,39 @@ def build_tools(session: Session, user_id: str, ctx: dict) -> list[BaseTool]:
             return {"hint": hint[lang] if lang in hint else hint["fr"], "hints_used": used}
         return _guard(run)
 
-    tools = [get_my_progress, get_simulation_result, what_if, list_scenarios, get_lesson, search_lessons,
+    @tool
+    def get_season_run(run_id: str) -> dict:
+        """Get one of the learner's own season runs (fictional 12-month story): months played with balance,
+        reserve, what was missing, tags, and the open month's card. A finished run includes its debrief."""
+        from .. import seasons
+
+        def run():
+            view = seasons.run_view(session, seasons.get_run(session, user_id, run_id))
+            if view.get("current_card"):
+                view["current_card"] = {k: v for k, v in view["current_card"].items() if k != "hints_available"}
+            view["data_note"] = DATA_NOTES[("fictional", "fr" if lang == "fr" else "ar")]
+            return localize(humanize(view), lang)
+        return _guard(run)
+
+    @tool
+    def get_my_mistake_patterns() -> dict:
+        """The learner's repeated situations in recent Lab play (last 10 exercises and finished seasons):
+        each pattern with how many exercises showed it, the months it happened, and the golden rule that
+        helps. Start from these when suggesting what to learn."""
+        from .. import mistakes
+
+        out = []
+        for p in mistakes.mistake_patterns(session, user_id):
+            m = load_content().mistakes[p["tag"]]
+            months = []
+            if p["season_id"]:
+                season = load_content().seasons[p["season_id"]]
+                months = [season.months[n - 1].label.get(lang) for n in p["months"]]
+            out.append({"tag": p["tag"], "attempts": p["attempts"], "months": months, "text": m.text.get(lang),
+                        "rule_lesson_id": m.rule_lesson_id, "replay_scenario_id": m.replay_scenario_id})
+        return {"patterns": out}
+
+    tools = [get_season_run, get_my_mistake_patterns, get_my_progress, get_simulation_result, what_if, list_scenarios, get_lesson, search_lessons,
              list_my_recommendations, explain_rubric, suggest_activity, request_hint, get_my_recent_results,
              get_attempt_feedback, get_my_spending_summary, get_my_debrief, get_my_goals]
     for t in tools:

@@ -109,6 +109,10 @@ def run_mentor(session: Session, user_id: str, req: MentorChatIn) -> dict:
     lang = "fr" if language == "fr" else "ar"  # tn reasons in Arabic; Derja rendering comes after
     if req.simulation_id:
         sim_svc.mark_assisted(session, user_id, req.simulation_id)  # 404 not owner, 403 open challenge
+    if req.season_run_id:
+        from .. import seasons
+
+        seasons.mark_month_assisted(session, user_id, req.season_run_id)  # 404 not owner, 403 independent
     if req.lesson_id:
         try:
             get_lesson(req.lesson_id)
@@ -122,7 +126,8 @@ def run_mentor(session: Session, user_id: str, req: MentorChatIn) -> dict:
     graph = build_graph(llm, build_tools(session, user_id, ctx),
                         system_prompt=system_prompt(lang, req.mode, req.simulation_id, req.lesson_id,
                                                   attempt_id=req.attempt_id,
-                                                  levels=current_stages(session, user_id)),
+                                                  levels=current_stages(session, user_id),
+                                                  season_run_id=req.season_run_id),
                         max_rounds=settings.llm_max_tool_rounds, checkpointer=_MEMORY)
     conversation_id = req.conversation_id or uuid.uuid4().hex
     from langchain_core.messages import HumanMessage

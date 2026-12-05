@@ -26,7 +26,8 @@ INSUFFICIENT = {"fr": "données insuffisantes", "ar": "بيانات غير كا�
 
 
 def system_prompt(language: str, mode: str, simulation_id: str | None = None, lesson_id: str | None = None,
-                  attempt_id: str | None = None, levels: dict[str, str] | None = None) -> str:
+                  attempt_id: str | None = None, levels: dict[str, str] | None = None,
+                  season_run_id: str | None = None) -> str:
     lang = "fr" if language == "fr" else "ar"
     context = []
     if attempt_id:
@@ -45,6 +46,9 @@ def system_prompt(language: str, mode: str, simulation_id: str | None = None, le
         context.append(f"The learner is looking at simulation_id={simulation_id}. Call get_simulation_result first.")
     if lesson_id:
         context.append(f"The learner is reading lesson_id={lesson_id}. Call get_lesson if useful.")
+    if season_run_id:
+        context.append(f"The learner is playing season run_id={season_run_id} (a fictional 12-month story). Call "
+                       "get_season_run first. To show another path, call what_if with season_run_id and from_month.")
     return "\n".join([
         "You are the AUTONOMY learning mentor of a Tunisian digital wallet prototype (FINFORALL).",
         "Goal: help the learner become able to make money decisions on their own.",
@@ -72,6 +76,10 @@ def system_prompt(language: str, mode: str, simulation_id: str | None = None, le
         "neutral options (track, plan ahead, set something aside) and let the learner decide.",
         "- A good simulation result does not prove real-life success; do not claim it does.",
         "- Encourage the learner to try first. To propose a next step, call suggest_activity.",
+        "- When suggesting what to learn, start from get_my_mistake_patterns: name the situation that came back "
+        "(the months, what was missing), then suggest its golden rule with suggest_activity.",
+        "- Never call a choice bad or good, and never describe the learner as a type of person. Describe what "
+        "happened and what followed. Supporting family is a legitimate choice, never a mistake.",
         "- To see what the learner answered in quizzes or simulations, call get_my_recent_results.",
         f"MODE: {MODES[mode]}",
         *context,
