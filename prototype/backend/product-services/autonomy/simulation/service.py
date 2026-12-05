@@ -143,9 +143,17 @@ def engine_params(scenario: Scenario, sim: SimulationSession) -> dict:
 
 
 def submit_simulation(session: Session, user_id: str, simulation_id: str, decisions: dict, reason_ids: list[str],
-                      idempotency_key: str | None) -> dict:
+                      idempotency_key: str | None, event_ids: list[str] | None = None,
+                      explanation: str | None = None) -> dict:
+    from ..lab import params_with_events
+
     sim, attempt = get_simulation(session, user_id, simulation_id)
-    payload_hash = request_hash({"decisions": decisions, "reason_ids": reason_ids})
+    event_ids = list(dict.fromkeys(event_ids or []))
+    explanation = (explanation or "").strip() or None
+    payload = {"decisions": decisions, "reason_ids": reason_ids}
+    if event_ids or explanation:
+        payload |= {"event_ids": event_ids, "explanation": explanation}
+    payload_hash = request_hash(payload)
     replay = replay_or_conflict(attempt, idempotency_key, payload_hash)
     if replay is not None:
         return replay
@@ -154,6 +162,7 @@ def submit_simulation(session: Session, user_id: str, simulation_id: str, decisi
     params = engine_params(scenario, sim)
     if scenario.personal and any(v is None for v in params.values()):
         raise api_error(422, "inputs_required", "Enter the missing amounts to run this scenario")
+    params = params_with_events(scenario, params, event_ids)
     parsed = _parse_decisions(scenario, decisions)
     reasons_score = score_reasons(scenario, reason_ids)
     try:
@@ -174,7 +183,8 @@ def submit_simulation(session: Session, user_id: str, simulation_id: str, decisi
     replay = claim(session, attempt, idempotency_key, payload_hash)  # one concurrent submit wins
     if replay is not None:
         return replay
-    sim.decisions, sim.outputs = parsed, outputs
+    sim.decisions, sim.outputs, sim.explanation = parsed, outputs, explanation
+    result["explanation"] = explanation
     attempt.result = result
     independent = not attempt.assisted and attempt.hints_used == 0
     max_score = sum(w for w in weights.values() if w > 0) or 1
@@ -200,7 +210,10 @@ def simulation_view(sim: SimulationSession, attempt: Attempt, meta: dict | None 
         "reasons": [{"id": r.id, "text": r.text.model_dump()} for r in scenario.reasons],
         "hints_available": 0 if scenario.is_transfer else min(MAX_HINTS, len(scenario.hints)),
         "hints_used": attempt.hints_used, "mentor_allowed": not scenario.is_transfer,
-        "status": attempt.status, "lesson_id": scenario.lesson_id,
+        "status": attempt.status, "lesson_id": scenario.lesson_id, "engine": scenario.engine,
+        "events": [{"id": e.id, "month": e.month, "amount": e.amount, "text": e.text.model_dump()}
+                   for e in scenario.events],
+        "explanation": sim.explanation,
     }
     if attempt.status == "submitted":
         view["result"] = attempt.result

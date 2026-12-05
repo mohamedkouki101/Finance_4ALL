@@ -45,6 +45,22 @@ class SimulationStart(Strict):
 class SimulationSubmit(Strict):
     decisions: dict[str, Any]
     reason_ids: list[str] = Field(default_factory=list)
+    event_ids: list[str] = Field(default_factory=list, max_length=5)
+    explanation: str | None = Field(default=None, max_length=600)
+
+
+class LabPreview(Strict):
+    scenario_id: str = Field(min_length=1, max_length=64)
+    decisions: dict[str, Any]
+    event_ids: list[str] = Field(default_factory=list, max_length=5)
+    simulation_id: str | None = None
+
+
+class LabCompare(Strict):
+    scenario_id: str = Field(min_length=1, max_length=64)
+    options: list[dict[str, Any]] = Field(min_length=2, max_length=3)
+    event_ids: list[str] = Field(default_factory=list, max_length=5)
+    simulation_id: str | None = None
 
 
 class AnswersIn(Strict):
