@@ -1,0 +1,3 @@
+# Private ntfy topic (acts as a password) and local logs
+ntfy_topic.txt
+*.log

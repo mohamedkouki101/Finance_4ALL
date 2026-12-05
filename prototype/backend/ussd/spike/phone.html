@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>USSD spike — simulateur</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#eef1f4; display:flex; justify-content:center; padding:32px; }
+  .phone { width:260px; background:#22262b; border-radius:28px; padding:22px 18px; box-shadow:0 8px 24px #0003; }
+  .screen { background:#c9d8b6; color:#18200f; font-family: "Courier New", monospace; font-size:13px;
+            height:190px; padding:10px; border-radius:6px; white-space:pre-wrap; overflow:auto; }
+  .tag { font-size:10px; color:#9aa3ad; text-align:center; margin:6px 0 10px; letter-spacing:.08em; }
+  input { width:100%; box-sizing:border-box; padding:8px; font-size:16px; margin-bottom:8px; border-radius:6px; border:0; }
+  .keys { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  button { padding:10px 0; font-size:16px; border:0; border-radius:8px; background:#3a4047; color:#fff; cursor:pointer; }
+  button.send { background:#2f7d4a; } button.end { background:#a33a3a; }
+  select { width:100%; margin-bottom:8px; padding:6px; border-radius:6px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <select id="phone">
+    <option value="+21698123456">Baya — +216 98 123 456</option>
+    <option value="+21650111222">Sami — +216 50 111 222</option>
+  </select>
+  <div class="screen" id="screen">Composez *123# puis Envoyer.</div>
+  <div class="tag">SIMULATION — PAS UN VRAI RESEAU</div>
+  <input id="input" value="*123#" autocomplete="off">
+  <div class="keys" id="keys"></div>
+</div>
+<script>
+let sessionId = null, path = [];
+const $ = id => document.getElementById(id);
+const keys = ["1","2","3","4","5","6","7","8","9","*","0","#"];
+keys.forEach(k => { const b = document.createElement("button"); b.textContent = k;
+  b.onclick = () => $("input").value += k; $("keys").appendChild(b); });
+const end = document.createElement("button"); end.textContent = "Fin"; end.className = "end";
+end.onclick = reset; $("keys").appendChild(end);
+const del = document.createElement("button"); del.textContent = "⌫";
+del.onclick = () => $("input").value = $("input").value.slice(0, -1); $("keys").appendChild(del);
+const send = document.createElement("button"); send.textContent = "Envoyer"; send.className = "send";
+send.onclick = submit; $("keys").appendChild(send);
+$("input").addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+
+function reset() { sessionId = null; path = []; $("screen").textContent = "Composez *123# puis Envoyer."; $("input").value = "*123#"; }
+
+async function submit() {
+  const val = $("input").value.trim();
+  if (!sessionId) {
+    if (val !== "*123#") { $("screen").textContent = "Code inconnu. Essayez *123#"; return; }
+    sessionId = crypto.randomUUID(); path = [];
+  } else { path.push(val); }
+  const body = new URLSearchParams({ sessionId, serviceCode: "*123#", phoneNumber: $("phone").value, text: path.join("*") });
+  const r = await fetch("/ussd", { method: "POST", body });
+  const t = await r.text();
+  $("screen").textContent = t.slice(4);
+  $("input").value = "";
+  if (t.startsWith("END")) { sessionId = null; path = []; $("input").value = "*123#"; }
+}
+</script>
+</body>
+</html>
