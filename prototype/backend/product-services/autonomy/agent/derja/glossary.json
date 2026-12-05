@@ -1,0 +1,23 @@
+{
+  "_note": "Fixed Tunisian Derja terms (Arabic script) passed to every renderer so wording stays consistent. Experimental: to be reviewed by a Tunisian teammate.",
+  "budget": "الميزانية",
+  "épargne": "التوفير",
+  "épargner": "نوفّر",
+  "crédit": "الكريدي",
+  "prêt": "الكريدي",
+  "intérêt": "الفايدة",
+  "frais": "المصاريف الزايدة",
+  "coût total": "الكلفة الكل",
+  "arnaque": "تحيل",
+  "code PIN": "الكود السري",
+  "revenu": "المدخول",
+  "revenu saisonnier": "مدخول الموسم",
+  "récolte": "الصابة",
+  "dépense": "المصروف",
+  "solde": "الرصيد",
+  "objectif": "الهدف",
+  "mois": "شهر",
+  "simulateur": "المحاكي",
+  "fictif": "للتدريب برك، موش حقيقية",
+  "insufficient data": "المعطيات موش كافية"
+}

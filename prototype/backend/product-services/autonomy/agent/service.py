@@ -18,7 +18,7 @@ from ..errors import not_found
 from ..models import MentorInteraction
 from ..schemas import MentorChatIn
 from ..simulation import service as sim_svc
-from . import templates
+from . import derja, templates
 from .graph import build_graph
 from .keys import KeyPool, RotatingChatModel
 from .prompts import system_prompt
@@ -115,6 +115,14 @@ def run_mentor(session: Session, user_id: str, req: MentorChatIn) -> dict:
         config={"configurable": {"thread_id": f"{user_id}:{conversation_id}"}, "recursion_limit": 40},
     )
     outcome = final["outcome"]
+    text, language_rendered, derja_status = final["answer"], lang, None
+    if language == "tn":  # experimental Derja: fixed texts for guards, renderer + number check otherwise
+        if outcome in ("refused", "handoff"):
+            text = (templates.REFUSAL if outcome == "refused" else templates.HANDOFF)["tn"]
+            language_rendered, derja_status = "tn", "template"
+        else:
+            text, derja_status = derja.render_derja(text, final.get("tool_results", []), req.message)
+            language_rendered = "tn" if derja_status == "derja" else "ar"
     for result in final.get("tool_results", []):
         output = result.get("output")
         if isinstance(output, dict) and output.get("data_label") and output["data_label"] not in labels:
@@ -125,8 +133,8 @@ def run_mentor(session: Session, user_id: str, req: MentorChatIn) -> dict:
                                   tool_calls=tools_called, simulation_id=req.simulation_id))
     session.commit()
     return {
-        "conversation_id": conversation_id, "text": final["answer"], "outcome": outcome, "used_llm": used_llm,
+        "conversation_id": conversation_id, "text": text, "outcome": outcome, "used_llm": used_llm,
         "mode": req.mode, "tools_called": tools_called, "suggested_actions": ctx["suggested_actions"],
         "sources": sorted(set(tools_called)), "data_labels": labels, "language": language,
-        "language_rendered": lang, "experimental": False,
+        "language_rendered": language_rendered, "experimental": language == "tn", "derja_status": derja_status,
     }
