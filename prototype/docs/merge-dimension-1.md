@@ -6,6 +6,7 @@ Branch: `feature/1-access-ussd` · Owner: point 1 · Keep this file updated on e
 
 | Date | Change |
 |---|---|
+| 2026-12-05 | v1.1: decision 5 provided by dimension 4 v4.2; the USSD side of that wiring is still to do (see §3.5). |
 | 2026-12-05 | v1: the real USSD module (`backend/ussd/`), replacing the spike: aggregator endpoint, FR/AR menu, PIN hash + persistent lockout, limits, idempotent transfers with receipts, alerts through dimension 4, enrollment by activation code, self-block, browser phone simulator. Plus `product-services/access` (access preferences + context-aware profile). 45 tests, 6 tables. |
 | 2026-12-05 | v0 (point 1 owner): `IMPLEMENTATION_SPEC.md` + `spike/` (throwaway standard-library server). |
 
@@ -68,7 +69,7 @@ cd prototype && python -m pytest tests/product -q
 2. **Branding**: USSD shows `USSD_BRAND_NAME` (default FINFORALL). The spike/spec said "IncluMe". One env var changes it.
 3. **Service code**: `*123#` is a placeholder (`USSD_SERVICE_CODE`).
 4. **Personas with a USSD phone**: Baya, Sami, Amine (`seed.py`, demo PIN `1357`). Add more there.
-5. **Dimension 4 additions (owner of point 4)**, optional:
+5. **Dimension 4 additions (owner of point 4)**: **done on `feature/4-quality-security` v4.2** (`set_user_language`, `notify_user` type `account_security`). **Still to do on this branch:** call them from `ussd/hooks.py` `wire_notifications()` (language writer + security notices for pin_locked, transfers_blocked/unblocked, pin_changed, activated, activation_failed), with tests. Original list:
    - a `set_user_language(user_id, lang)` so a language chosen on USSD also changes the app language (today USSD keeps its own choice, else reads the app language);
    - a `ussd_security` type in `notify_user`, to alert the user when their PIN gets locked or their USSD transfers are blocked (today: visible in `/ussd/me` activity only);
    - a real push channel (the spike's ntfy idea) only if the team accepts sending notification text to a third-party server; the topic name must never be committed.
