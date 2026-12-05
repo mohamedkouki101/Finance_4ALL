@@ -23,10 +23,13 @@ and a grounded AI mentor in French, Arabic and Tunisian Derja (experimental). Sy
 
 | # | Service | Where | Label |
 |---|---|---|---|
-| 1 | Lessons + knowledge checks (9 lessons, FR/AR) and baseline / reassessment | `learning.py`, `assessment.py`, `content/` | **implemented** |
+| 1 | Golden-rule cards (9 Règles d'or: story → rule → Try it → check, FR/AR) and baseline / reassessment | `learning.py`, `assessment.py`, `content/` | **implemented** |
 | 2 | Daily debrief (facts, missing data, one learning link, non-judgmental suggestion) | `spending/debrief.py`, `GET /money/debrief` | **implemented** on **simulated** wallet data |
 | 3 | Lab: live preview, compare up to 3 options, surprise events, own-words explanation | `lab.py`, `/lab/*` | **implemented** (fictional scenarios labelled "Fictif") |
-| 4 | Scenarios and independent challenges (13, six engines `engines-v2`) | `simulation/` | **implemented**, scenario data **simulated** |
+| 4 | Scenarios and independent challenges (14, credit cut to 2, predictions; seven engines `engines-v3`) | `simulation/` | **implemented**, scenario data **simulated** |
+| 4b | **Season in the Lab**: 12-month story (Baya, Amine; Mabrouka independent), checkpoint predictions, hints, debrief, replay from month N | `seasons.py`, `predictions.py`, `simulation/engines/season.py`, `/seasons`, `/season-runs/*`, `/lab/season-replay` | **implemented**, seasons **fictional** |
+| 4c | Mistake patterns → golden rule + replay (reco-v3), mentor season tools | `mistakes.py`, `recommendations.py`, `agent/tools.py` | **implemented** |
+| 4d | Growth story (then vs now) + confidence self-check | `growth.py`, `GET /report`, `/self-checks` | **implemented** (self-check is self-reported, not a validated scale) |
 | 5 | AI mentor that sees results, explains mistakes, adapts to the stage, answers about the user's money | `agent/` | **implemented** (needs Groq keys + consent; otherwise template mode) |
 | 6 | Spending insights: categories you can correct, weekly/monthly summaries, actual vs pending vs estimate | `spending/`, `/money/*` | **implemented** on **simulated** wallet data |
 | 7 | Savings goals: self-reported set-asides, milestones, projection, estimate suggestion | `goals.py`, `/goals*` | **implemented** (never moves money) |
@@ -64,10 +67,12 @@ Evals: `python -m autonomy.agent.evals --live` (target ≥ 18/20; measured 20/20
 - **Engines** (`simulation/engines`, `engines-v2`): income smoothing (with surprise events), loan comparison (annuity, Decimal, half-up), scam spotting, goal projection, budget plan, purchase options (cash / instalments / save first). Integer millimes, pure functions.
 - **Money** (`cat-v1`, `insights-v1`, `debrief-v1`): rule-based categories (`uncategorized` allowed; a correction for one transaction beats one for a counterparty, which beats the rules); only completed transactions are actual; pending shown apart; failed excluded; refunds and reversals offset their original category; < 14 days of history → `insufficient_data`.
 - **Goals** (`goals-v1`): saved = sum of self-reported entries; milestones 25/50/75/100; suggestion = 20 % of the median monthly net of ≥ 3 months, floored to 5 DT, labelled estimate.
-- **Progression** (`progression-v1`): DISCOVER = a passed knowledge check; APPLY = ≥ 2 different practice scenarios passed with ≤ 1 hint each; MASTER = an independent challenge passed without any help. Stages never go down; each change stores its evidence ids. Assessments measure performance in exercises, not proof of real-life change (shown as a disclaimer).
-- **Recommendations** (`reco-v2`): baseline first, then repeated mistakes, then (spending consent only) `spending_spike` (last month > 1.3× the one before), `no_buffer` (≥ 2 of the last 3 months negative), `goal_off_track` (pace misses the target date), then the weakest dimension's next step; max 3 open; dismiss = 7 days; snooze 1-14 days; done automatically; a rule that stops applying (e.g. consent withdrawn) expires its recommendation.
+- **Season** (`season-v1`): month order = cash in → pay fixed + essentials + instalments + option → repay family debt (income months only, never causing a shortfall) → reserve drawn → shortfall becomes informal family debt (no interest) → set-aside capped at cash. Tags: option tags (`always` or `shortfall_within_3`; family options only conditional) and flags `good_month_illusion`, `empty_reserve_at_event`, `event_not_planned`. Month 12 evidence: planning (no shortfall, reserve > 0), risk_awareness (≥ 75 % months covered, no scam), decision_making (≤ 1 option tag), knowledge (≥ 2 correct predictions, only if ≥ 2 answered), confidence_independence (≥ 9 unassisted months); hints_used = ceil(hints/4); one content id for APPLY.
+- **Predictions**: checked at once against the engine; one `prediction` evidence row per dimension + `knowledge`; skip records nothing.
+- **Progression** (`progression-v2`): DISCOVER = a passed knowledge check or a correct prediction on that dimension; APPLY = ≥ 2 different practice scenarios passed with ≤ 1 hint each; MASTER = an independent challenge passed without any help. Stages never go down; each change stores its evidence ids. Assessments measure performance in exercises, not proof of real-life change (shown as a disclaimer).
+- **Recommendations** (`reco-v3`): baseline first, then repeated mistakes, then mistake patterns (≥ 2 of the last 10 Lab attempts → golden rule, then replay scenario), then (spending consent only) `spending_spike` (last month > 1.3× the one before), `no_buffer` (≥ 2 of the last 3 months negative), `goal_off_track` (pace misses the target date), then the weakest dimension's next step; max 3 open; dismiss = 7 days; snooze 1-14 days; done automatically; a rule that stops applying (e.g. consent withdrawn) expires its recommendation.
 - **Nudges** (`nudges-v1`): explain mistakes (last 24 h) > milestone (last 7 days) > ready for a challenge > debrief ready; max 3; a dismissed key never returns; off switch in `PATCH /me`.
-- **Journey** (`journey-v1`) and **report** (`report-v1`): see the module docstrings; both say `insufficient_data` instead of showing zeros.
+- **Journey** (`journey-v2`, + next season) and **report** (`report-v2`, + growth story `growth-v1`): see the module docstrings; both say `insufficient_data` instead of showing zeros.
 - **Mentor graph**: `pre_guard → agent ⇄ tools (≤ 4 rounds) → final_answer → grounding (1 retry) → finalize`, fallback to templates. Conversation memory is in-process (`MemorySaver`) and resets on restart.
 
 ## Groq keys
@@ -90,3 +95,7 @@ your team is entitled to use.
   real source must implement `WalletSource` through the Fineract adapter.
 - `GET /report` and `GET /recommendations` refresh recommendations as a side effect (same as before).
 - Self-reports accept an `Idempotency-Key` but do not store it: the per-week upsert is idempotent by itself.
+- Season content (FR/AR) and the 9 golden rules were written without a native Arabic reviewer: review before the pitch.
+- One correct season prediction opens DISCOVER on every season dimension (design rule); generous for a single guess.
+- The replay highlight uses the lowest balance, which floors at 0 when a month runs short, so two paths with shortfalls can tie; compare the shortfall rows.
+- Runs do not have a list endpoint; the demo remembers run ids in the browser and the journey gives the current one.

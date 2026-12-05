@@ -106,3 +106,48 @@ def test_goal_lists_and_reports_are_per_user(client, baya_headers, amine_headers
     assert client.get(f"{BASE}/self-reports", headers=amine_headers).json() == []
     report = client.get(f"{BASE}/report", headers=amine_headers).json()
     assert report["learned"] == [] and report["insufficient_data"] is True
+
+
+# --- Season runs (fictional) ------------------------------------------------------------------
+@pytest.fixture
+def baya_run(client, baya_headers):
+    run = client.post(f"{BASE}/seasons/baya_season/runs", headers=baya_headers).json()
+    client.post(f"{BASE}/season-runs/{run['run_id']}/months/1", json={"option_id": "wait_door", "set_aside": "0"},
+                headers=baya_headers)
+    return run["run_id"]
+
+
+SEASON_ROUTES = [
+    ("get", "/season-runs/{run}", None),
+    ("post", "/season-runs/{run}/months/2", {"option_id": "skip_this_year", "set_aside": "0"}),
+    ("post", "/season-runs/{run}/predictions", {"month": 2, "option_id": "skip_this_year", "set_aside": "0",
+                                                 "answer": "yes"}),
+    ("post", "/season-runs/{run}/hint", None),
+    ("post", "/lab/season-replay", {"run_id": "{run}", "from_month": 1,
+                                    "decisions": [{"option_id": "fix_door", "set_aside": "0"}]}),
+    ("post", "/mentor/chat", {"message": "aide", "season_run_id": "{run}"}),
+]
+
+
+@pytest.mark.parametrize("method,path,body", SEASON_ROUTES)
+def test_other_user_gets_404_on_season_routes(client, amine_headers, baya_run, method, path, body):
+    url = BASE + path.format(run=baya_run)
+    if body:
+        body = {k: (v.format(run=baya_run) if isinstance(v, str) else v) for k, v in body.items()}
+    r = getattr(client, method)(url, headers=amine_headers, **({"json": body} if body else {}))
+    assert r.status_code == 404 and r.json()["detail"]["code"] == "not_found"
+
+
+def test_season_run_untouched_by_other_user(client, baya_headers, amine_headers, baya_run):
+    before = client.get(f"{BASE}/season-runs/{baya_run}", headers=baya_headers).json()
+    client.post(f"{BASE}/season-runs/{baya_run}/months/2", json={"option_id": "skip_this_year", "set_aside": "0"},
+                headers=amine_headers)
+    client.post(f"{BASE}/mentor/chat", json={"message": "aide", "season_run_id": baya_run}, headers=amine_headers)
+    assert client.get(f"{BASE}/season-runs/{baya_run}", headers=baya_headers).json() == before
+
+
+def test_self_check_body_user_id_rejected(client, baya_headers):
+    r = client.post(f"{BASE}/self-checks", json={"answers": {"plan_big_expense": 3, "new_decision_alone": 3,
+                                                             "unexpected_expense": 3}, "user_id": "amine"},
+                    headers=baya_headers)
+    assert r.status_code == 422

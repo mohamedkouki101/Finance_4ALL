@@ -90,3 +90,26 @@ def test_delete_removes_goals_overrides_selfreports(client, baya_headers, amine_
         assert session.scalar(select(func.count()).select_from(model).where(model.user_id == "amine")) >= 1
     assert client.get(f"{BASE}/goals", headers=baya_headers).json() == []
     assert client.get(f"{BASE}/me", headers=baya_headers).json()["nudges_enabled"] is True  # profile recreated
+
+
+def test_delete_removes_season_runs_predictions_and_self_checks(client, baya_headers, amine_headers, session):
+    from autonomy.models import Prediction, SeasonRun, SelfCheck
+
+    def play(headers):
+        run = client.post(f"{BASE}/seasons/baya_season/runs", headers=headers).json()["run_id"]
+        client.post(f"{BASE}/season-runs/{run}/months/1", json={"option_id": "wait_door", "set_aside": "0"}, headers=headers)
+        client.post(f"{BASE}/season-runs/{run}/predictions", json={"month": 2, "option_id": "skip_this_year",
+                                                                    "set_aside": "0", "answer": "yes"}, headers=headers)
+        client.post(f"{BASE}/self-checks", json={"answers": {"plan_big_expense": 2, "new_decision_alone": 2,
+                                                             "unexpected_expense": 2}}, headers=headers)
+        return run
+
+    run = play(baya_headers)
+    play(amine_headers)
+    counts = client.delete(f"{BASE}/me/data", headers=baya_headers).json()["deleted"]
+    assert counts["aut_season_runs"] == 1 and counts["aut_predictions"] == 1 and counts["aut_self_checks"] == 1
+    session.expire_all()
+    for model in (SeasonRun, Prediction, SelfCheck):
+        assert session.scalar(select(func.count()).select_from(model).where(model.user_id == "baya")) == 0
+        assert session.scalar(select(func.count()).select_from(model).where(model.user_id == "amine")) == 1
+    assert client.get(f"{BASE}/season-runs/{run}", headers=baya_headers).status_code == 404
