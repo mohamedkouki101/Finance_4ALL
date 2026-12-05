@@ -2,7 +2,7 @@
 
 **Status: SIMULATED, throwaway.** There is no telecom network, no real money and no real SMS. This spike tests the USSD contract and the menu flow before the real FastAPI module is built in `prototype/backend/ussd/`.
 
-**Building the real module?** Read [`../IMPLEMENTATION_SPEC.md`](../IMPLEMENTATION_SPEC.md) first.
+**The real module now exists** in [`..`](../README.md). Use `uvicorn ussd.dev_app:app` and open `/ussd-simulator` instead of this spike. Delete this folder once the module is checked (see `prototype/docs/merge-dimension-1.md` §9).
 
 | Item | Value |
 |---|---|

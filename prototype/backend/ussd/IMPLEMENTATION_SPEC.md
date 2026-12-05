@@ -1,5 +1,7 @@
 # Dimension 1 (Access): USSD module, implementation spec
 
+> **Status (2026-12-05): implemented** on `feature/1-access-ussd`. The module is in this folder (see `README.md`), its tests are in `prototype/tests/product/access/`, and every item of §7 is covered. Deviations from this spec are listed in `README.md` § "Deviations". This spec and `spike/` are throwaway now. Delete them once the owner of point 1 has checked the module (see `prototype/docs/merge-dimension-1.md` §9).
+
 This is the handoff for whoever builds the real USSD module in `prototype/backend/ussd/`. Read `CLAUDE.md` and `prototype/IMPLEMENTATION_PLAN.md` first. This spec does not replace them; it applies them to USSD.
 
 - **Starting point:** `spike/`, a working throwaway prototype written with the standard library only. Run it to see the expected behavior: `cd spike && python ussd_spike.py`, then open http://localhost:8000.

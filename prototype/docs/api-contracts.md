@@ -63,3 +63,30 @@ The response is `202 {"event_id", "status": "processed|duplicate|failed|error", 
 **Notification types:** `transaction_receipt`, `transaction_failed`, `transaction_reversed`, `threshold_warning`, `threshold_reached`, `security_alert`, `fraud_report_received`, `learning_suggestion` (sent by other modules). Each carries provenance: `source_txn_id`, `threshold_id`, `rule_version`, `simulated`, `created_at`.
 
 **Errors:** `{"detail": {"code", "message"}}` with 401, 403, 404, 409 (idempotency conflict) or 422.
+
+## Dimension 1: Access (USSD channel, access preferences)
+
+Owner modules: `backend/ussd` (USSD, **simulated**: no telecom operator) and `backend/product-services/access`. Full details are in their READMEs.
+
+| Method | Path | Status | Auth |
+|---|---|---|---|
+| POST | `/ussd` (form: `sessionId, serviceCode, phoneNumber, text`) → `text/plain` `CON …` / `END …` | **simulated** network; ledger **simulated** until `mifos-integration` exists | `X-USSD-Gateway-Token` (the caller is the aggregator; the user is the network-provided `phoneNumber`) |
+| POST | `/ussd/enrollments` `{phone, display_name}` | functional (activation on the phone, simulated channel) | user |
+| GET / DELETE | `/ussd/me` | functional | user (own link only) |
+| PUT | `/ussd/me/transfers-block` `{blocked}` | functional | user |
+| GET | `/ussd/receipts?limit=20&offset=0` | functional | user (sent or received only) |
+| GET / PATCH / DELETE | `/access/preferences` | functional | user |
+| GET | `/access/profile` (reads `Save-Data` and `ECT` request headers, never stores them) | functional | user |
+| GET / POST | `/ussd-simulator`, `/ussd-simulator/phones`, `/ussd-simulator/send` (outside `/api/v1`) | **simulated**, dev only (404 elsewhere) | none (`FINFORALL_ENV=dev` only) |
+
+**USSD menu:** `1` balance (PIN) · `2` send (recipient, amount, confirm, PIN) · `3` last 3 movements (PIN) · `4` today (PIN; the daily debrief once dimension 5 provides it) · `5` security (block transfers without PIN, unblock or change PIN with PIN) · `6` help · `0` language (fr/ar) · `00` back to the menu.
+HTTP 200 for every user error (wrong PIN, limit, unknown number). 400 for a malformed request, 401 for a missing/wrong gateway token, 503 if `USSD_GATEWAY_TOKEN` is not set.
+A screen is at most 182 characters in GSM-7, 80 when the text needs UCS-2 (Arabic).
+
+**Enrollment response:** `{"phone_masked", "status": "pending", "activation_code": "NNNNNN", "expires_at", "service_code", "instructions": {"fr", "ar"}, "simulated": true}`. The code is shown once; the user dials the service code from that phone, types it and chooses a PIN.
+
+**Receipt:** `{"reference": "FF-1001", "direction": "sent|received", "counterparty_label", "amount": "50.500", "currency": "TND", "created_at", "channel": "ussd", "ledger_txn_id", "ledger_kind": "simulated|fineract", "rule_version", "simulated"}`.
+
+**Events:** each final transfer emits two dimension 4 `TransactionEvent`s (`event_id` `ussd-FF-1001-debit` / `-credit`, `source: "ussd_simulator"`), through `notifications.handle_transaction_event` once wired.
+
+**Profile:** `{"interface_mode", "guided_help", "lite_mode", "text_size", "high_contrast", "reduce_motion", "screen_reader_hints", "language", "language_source", "ussd": {"suggested", "status", "service_code", "simulated"}, "reasons": [{"code", "fr", "ar"}], "hints_used": {"save_data", "ect", "stored": false}, "rule_version"}`.

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur USSD (simulation)</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#eef1f4; display:flex; justify-content:center; padding:32px; margin:0; }
+  .phone { width:270px; background:#22262b; border-radius:28px; padding:22px 18px; box-shadow:0 8px 24px #0003; }
+  .screen { background:#c9d8b6; color:#18200f; font-family:"Courier New", monospace; font-size:13px; line-height:1.35;
+            min-height:200px; padding:10px; border-radius:6px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .tag { font-size:10px; color:#c7ced6; text-align:center; margin:6px 0 10px; letter-spacing:.08em; }
+  label { color:#c7ced6; font-size:11px; display:block; margin-bottom:4px; }
+  input, select { width:100%; box-sizing:border-box; padding:8px; font-size:16px; margin-bottom:8px; border-radius:6px; border:0; }
+  .keys { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  button { padding:10px 0; font-size:16px; border:0; border-radius:8px; background:#3a4047; color:#fff; cursor:pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #f2c14e; outline-offset:2px; }
+  button.send { background:#2f7d4a; } button.end { background:#a33a3a; }
+</style>
+</head>
+<body>
+<main class="phone" aria-label="Téléphone simulé">
+  <label for="phone">Téléphone (personas synthétiques)</label>
+  <select id="phone"></select>
+  <input id="custom" placeholder="ou numéro E.164 (+216…)" autocomplete="off" aria-label="Autre numéro">
+  <div class="screen" id="screen" dir="auto" role="status" aria-live="polite">Composez {{SERVICE_CODE}} puis Envoyer.</div>
+  <div class="tag">SIMULATION · PAS UN VRAI RÉSEAU · DONNÉES FICTIVES</div>
+  <input id="input" value="{{SERVICE_CODE}}" autocomplete="off" aria-label="Saisie">
+  <div class="keys" id="keys"></div>
+</main>
+<script>
+const CODE = "{{SERVICE_CODE}}";
+let sessionId = null, path = [];
+const $ = id => document.getElementById(id);
+["1","2","3","4","5","6","7","8","9","*","0","#"].forEach(k => {
+  const b = document.createElement("button"); b.textContent = k; b.type = "button";
+  b.onclick = () => { $("input").value += k; }; $("keys").appendChild(b);
+});
+function key(label, cls, fn) { const b = document.createElement("button"); b.textContent = label; b.type = "button";
+  if (cls) b.className = cls; b.onclick = fn; $("keys").appendChild(b); }
+key("Fin", "end", reset);
+key("⌫", "", () => { $("input").value = $("input").value.slice(0, -1); });
+key("Envoyer", "send", submit);
+$("input").addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+
+async function loadPhones() {
+  const list = await (await fetch(location.pathname.replace(/\/$/, "") + "/phones")).json();
+  const keep = $("phone").value;
+  $("phone").innerHTML = "";
+  list.forEach(p => { const o = document.createElement("option"); o.value = p.phone;
+    o.textContent = `${p.label} (${p.status}) ${p.phone}`; $("phone").appendChild(o); });
+  if (keep && list.some(p => p.phone === keep)) $("phone").value = keep;
+}
+function reset() { sessionId = null; path = []; $("screen").textContent = `Composez ${CODE} puis Envoyer.`; $("input").value = CODE; }
+async function submit() {
+  const val = $("input").value.trim();
+  if (!sessionId) {
+    if (val !== CODE) { $("screen").textContent = `Code inconnu. Essayez ${CODE}`; return; }
+    sessionId = "SIM-" + crypto.randomUUID(); path = [];
+  } else { path.push(val); }
+  const phoneNumber = $("custom").value.trim() || $("phone").value;
+  const r = await fetch(location.pathname.replace(/\/$/, "") + "/send", { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId, phoneNumber, text: path.join("*") }) });
+  const t = r.ok ? (await r.json()).reply : "END Erreur du simulateur.";
+  $("screen").textContent = t.slice(4);
+  $("input").value = "";
+  if (t.startsWith("END")) { sessionId = null; path = []; $("input").value = CODE; await loadPhones(); }
+}
+loadPhones();
+</script>
+</body>
+</html>
