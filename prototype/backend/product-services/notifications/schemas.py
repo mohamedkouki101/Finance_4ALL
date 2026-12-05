@@ -295,14 +295,15 @@ class TransactionExplanation(BaseModel):
 
 # ------------------------------------------------- cross-module (contract C5)
 class UserNotification(BaseModel):
-    """Non-transaction notification requested by another module (e.g. AUTONOMY learning nudges)."""
+    """Non-transaction notification requested by another module (AUTONOMY learning nudges,
+    dimension 2 protected purchase / rewards / payment reminders)."""
 
     model_config = ConfigDict(extra="forbid")
 
     user_id: str = Field(min_length=1, max_length=64)  # backend-resolved
-    type: Literal["learning_suggestion"]
+    type: Literal["learning_suggestion", "escrow_update", "reward_earned", "payment_reminder"]
     title: str = Field(min_length=1, max_length=120)  # already in the user's language
-    body: str = Field(min_length=1, max_length=500)  # plain text, no amounts about the user
+    body: str = Field(min_length=1, max_length=500)  # plain text; amounts only for the user's own order/reminder
     dedupe_key: str = Field(min_length=1, max_length=150, pattern=r"^[A-Za-z0-9:_.\-]+$")
     data: dict = Field(default_factory=dict)
     rule_version: str = Field(min_length=1, max_length=32)

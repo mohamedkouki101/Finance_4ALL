@@ -490,7 +490,14 @@ def process_pending_events(session: Session, limit: int = 100) -> list[EventResu
 
 # ------------------------------------------------ cross-module notifications
 # type -> preference that must be ON (opt-in). AUTONOMY contract C5.
-NOTIFY_TYPES = {"learning_suggestion": "learning_suggestions"}
+# type -> preference that gates it (None = always allowed: the sending module has its own user setting,
+# e.g. the user created the reminder, joined the protected purchase or enabled rewards).
+NOTIFY_TYPES = {
+    "learning_suggestion": "learning_suggestions",
+    "escrow_update": None,
+    "reward_earned": None,
+    "payment_reminder": None,
+}
 
 
 def notify_user(req: UserNotification, session: Session | None = None) -> NotifyResult:
@@ -509,7 +516,8 @@ def notify_user(req: UserNotification, session: Session | None = None) -> Notify
 
 def _notify(session: Session, req: UserNotification) -> NotifyResult:
     prefs = get_preferences(session, req.user_id)
-    if not getattr(prefs, NOTIFY_TYPES[req.type]):
+    gate = NOTIFY_TYPES[req.type]
+    if gate and not getattr(prefs, gate):
         return NotifyResult(status="suppressed_by_preference")
     n = create_notification(
         session,

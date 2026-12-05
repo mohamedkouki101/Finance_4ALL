@@ -172,3 +172,14 @@ def test_audit_log_covers_settings_and_system_decisions(client, hdr, ev):
     assert {"threshold.created", "threshold.updated", "threshold.deleted", "trusted_contact.added"} <= actions
     assert client.get("/api/v1/security/audit", headers=hdr["amine"]).json()["total"] == 0
     assert "+216" not in json.dumps(log)  # no phone numbers in the log
+
+
+# ---------------------------------------------------------------- dimension 2 (escrow, rewards, reminders)
+@pytest.mark.parametrize("ntype", ["escrow_update", "reward_earned", "payment_reminder"])
+def test_dimension2_types_are_not_gated_by_learning_opt_in(session, ntype):
+    from notifications import notify_user
+
+    r = notify_user(_nudge(type=ntype, dedupe_key=f"esc:o1:{ntype}", rule_version="escrow-v1"), session)
+    assert r.status == "created"  # learning_suggestions is still off
+    assert notify_user(_nudge(type=ntype, dedupe_key=f"esc:o1:{ntype}", rule_version="escrow-v1"),
+                       session).status == "duplicate"

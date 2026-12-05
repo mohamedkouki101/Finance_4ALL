@@ -15,7 +15,7 @@ Source of the ideas: *FinALL Feature Brainstorm & Developer Brief*, pillar 4. Th
 | Webhook security (brief §12) | Optional HMAC-SHA256 signature + timestamp window on event intake (`NOTIFICATIONS_WEBHOOK_SECRET`). Replays inside the window are harmless (idempotent). | **implemented** |
 | Auditability (brief §11) | `GET /security/audit`: the user's own log of consent changes, settings changes, thresholds, contacts, reports, feedback, and system risk decisions. No amounts or phone numbers. | **implemented** |
 | Consent withdrawal = erasure | Turning `security_signals_consent` off deletes the stored device/region hashes and logs the count. | **implemented** |
-| Cross-module notifications (AUTONOMY C5) | `notify_user()` for opt-in `learning_suggestion` nudges: namespaced dedupe, lock-screen privacy and quiet hours apply, never raises. | **implemented** |
+| Cross-module notifications (AUTONOMY C5, dimension 2) | `notify_user()` for opt-in `learning_suggestion` nudges and dimension 2 `escrow_update` / `reward_earned` / `payment_reminder`: namespaced dedupe, lock-screen privacy and quiet hours apply, never raises. | **implemented** |
 
 ## Feature card (CLAUDE.md §11.3)
 
@@ -85,6 +85,9 @@ res = notify_user(UserNotification(
 ))  # status: created | duplicate | suppressed_by_preference | error. Never raises
 ```
 `learning_suggestions` is an **opt-in** preference (default off). The caller keeps its own frequency caps.
+Dimension 2 types (`escrow_update`, `reward_earned`, `payment_reminder`) are not gated by a preference here: the user
+opted in on their side (joined the order, enabled rewards, created the reminder). Quiet hours, lock-screen privacy and
+the push/SMS switches still apply.
 
 ### 3. Signed event intake (optional, recommended once merged)
 
