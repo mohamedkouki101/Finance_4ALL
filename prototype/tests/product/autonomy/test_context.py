@@ -36,18 +36,24 @@ def test_no_consent_raises_no_consent(session, c4_on):
     assert exc.value.reason == "no_consent"
 
 
-def test_flag_off_raises_not_implemented(session, consented):
+def test_flag_off_raises_not_implemented(session, consented, monkeypatch):
+    from autonomy import config
     from autonomy.context import ContextUnavailable, get_goal_context
+
+    monkeypatch.setenv("AUTONOMY_ENABLE_CONTEXT_C4", "false")
+    config.get_settings.cache_clear()
 
     with pytest.raises(ContextUnavailable) as exc:
         get_goal_context(session, "baya", None)
     assert exc.value.reason == "not_implemented"
 
 
-def test_provider_missing_raises_not_implemented(session, consented, c4_on):
+def test_provider_missing_raises_not_implemented(session, consented, c4_on, monkeypatch):
+    from autonomy import context
     from autonomy.context import ContextUnavailable, get_goal_context, set_provider
 
     set_provider("c4", None)
+    monkeypatch.setitem(context._DEFAULT_IMPORTS, "c4", ("no_such_goals_module", "list_savings_goals"))
     with pytest.raises(ContextUnavailable) as exc:
         get_goal_context(session, "baya", None)
     assert exc.value.reason == "not_implemented"

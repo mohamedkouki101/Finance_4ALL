@@ -84,8 +84,8 @@ def load_env_file(path: Path) -> int:
     return count
 
 
-def _flag(name: str) -> bool:
-    return os.getenv(name, "false").strip().lower() in {"1", "true", "yes", "on"}
+def _flag(name: str, default: str = "false") -> bool:
+    return os.getenv(name, default).strip().lower() in {"1", "true", "yes", "on"}
 
 
 @lru_cache
@@ -95,7 +95,7 @@ def get_settings() -> Settings:
         database_url=os.getenv("DATABASE_URL", "sqlite:///./finforall_autonomy_dev.db"),
         dev_tokens=_parse_dev_tokens(os.getenv("AUTONOMY_DEV_TOKENS", "")),
         enable_context_c3=_flag("AUTONOMY_ENABLE_CONTEXT_C3"),
-        enable_context_c4=_flag("AUTONOMY_ENABLE_CONTEXT_C4"),
+        enable_context_c4=_flag("AUTONOMY_ENABLE_CONTEXT_C4", "true"),  # our own goals: on by default
         groq_api_keys=_parse_keys(os.getenv("GROQ_API_KEY", ""), os.getenv("GROQ_API_KEYS", "")),
         llm_model=os.getenv("AUTONOMY_LLM_MODEL", "openai/gpt-oss-120b"),
         llm_timeout_s=float(os.getenv("AUTONOMY_LLM_TIMEOUT_S", "20")),

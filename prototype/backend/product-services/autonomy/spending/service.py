@@ -134,3 +134,20 @@ def debrief_for(session: Session, user_id: str, day: date | None) -> dict:
     day = day or ref - timedelta(days=1)
     every = history(user_id, ref)
     return daily_debrief(categorized(session, user_id, [t for t in every if t.booked_on <= day], every), day, ref)
+
+
+def monthly_nets_from(txns: list[Txn], ref: date, months: int = 6) -> list[int]:
+    """Net (completed inflow - outflow) of each of the last ``months`` full calendar months that have data."""
+
+    out = []
+    for offset in range(months, 0, -1):
+        start, end = period_bounds("month", offset, ref)
+        rows = [t for t in txns if start <= t.booked_on <= end and t.status == "completed"]
+        if rows:
+            out.append(sum(t.amount for t in rows))
+    return out
+
+
+def monthly_nets(session: Session, user_id: str, months: int = 6) -> list[int]:
+    ref = today()
+    return monthly_nets_from(history(user_id, ref), ref, months)
