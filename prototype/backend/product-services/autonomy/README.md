@@ -1,8 +1,9 @@
 # AUTONOMY: Financial education + Impact & autonomy (dimensions 5-6)
 
-Helps a user become **able to make money decisions on their own**: short lessons, practice simulations
-with real (deterministic) consequences, independent challenges, evidence-based progress, and a grounded
-AI mentor in French, Arabic and Tunisian Derja (experimental). Synthetic, local, no real money.
+Helps a user become **able to make money decisions on their own**: LEARN → PRACTISE → UNDERSTAND → IMPROVE →
+BECOME AUTONOMOUS. Short lessons, a lab with live deterministic consequences, independent challenges,
+evidence-based progress, the user's own (simulated) spending, savings goals, a report and an adaptive journey,
+and a grounded AI mentor in French, Arabic and Tunisian Derja (experimental). Synthetic, local, no real money.
 
 ## Feature card (CLAUDE.md §11.3)
 
@@ -11,22 +12,34 @@ AI mentor in French, Arabic and Tunisian Derja (experimental). Synthetic, local,
 | **Barrier** | Control and autonomy; trust (people must see *why* a result happens, not be told what to do) |
 | **Dimension** | 5 Education + 6 Autonomy |
 | **Owning layer** | Backend module `product-services/autonomy` (FastAPI router), web demo at `/autonomy-demo` |
-| **Data** | Own `aut_*` tables only: learning records, consents, evidence, stage history, recommendations, mentor audit (no message text). No ledger data. Personal numbers only via contracts C3/C4 *with consent*, else typed by the user and labelled `user_entered` |
+| **Data** | Own `aut_*` tables only: learning records, consents, evidence, stage history, recommendations, mentor audit (no message text), savings goals and self-reported entries, category corrections, weekly self-reports, nudge dismissals. **Never transactions or balances**: wallet data is read on each request from `wallet/` (synthetic personas, labelled `simulated`) and only with the spending consent |
 | **API** | `/api/v1/autonomy/*`; see `docs/api-contracts.md` → "Dimensions 5-6: AUTONOMY" |
 | **Security** | user id only from auth (`request.state.user_id`, dev tokens in dev); other users' ids → 404; request bodies forbid extra fields (a body can never carry `user_id`); idempotency keys on submits; `DELETE /me/data` erases everything incl. mentor memory; keys never logged or returned |
-| **AI** | Read-only. Tools are user-scoped and allowlisted; numbers come only from tools (deterministic engines); money actions refused; own-spending questions handed to the Copilot; templates when the LLM is off |
+| **AI** | Read-only. Tools are user-scoped and allowlisted; numbers come only from tools (deterministic engines, insights, goals); money actions refused; own-money questions need the spending consent and get aggregates only (no counterparty, no transaction id); templates when the LLM is off |
 | **Failure handling** | Groq down / 429 / bad answer → next key or deterministic template, HTTP 200. Upstream contracts missing → `ContextUnavailable(reason)` → manual input. Derja render fails → Arabic answer + note |
-| **Tests** | `tests/product/autonomy` (186 offline). Live Groq: `AUTONOMY_LIVE=1` (5 tests) + evals |
+| **Tests** | `tests/product/autonomy` (offline; 345 passed, 5 live skipped at the last run). Live Groq: `AUTONOMY_LIVE=1` (5 tests) + evals |
 
-## Status labels
+## Service catalog and status labels
 
-| Part | Label |
-|---|---|
-| Lessons, quizzes, baseline/reassessment, simulations, progression-v1, recommendations reco-v1, deletion | **implemented** |
-| AI mentor (LangGraph + Groq, `openai/gpt-oss-120b`) | **implemented** (needs keys + consent; otherwise template mode) |
-| Tunisian Derja replies | **experimental** (Groq rewrite; Ollama local backend implemented; HF backend **planned**) |
-| Scenario data (Baya, harvest, loan offers, SMS) | **simulated** (fictional, labelled "Fictif") |
-| Personal goal from savings goals (C4), spending summary (C3), language (C2) | **planned**: seams + fallbacks exist, providers belong to other teams |
+| # | Service | Where | Label |
+|---|---|---|---|
+| 1 | Lessons + knowledge checks (9 lessons, FR/AR) and baseline / reassessment | `learning.py`, `assessment.py`, `content/` | **implemented** |
+| 2 | Daily debrief (facts, missing data, one learning link, non-judgmental suggestion) | `spending/debrief.py`, `GET /money/debrief` | **implemented** on **simulated** wallet data |
+| 3 | Lab: live preview, compare up to 3 options, surprise events, own-words explanation | `lab.py`, `/lab/*` | **implemented** (fictional scenarios labelled "Fictif") |
+| 4 | Scenarios and independent challenges (13, six engines `engines-v2`) | `simulation/` | **implemented**, scenario data **simulated** |
+| 5 | AI mentor that sees results, explains mistakes, adapts to the stage, answers about the user's money | `agent/` | **implemented** (needs Groq keys + consent; otherwise template mode) |
+| 6 | Spending insights: categories you can correct, weekly/monthly summaries, actual vs pending vs estimate | `spending/`, `/money/*` | **implemented** on **simulated** wallet data |
+| 7 | Savings goals: self-reported set-asides, milestones, projection, estimate suggestion | `goals.py`, `/goals*` | **implemented** (never moves money) |
+| 8 | Profile: five dimensions with stage timeline | `progression.py`, `GET /progress` | **implemented** |
+| 9 | Report with four evidence classes kept apart, weekly self-report | `report.py`, `GET /report`, `/self-reports` | **implemented** (self-reports are not verified) |
+| 10 | Adaptive journey + controlled nudges (≤ 3, dismissible, on/off) + wallet-aware recommendations | `journey.py`, `nudges.py`, `recommendations.py` | **implemented** |
+| – | Tunisian Derja replies | `agent/derja/` | **experimental** (Groq rewrite; Ollama implemented; HF **planned**) |
+| – | Real wallet data from Fineract | `wallet/source.py` (`AUTONOMY_WALLET_SOURCE=fineract`) | **planned** (raises `NotImplementedError`) |
+| – | Language from the user profile (C2) | `context.py` | **planned**: seam + fallback exist |
+
+Demo personas (synthetic): **Baya** (seasonal farm worker, Kairouan: paid work in months 6-8 and 11-1),
+**Amine** (small producer: irregular sales, a refund, a reversal, failed and pending payments, look-alike
+duplicates), **Nour** (new user, no history: every view says "insufficient data", never 0).
 
 ## Run it
 
@@ -36,8 +49,9 @@ python -m venv .venv-autonomy
 .venv-autonomy/Scripts/pip install -r backend/product-services/autonomy/requirements.txt   # Windows path
 # put keys in prototype/.env (git-ignored):  GROQ_API_KEYS=key1,key2   (never commit them)
 cd backend/product-services
-FINFORALL_ENV=dev AUTONOMY_DEV_TOKENS=demo-baya:baya ../../.venv-autonomy/Scripts/python -m uvicorn autonomy.dev_app:app --port 8005
-# open http://localhost:8005/autonomy-demo/
+FINFORALL_ENV=dev ../../.venv-autonomy/Scripts/python -m uvicorn autonomy.dev_app:app --port 8005
+# dev tokens default to demo-baya, demo-amine, demo-nour when AUTONOMY_DEV_TOKENS is unset
+# open http://localhost:8005/autonomy-demo/  (tabs: Parcours, Apprendre, Labo, Mon argent, Objectifs, Profil)
 ```
 
 Tests: `cd prototype && .venv-autonomy/Scripts/python -m pytest tests/product/autonomy -q`
@@ -47,9 +61,13 @@ Evals: `python -m autonomy.agent.evals --live` (target ≥ 18/20; measured 20/20
 
 ## How it decides
 
-- **Engines** (`simulation/engines`, `engines-v1`): income smoothing, loan comparison (annuity, Decimal, half-up), scam spotting, goal projection. Integer millimes, pure functions.
+- **Engines** (`simulation/engines`, `engines-v2`): income smoothing (with surprise events), loan comparison (annuity, Decimal, half-up), scam spotting, goal projection, budget plan, purchase options (cash / instalments / save first). Integer millimes, pure functions.
+- **Money** (`cat-v1`, `insights-v1`, `debrief-v1`): rule-based categories (`uncategorized` allowed; a correction for one transaction beats one for a counterparty, which beats the rules); only completed transactions are actual; pending shown apart; failed excluded; refunds and reversals offset their original category; < 14 days of history → `insufficient_data`.
+- **Goals** (`goals-v1`): saved = sum of self-reported entries; milestones 25/50/75/100; suggestion = 20 % of the median monthly net of ≥ 3 months, floored to 5 DT, labelled estimate.
 - **Progression** (`progression-v1`): DISCOVER = a passed knowledge check; APPLY = ≥ 2 different practice scenarios passed with ≤ 1 hint each; MASTER = an independent challenge passed without any help. Stages never go down; each change stores its evidence ids. Assessments measure performance in exercises, not proof of real-life change (shown as a disclaimer).
-- **Recommendations** (`reco-v1`): baseline first, then repeated mistakes, then the weakest dimension's next step; max 3 open; dismiss = 7 days; snooze 1-14 days; done automatically.
+- **Recommendations** (`reco-v2`): baseline first, then repeated mistakes, then (spending consent only) `spending_spike` (last month > 1.3× the one before), `no_buffer` (≥ 2 of the last 3 months negative), `goal_off_track` (pace misses the target date), then the weakest dimension's next step; max 3 open; dismiss = 7 days; snooze 1-14 days; done automatically; a rule that stops applying (e.g. consent withdrawn) expires its recommendation.
+- **Nudges** (`nudges-v1`): explain mistakes (last 24 h) > milestone (last 7 days) > ready for a challenge > debrief ready; max 3; a dismissed key never returns; off switch in `PATCH /me`.
+- **Journey** (`journey-v1`) and **report** (`report-v1`): see the module docstrings; both say `insufficient_data` instead of showing zeros.
 - **Mentor graph**: `pre_guard → agent ⇄ tools (≤ 4 rounds) → final_answer → grounding (1 retry) → finalize`, fallback to templates. Conversation memory is in-process (`MemorySaver`) and resets on restart.
 
 ## Groq keys
@@ -68,3 +86,7 @@ your team is entitled to use.
   HF/Labess: check the model card licence before enabling; never commit weights.
 - Mentor memory is per process; with several workers a conversation may lose its history.
 - Evidence and stages are recomputed on write per dimension; fine for a demo, cache for scale.
+- Wallet histories are synthetic and regenerated on every request (seeded per user, relative to today); a
+  real source must implement `WalletSource` through the Fineract adapter.
+- `GET /report` and `GET /recommendations` refresh recommendations as a side effect (same as before).
+- Self-reports accept an `Idempotency-Key` but do not store it: the per-week upsert is idempotent by itself.

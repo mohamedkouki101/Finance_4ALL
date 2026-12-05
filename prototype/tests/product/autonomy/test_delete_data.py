@@ -59,3 +59,34 @@ def test_delete_data_clears_mentor_memory(client, baya_headers, monkeypatch):
 
 def test_delete_requires_auth(client):
     assert client.delete(f"{BASE}/me/data").status_code == 401
+
+
+def test_delete_removes_goals_overrides_selfreports(client, baya_headers, amine_headers, session):
+    from autonomy.models import CategoryOverride, GoalEntry, NudgeDismissal, SavingsGoal, SelfReport
+    from autonomy.spending.service import HISTORY_START, today
+    from autonomy.wallet import get_wallet_source
+
+    def build(headers, user):
+        client.post(f"{BASE}/consents", json={"scope": "aut.personalize.spending_summary"}, headers=headers)
+        goal = client.post(f"{BASE}/goals", json={"label": "Moto", "target": "500.000"}, headers=headers).json()
+        client.post(f"{BASE}/goals/{goal['id']}/entries", json={"amount": "50.000"}, headers=headers)
+        txn = get_wallet_source().transactions(user, HISTORY_START, today())[0].id
+        client.post(f"{BASE}/money/transactions/{txn}/category", json={"category": "other"}, headers=headers)
+        client.post(f"{BASE}/money/transactions/{txn}/category", json={"category": "other",
+                                                                         "apply_to_counterparty": True}, headers=headers)
+        client.post(f"{BASE}/self-reports", json={"tracked_spending": True, "kept_budget": True, "set_aside": False,
+                                                  "checked_offer": False}, headers=headers)
+        client.post(f"{BASE}/nudges/milestone:{goal['id']}:25/dismiss", headers=headers)
+
+    build(baya_headers, "baya")
+    build(amine_headers, "amine")
+    counts = client.delete(f"{BASE}/me/data", headers=baya_headers).json()["deleted"]
+    for table in ("aut_savings_goals", "aut_goal_entries", "aut_category_overrides", "aut_self_reports",
+                  "aut_nudge_dismissals"):
+        assert counts[table] >= 1, table
+    session.expire_all()
+    for model in (SavingsGoal, GoalEntry, CategoryOverride, SelfReport, NudgeDismissal):
+        assert session.scalar(select(func.count()).select_from(model).where(model.user_id == "baya")) == 0
+        assert session.scalar(select(func.count()).select_from(model).where(model.user_id == "amine")) >= 1
+    assert client.get(f"{BASE}/goals", headers=baya_headers).json() == []
+    assert client.get(f"{BASE}/me", headers=baya_headers).json()["nudges_enabled"] is True  # profile recreated

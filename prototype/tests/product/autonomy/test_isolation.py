@@ -56,3 +56,53 @@ def test_every_user_route_requires_auth(client):
             url = route.path.replace("{", "").replace("}", "")
             r = client.request(method, url, json={})
             assert r.status_code == 401, (method, route.path, r.status_code)
+
+
+# --- Complete feature: goals, entries, category corrections, attempt feedback, lab on a personal simulation ---
+SPEND = "aut.personalize.spending_summary"
+
+
+@pytest.fixture
+def baya_complete_ids(client, baya_headers, amine_headers):
+    from autonomy.wallet import get_wallet_source
+    from autonomy.spending.service import HISTORY_START, today
+
+    goal = client.post(f"{BASE}/goals", json={"label": "Vélo", "target": "300.000"}, headers=baya_headers).json()
+    client.post(f"{BASE}/consents", json={"scope": "aut.personalize.savings_goals"}, headers=baya_headers)
+    personal = client.post(f"{BASE}/simulations", json={"scenario_id": "reach_my_goal", "goal_id": goal["id"]},
+                           headers=baya_headers).json()
+    lesson = client.get(f"{BASE}/lessons", headers=baya_headers).json()[0]["id"]
+    check = client.post(f"{BASE}/lessons/{lesson}/check", headers=baya_headers, json={"answers": {
+        i["id"]: "x" for i in client.get(f"{BASE}/lessons/{lesson}", headers=baya_headers).json()["check_items"]}})
+    txn = get_wallet_source().transactions("baya", HISTORY_START, today())[0].id
+    client.post(f"{BASE}/consents", json={"scope": SPEND}, headers=amine_headers)  # so 404 is not a 403
+    return {"goal": goal["id"], "personal_sim": personal["simulation_id"], "attempt": check.json()["attempt_id"],
+            "txn": txn}
+
+
+COMPLETE_ROUTES = [
+    ("get", "/goals/{goal}", None),
+    ("get", "/goals/{goal}?monthly_plan=10.000", None),
+    ("patch", "/goals/{goal}", {"label": "pris"}),
+    ("post", "/goals/{goal}/entries", {"amount": "10.000"}),
+    ("post", "/money/transactions/{txn}/category", {"category": "food"}),
+    ("post", "/mentor/chat", {"message": "explique", "attempt_id": "{attempt}"}),
+    ("post", "/lab/preview", {"scenario_id": "reach_my_goal", "decisions": {"monthly_contribution": "10.000"},
+                              "simulation_id": "{personal_sim}"}),
+]
+
+
+@pytest.mark.parametrize("method,path,body", COMPLETE_ROUTES)
+def test_other_user_gets_404_complete(client, amine_headers, baya_complete_ids, method, path, body):
+    url = BASE + path.format(**baya_complete_ids)
+    if body:
+        body = {k: v.format(**baya_complete_ids) if isinstance(v, str) else v for k, v in body.items()}
+    r = getattr(client, method)(url, headers=amine_headers, **({"json": body} if body else {}))
+    assert r.status_code == 404 and r.json()["detail"]["code"] == "not_found", r.text
+
+
+def test_goal_lists_and_reports_are_per_user(client, baya_headers, amine_headers, baya_complete_ids):
+    assert client.get(f"{BASE}/goals", headers=amine_headers).json() == []
+    assert client.get(f"{BASE}/self-reports", headers=amine_headers).json() == []
+    report = client.get(f"{BASE}/report", headers=amine_headers).json()
+    assert report["learned"] == [] and report["insufficient_data"] is True
