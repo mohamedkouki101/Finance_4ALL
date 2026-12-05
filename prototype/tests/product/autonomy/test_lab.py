@@ -41,12 +41,13 @@ def test_compare_highlights(client, baya_headers):
                                    "values": [-1320000, 0, -600000]}]
 
 
-def test_compare_purchase_uses_chosen_total(client, baya_headers):
-    options = [{"choice": "cash"}, {"choice": "installments"}, {"choice": "save_first"}]
-    body = client.post(f"{BASE}/lab/compare", json={"scenario_id": "purchase_phone", "options": options},
+def test_compare_tv_now_or_wait_uses_left_over(client, baya_headers):
+    base = {"food": "200.000", "transport": "50.000", "savings": "50.000"}
+    options = [{**base, "other": "0"}, {**base, "other": "350.000"}]
+    body = client.post(f"{BASE}/lab/compare", json={"scenario_id": "souk_tv_offer", "options": options},
                        headers=baya_headers).json()
-    assert body["highlights"][0]["metric"] == "total_paid" and body["highlights"][0]["values"] == [900000, 1040000,
-                                                                                                    900000]
+    hl = body["highlights"][0]
+    assert hl["metric"] == "left_over" and hl["values"] == [100000, -250000] and hl["best_index"] == 0
 
 
 def test_compare_needs_two_to_three_options(client, baya_headers):

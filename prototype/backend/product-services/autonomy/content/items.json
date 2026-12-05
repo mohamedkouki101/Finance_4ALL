@@ -4,7 +4,7 @@
     "version": 1,
     "dimension": "knowledge",
     "concept_id": "interest_cost",
-    "lesson_id": "credit_cost_and_scams",
+    "lesson_id": "rule_total_not_monthly",
     "type": "numeric",
     "prompt": {
       "fr": "Vous empruntez 1200 DT et vous remboursez 110 DT par mois pendant 12 mois, sans frais. Combien coûte ce crédit, en DT ?",
@@ -22,7 +22,7 @@
     "version": 1,
     "dimension": "knowledge",
     "concept_id": "interest_cost",
-    "lesson_id": "credit_cost_and_scams",
+    "lesson_id": "rule_total_not_monthly",
     "type": "numeric",
     "prompt": {
       "fr": "Une moto à 2000 DT à crédit : 95 DT par mois pendant 24 mois, sans frais. Combien coûte le crédit, en DT ?",
@@ -40,7 +40,7 @@
     "version": 1,
     "dimension": "knowledge",
     "concept_id": "scam_signs",
-    "lesson_id": "credit_cost_and_scams",
+    "lesson_id": "rule_never_share_code",
     "type": "single_choice",
     "prompt": {
       "fr": "Un SMS dit : « Vous avez gagné 500 DT, payez 20 DT de frais pour les recevoir. » Que faire ?",
@@ -80,7 +80,7 @@
     "version": 1,
     "dimension": "knowledge",
     "concept_id": "scam_signs",
-    "lesson_id": "credit_cost_and_scams",
+    "lesson_id": "rule_never_share_code",
     "type": "single_choice",
     "prompt": {
       "fr": "Quel message est le plus suspect ?",
@@ -120,7 +120,7 @@
     "version": 1,
     "dimension": "decision_making",
     "concept_id": "compare_offers",
-    "lesson_id": "credit_cost_and_scams",
+    "lesson_id": "rule_total_not_monthly",
     "type": "single_choice",
     "prompt": {
       "fr": "Pour comparer deux crédits pour le même montant, que regardez-vous d'abord ?",
@@ -160,7 +160,7 @@
     "version": 1,
     "dimension": "decision_making",
     "concept_id": "compare_offers",
-    "lesson_id": "credit_cost_and_scams",
+    "lesson_id": "rule_total_not_monthly",
     "type": "single_choice",
     "prompt": {
       "fr": "Offre A : coût total 160 DT. Offre B : taux plus bas mais coût total 180 DT avec les frais. Laquelle coûte le moins ?",
@@ -200,7 +200,7 @@
     "version": 1,
     "dimension": "decision_making",
     "concept_id": "needs_vs_wants",
-    "lesson_id": "budget_irregular_income",
+    "lesson_id": "rule_wait_48h",
     "type": "single_choice",
     "prompt": {
       "fr": "Ce mois-ci l'argent est limité. Que payez-vous en premier ?",
@@ -240,7 +240,7 @@
     "version": 1,
     "dimension": "decision_making",
     "concept_id": "needs_vs_wants",
-    "lesson_id": "budget_irregular_income",
+    "lesson_id": "rule_wait_48h",
     "type": "single_choice",
     "prompt": {
       "fr": "Lequel est un besoin plutôt qu'une envie ?",
@@ -280,7 +280,7 @@
     "version": 1,
     "dimension": "planning",
     "concept_id": "smooth_irregular_income",
-    "lesson_id": "budget_irregular_income",
+    "lesson_id": "rule_pay_yourself",
     "type": "numeric",
     "prompt": {
       "fr": "Baya gagne 1800 DT pendant la récolte et rien le reste de l'année. Combien peut-elle dépenser par mois pour tenir 12 mois, en DT ?",
@@ -298,7 +298,7 @@
     "version": 1,
     "dimension": "planning",
     "concept_id": "smooth_irregular_income",
-    "lesson_id": "budget_irregular_income",
+    "lesson_id": "rule_pay_yourself",
     "type": "numeric",
     "prompt": {
       "fr": "Un artisan gagne 2400 DT sur l'année, surtout en été. Quel montant mensuel prudent, en DT ?",
@@ -316,7 +316,7 @@
     "version": 1,
     "dimension": "planning",
     "concept_id": "goal_timeline",
-    "lesson_id": "saving_goals",
+    "lesson_id": "rule_plan_big_moments",
     "type": "numeric",
     "prompt": {
       "fr": "Objectif : 900 DT. Déjà épargné : 240 DT. Vous mettez 60 DT par mois. Combien de mois faut-il ?",
@@ -334,7 +334,7 @@
     "version": 1,
     "dimension": "planning",
     "concept_id": "goal_timeline",
-    "lesson_id": "saving_goals",
+    "lesson_id": "rule_plan_big_moments",
     "type": "numeric",
     "prompt": {
       "fr": "Objectif : 600 DT. Déjà épargné : 150 DT. 50 DT par mois. Combien de mois ?",
@@ -352,7 +352,7 @@
     "version": 1,
     "dimension": "risk_awareness",
     "concept_id": "emergency_buffer",
-    "lesson_id": "budget_irregular_income",
+    "lesson_id": "rule_small_reserve",
     "type": "single_choice",
     "prompt": {
       "fr": "Pourquoi garder une petite réserve d'argent ?",
@@ -392,7 +392,7 @@
     "version": 1,
     "dimension": "risk_awareness",
     "concept_id": "emergency_buffer",
-    "lesson_id": "budget_irregular_income",
+    "lesson_id": "rule_small_reserve",
     "type": "single_choice",
     "prompt": {
       "fr": "Votre revenu baisse en hiver. Quelle est la meilleure préparation ?",
@@ -432,7 +432,7 @@
     "version": 1,
     "dimension": "risk_awareness",
     "concept_id": "pin_secrecy",
-    "lesson_id": "credit_cost_and_scams",
+    "lesson_id": "rule_never_share_code",
     "type": "single_choice",
     "prompt": {
       "fr": "Quelqu'un dit être un agent du portefeuille électronique et demande votre code PIN. Que faites-vous ?",
@@ -472,7 +472,7 @@
     "version": 1,
     "dimension": "risk_awareness",
     "concept_id": "pin_secrecy",
-    "lesson_id": "credit_cost_and_scams",
+    "lesson_id": "rule_never_share_code",
     "type": "single_choice",
     "prompt": {
       "fr": "Vous recevez un code par SMS que vous n'avez pas demandé, et quelqu'un vous appelle pour l'avoir. Que faire ?",
@@ -512,7 +512,7 @@
     "version": 1,
     "dimension": "confidence_independence",
     "concept_id": "verify_before_acting",
-    "lesson_id": "saving_goals",
+    "lesson_id": "rule_check_before_acting",
     "type": "single_choice",
     "prompt": {
       "fr": "Un voisin propose un placement qui « double votre argent en un mois ». Que faites-vous d'abord ?",
@@ -552,7 +552,7 @@
     "version": 1,
     "dimension": "confidence_independence",
     "concept_id": "verify_before_acting",
-    "lesson_id": "saving_goals",
+    "lesson_id": "rule_check_before_acting",
     "type": "single_choice",
     "prompt": {
       "fr": "Une vidéo en ligne promet un revenu garanti si vous payez une inscription. Votre première réaction ?",
@@ -592,7 +592,7 @@
     "version": 1,
     "dimension": "confidence_independence",
     "concept_id": "tradeoff_reasoning",
-    "lesson_id": "saving_goals",
+    "lesson_id": "rule_wait_48h",
     "type": "single_choice",
     "prompt": {
       "fr": "Épargner 100 DT par mois au lieu de 60 DT : quelle conséquence est vraie ?",
@@ -632,7 +632,7 @@
     "version": 1,
     "dimension": "confidence_independence",
     "concept_id": "tradeoff_reasoning",
-    "lesson_id": "saving_goals",
+    "lesson_id": "rule_wait_48h",
     "type": "single_choice",
     "prompt": {
       "fr": "Payer un téléphone comptant ou en 10 mois avec 150 DT de frais : quelle réflexion est la plus juste ?",
@@ -672,7 +672,7 @@
     "version": 1,
     "dimension": "knowledge",
     "concept_id": "interest_rate",
-    "lesson_id": "interest_basics",
+    "lesson_id": "rule_total_not_monthly",
     "type": "numeric",
     "prompt": {
       "fr": "Un crédit de 500 DT avec 2 % d'intérêt par mois pendant 1 mois coûte combien d'intérêt, en DT ?",
@@ -689,7 +689,7 @@
     "version": 1,
     "dimension": "decision_making",
     "concept_id": "monthly_vs_total",
-    "lesson_id": "interest_basics",
+    "lesson_id": "rule_total_not_monthly",
     "type": "single_choice",
     "prompt": {
       "fr": "Deux offres pour le même téléphone : A = 12 × 80 DT, B = 6 × 150 DT. Laquelle coûte le moins au total ?",
@@ -729,7 +729,7 @@
     "version": 1,
     "dimension": "knowledge",
     "concept_id": "fees_in_cost",
-    "lesson_id": "interest_basics",
+    "lesson_id": "rule_total_not_monthly",
     "type": "single_choice",
     "prompt": {
       "fr": "Un crédit « sans intérêt » demande 40 DT de frais de dossier. Son coût est :",
@@ -762,7 +762,7 @@
     "version": 1,
     "dimension": "risk_awareness",
     "concept_id": "repayment_capacity",
-    "lesson_id": "debt_management",
+    "lesson_id": "rule_total_not_monthly",
     "type": "numeric",
     "prompt": {
       "fr": "Vos revenus du mois sont de 600 DT et vos remboursements de 240 DT. Quelle part de vos revenus va aux remboursements, en % ?",
@@ -779,7 +779,7 @@
     "version": 1,
     "dimension": "decision_making",
     "concept_id": "debt_priority",
-    "lesson_id": "debt_management",
+    "lesson_id": "rule_help_safely",
     "type": "single_choice",
     "prompt": {
       "fr": "Vous avez deux dettes. Laquelle rembourser en premier si vous avez un peu d'argent en plus ?",
@@ -819,7 +819,7 @@
     "version": 1,
     "dimension": "risk_awareness",
     "concept_id": "debt_spiral",
-    "lesson_id": "debt_management",
+    "lesson_id": "rule_total_not_monthly",
     "type": "single_choice",
     "prompt": {
       "fr": "Prendre un nouveau crédit pour payer les mensualités d'un ancien crédit :",
@@ -852,7 +852,7 @@
     "version": 1,
     "dimension": "planning",
     "concept_id": "emergency_buffer_size",
-    "lesson_id": "emergency_fund",
+    "lesson_id": "rule_small_reserve",
     "type": "numeric",
     "prompt": {
       "fr": "Vos dépenses essentielles sont de 300 DT par mois. Une réserve d'un mois représente combien, en DT ?",
@@ -869,7 +869,7 @@
     "version": 1,
     "dimension": "risk_awareness",
     "concept_id": "emergency_use",
-    "lesson_id": "emergency_fund",
+    "lesson_id": "rule_small_reserve",
     "type": "single_choice",
     "prompt": {
       "fr": "À quoi sert la réserve d'urgence ?",
@@ -902,7 +902,7 @@
     "version": 1,
     "dimension": "planning",
     "concept_id": "save_small_regularly",
-    "lesson_id": "emergency_fund",
+    "lesson_id": "rule_small_reserve",
     "type": "single_choice",
     "prompt": {
       "fr": "Avec des revenus irréguliers, comment construire une réserve ?",
@@ -935,7 +935,7 @@
     "version": 1,
     "dimension": "risk_awareness",
     "concept_id": "never_share_code",
-    "lesson_id": "protect_my_account",
+    "lesson_id": "rule_never_share_code",
     "type": "single_choice",
     "prompt": {
       "fr": "Un agent vous appelle et demande le code reçu par SMS pour « sécuriser votre compte ». Vous :",
@@ -968,7 +968,7 @@
     "version": 1,
     "dimension": "confidence_independence",
     "concept_id": "check_duplicates",
-    "lesson_id": "protect_my_account",
+    "lesson_id": "rule_check_before_acting",
     "type": "single_choice",
     "prompt": {
       "fr": "Vous voyez deux paiements identiques le même jour au même commerçant. Que faire d'abord ?",
@@ -1001,7 +1001,7 @@
     "version": 1,
     "dimension": "confidence_independence",
     "concept_id": "urgency_pressure",
-    "lesson_id": "protect_my_account",
+    "lesson_id": "rule_never_share_code",
     "type": "single_choice",
     "prompt": {
       "fr": "Un message dit : « Payez 20 DT dans l'heure sinon votre compte sera fermé ». Le signal d'alerte principal est :",
@@ -1034,7 +1034,7 @@
     "version": 1,
     "dimension": "planning",
     "concept_id": "plan_by_months",
-    "lesson_id": "financial_planning",
+    "lesson_id": "rule_pay_yourself",
     "type": "numeric",
     "prompt": {
       "fr": "Une paie de saison de 1200 DT doit couvrir 4 mois. Combien par mois, en DT ?",
@@ -1051,7 +1051,7 @@
     "version": 1,
     "dimension": "planning",
     "concept_id": "fixed_costs_first",
-    "lesson_id": "financial_planning",
+    "lesson_id": "rule_plan_big_moments",
     "type": "single_choice",
     "prompt": {
       "fr": "Dans un plan mensuel, que prévoir en premier ?",
@@ -1084,7 +1084,7 @@
     "version": 1,
     "dimension": "confidence_independence",
     "concept_id": "review_plan",
-    "lesson_id": "financial_planning",
+    "lesson_id": "rule_plan_big_moments",
     "type": "single_choice",
     "prompt": {
       "fr": "Votre revenu du mois est plus bas que prévu. Le plus utile :",
@@ -1117,7 +1117,7 @@
     "version": 1,
     "dimension": "knowledge",
     "concept_id": "spending_categories",
-    "lesson_id": "understanding_my_spending",
+    "lesson_id": "rule_two_pockets",
     "type": "single_choice",
     "prompt": {
       "fr": "À quoi sert de classer ses dépenses par catégorie ?",
@@ -1150,7 +1150,7 @@
     "version": 1,
     "dimension": "knowledge",
     "concept_id": "actual_vs_estimate",
-    "lesson_id": "understanding_my_spending",
+    "lesson_id": "rule_two_pockets",
     "type": "single_choice",
     "prompt": {
       "fr": "« Estimation : environ 400 DT de dépenses ce mois » signifie :",
@@ -1183,7 +1183,7 @@
     "version": 1,
     "dimension": "planning",
     "concept_id": "read_spike",
-    "lesson_id": "understanding_my_spending",
+    "lesson_id": "rule_plan_big_moments",
     "type": "single_choice",
     "prompt": {
       "fr": "Vos dépenses ont augmenté de 185 DT ce mois-ci à cause des fournitures scolaires. Ce mois est :",
@@ -1205,10 +1205,50 @@
       {
         "id": "failure",
         "text": {
-          "fr": "Un échec de gestion",
-          "ar": "فشل في التسيير"
+          "fr": "La preuve que l'argent est mal géré",
+          "ar": "دليل على سوء التصرّف في المال"
         }
       }
     ]
+  },
+  {
+    "id": "h_decide_amount",
+    "version": 1,
+    "dimension": "decision_making",
+    "concept_id": "help_decided_amount",
+    "lesson_id": "rule_help_safely",
+    "type": "single_choice",
+    "prompt": {
+      "fr": "Ta sœur te demande de l'aide ce mois-ci. Qu'est-ce qui permet d'aider sans manquer de l'essentiel ?",
+      "ar": "أختك تطلب مساعدتك هذا الشهر. ما الذي يسمح بالمساعدة دون أن ينقصك الأساسي؟"
+    },
+    "options": [
+      {
+        "id": "give_all",
+        "text": {
+          "fr": "Donner tout ce qu'elle demande, on verra après",
+          "ar": "إعطاء كل ما تطلبه، وسنرى بعد ذلك"
+        }
+      },
+      {
+        "id": "decide_amount",
+        "text": {
+          "fr": "Regarder ce qui reste après l'essentiel et donner ce montant",
+          "ar": "النظر إلى ما يبقى بعد الأساسيات وإعطاء ذلك المبلغ"
+        }
+      },
+      {
+        "id": "borrow_to_give",
+        "text": {
+          "fr": "Emprunter pour pouvoir donner plus",
+          "ar": "الاقتراض لإعطاء أكثر"
+        }
+      }
+    ],
+    "answer": "decide_amount",
+    "explanation": {
+      "fr": "Aider est un bon choix. Fixer le montant après l'essentiel permet d'aider sans se mettre en danger.",
+      "ar": "المساعدة اختيار جيد. تحديد المبلغ بعد الأساسيات يسمح بالمساعدة دون تعريض نفسك للخطر."
+    }
   }
 ]

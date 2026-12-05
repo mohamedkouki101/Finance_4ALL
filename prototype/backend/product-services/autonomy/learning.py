@@ -48,7 +48,7 @@ def _lesson(lesson_id: str) -> Lesson:
 def list_lessons() -> list[dict]:
     return [{"id": l.id, "version": l.version, "domain": l.domain, "dimensions": l.dimensions,
              "title": l.title.model_dump(), "summary": l.summary.model_dump(),
-             "exercise_scenario_id": l.exercise_scenario_id}
+             "rule": l.rule.model_dump(), "try_scenario_id": l.try_scenario_id}
             for l in load_content().lessons.values()]
 
 
@@ -56,7 +56,8 @@ def lesson_view(lesson_id: str) -> dict:
     lesson = _lesson(lesson_id)
     return {"id": lesson.id, "version": lesson.version, "domain": lesson.domain, "dimensions": lesson.dimensions,
             "title": lesson.title.model_dump(), "summary": lesson.summary.model_dump(),
-            "body": [t.model_dump() for t in lesson.body], "exercise_scenario_id": lesson.exercise_scenario_id,
+            "rule": lesson.rule.model_dump(), "story": lesson.story.model_dump(),
+            "body": [t.model_dump() for t in lesson.body], "try_scenario_id": lesson.try_scenario_id,
             "check_items": [public_item(get_item(i)) for i in lesson.check_item_ids]}
 
 

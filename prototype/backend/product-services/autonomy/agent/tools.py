@@ -220,8 +220,9 @@ def build_tools(session: Session, user_id: str, ctx: dict) -> list[BaseTool]:
         """Get a lesson's title, summary and body text in the learner's language."""
         def run():
             lesson = load_content().lessons[lesson_id]
-            return {"id": lesson.id, "title": lesson.title.get(lang), "summary": lesson.summary.get(lang),
-                    "body": [t.get(lang) for t in lesson.body]}
+            return {"id": lesson.id, "title": lesson.title.get(lang), "rule": lesson.rule.get(lang),
+                    "story": lesson.story.get(lang), "summary": lesson.summary.get(lang),
+                    "body": [t.get(lang) for t in lesson.body], "try_scenario_id": lesson.try_scenario_id}
         return _guard(run)
 
     @tool

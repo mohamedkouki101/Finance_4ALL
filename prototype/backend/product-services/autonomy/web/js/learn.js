@@ -39,8 +39,8 @@ async function openLesson(id) {
     h("div", { class: "form-actions" }, h("button", { class: "primary", type: "submit" }, t().check)));
   const out = h("div", { "aria-live": "polite" });
   const key = formKey();
-  const practise = () => (lesson.exercise_scenario_id
-    ? h("button", { type: "button", onclick: () => go("lab", { scenario: lesson.exercise_scenario_id }) }, t().practiseLab) : null);
+  const practise = () => (lesson.try_scenario_id
+    ? h("button", { type: "button", onclick: () => go("lab", { scenario: lesson.try_scenario_id }) }, t().practiseLab) : null);
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     try {
@@ -95,7 +95,7 @@ export async function renderLearn(params = {}) {
   const lessons = h("ul", { class: "rows" }, catalog.lessons.map((l) => h("li", {},
     h("h3", {}, txt(l.title)), h("p", { class: "muted" }, txt(l.summary)),
     h("div", { class: "actions" }, h("button", { onclick: () => go("learn", { lesson: l.id }) }, t().read),
-      l.exercise_scenario_id ? h("button", { class: "quiet", onclick: () => go("lab", { scenario: l.exercise_scenario_id }) }, t().practiseLab) : null))));
+      l.try_scenario_id ? h("button", { class: "quiet", onclick: () => go("lab", { scenario: l.try_scenario_id }) }, t().practiseLab) : null))));
   app().append(h("section", {}, h("h2", {}, t().lessons), lessons),
     h("section", {}, h("h2", {}, t().challenges), h("ul", { class: "rows" }, catalog.scenarios.filter((s) => s.is_transfer).map(scenarioRow))));
 }

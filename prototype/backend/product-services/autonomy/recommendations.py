@@ -9,7 +9,7 @@ Rules, in priority order (max 3 open):
 2b. with spending consent only (wallet data labelled simulated, aggregates only):
    last full month outflow > 1.3x the month before   -> scenario monthly_budget     (spending_spike)
    >= 2 of the last 3 months with a negative net      -> scenario unexpected_expense (no_buffer)
-   an active goal that misses its date at its pace    -> lesson saving_goals         (goal_off_track)
+   an active goal that misses its date at its pace    -> lesson rule_plan_big_moments (goal_off_track)
 3. per dimension, lowest latest % first:
    stage none     -> the dimension's lesson               (knowledge_gap)
    stage discover -> an unpassed practice scenario         (practice_next)
@@ -105,7 +105,7 @@ def _wallet_signals(session: Session, user_id: str) -> list[tuple[str, str, str]
         out.append(("scenario", "unexpected_expense", "no_buffer"))
     active = session.scalars(select(SavingsGoal).where(SavingsGoal.user_id == user_id, SavingsGoal.status == "active"))
     if any(goals.off_track(session, g) for g in active):
-        out.append(("lesson", "saving_goals", "goal_off_track"))
+        out.append(("lesson", "rule_plan_big_moments", "goal_off_track"))
     return out
 
 

@@ -137,4 +137,23 @@ def test_journey_season_block(client, baya_headers):
     j = client.get(f"{BASE}/journey", headers=baya_headers).json()
     assert j["season"] == {"season_id": "baya_season", "status": "in_progress", "run_id": run_id}
     play_all(client, baya_headers, run_id)
-    assert client.get(f"{BASE}/journey", headers=baya_headers).json()["season"]["status"] == "completed"
+    nxt = client.get(f"{BASE}/journey", headers=baya_headers).json()["season"]
+    assert nxt == {"season_id": "amine_workshop", "status": "not_started", "run_id": None}
+
+
+def test_journey_offers_independent_season_after_guided_ones_and_apply(client, baya_headers, session, monkeypatch):
+    from autonomy import journey
+
+    for season_id in ("baya_season", "amine_workshop"):
+        from autonomy.content import get_season
+
+        rid = client.post(f"{BASE}/seasons/{season_id}/runs", headers=baya_headers).json()["run_id"]
+        for m, d in enumerate(get_season(season_id).check_paths["safe"], start=1):
+            client.post(f"{BASE}/season-runs/{rid}/months/{m}",
+                        json={"option_id": d["option_id"], "set_aside": f"{d['set_aside'] / 1000:.3f}"},
+                        headers=baya_headers)
+    j = client.get(f"{BASE}/journey", headers=baya_headers).json()
+    assert j["season"]["season_id"] == "amine_workshop" and j["season"]["status"] == "completed"
+    stages = {d: "apply" for d in ("knowledge", "decision_making", "planning", "risk_awareness",
+                                   "confidence_independence")}
+    assert journey._season_step(session, "baya", stages)["season_id"] == "mabrouka_season"

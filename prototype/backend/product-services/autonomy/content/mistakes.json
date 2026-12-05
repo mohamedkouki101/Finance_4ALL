@@ -1,106 +1,106 @@
 [
- {
-  "id": "monthly_vs_total",
-  "text": {
-   "fr": "Le paiement en plusieurs fois a coûté plus que le prix comptant.",
-   "ar": "الدفع بالتقسيط كلّف أكثر من السعر نقدًا."
+  {
+    "id": "monthly_vs_total",
+    "text": {
+      "fr": "Le paiement en plusieurs fois a coûté plus que le prix comptant.",
+      "ar": "الدفع بالتقسيط كلّف أكثر من السعر نقدًا."
+    },
+    "observed": {
+      "fr": "Paiement en plusieurs fois choisi ({months}) : le total payé était plus élevé.",
+      "ar": "تم اختيار التقسيط ({months}): المجموع المدفوع كان أعلى."
+    },
+    "rule_lesson_id": "rule_total_not_monthly",
+    "replay_scenario_id": "two_loan_offers"
   },
-  "observed": {
-   "fr": "Paiement en plusieurs fois choisi ({months}) : le total payé était plus élevé.",
-   "ar": "تم اختيار التقسيط ({months}): المجموع المدفوع كان أعلى."
+  {
+    "id": "good_month_illusion",
+    "text": {
+      "fr": "Un bon mois s'est terminé sans rien mettre de côté, puis un mois difficile est arrivé.",
+      "ar": "انتهى شهر جيد دون ادخار شيء، ثم جاء شهر صعب."
+    },
+    "observed": {
+      "fr": "Après les bons mois ({months}), rien n'a été mis de côté avant un mois sans revenu.",
+      "ar": "بعد الأشهر الجيدة ({months})، لم يُدّخر شيء قبل شهر بلا دخل."
+    },
+    "rule_lesson_id": "rule_pay_yourself",
+    "replay_scenario_id": "harvest_income"
   },
-  "rule_lesson_id": "credit_cost_and_scams",
-  "replay_scenario_id": "two_loan_offers"
- },
- {
-  "id": "good_month_illusion",
-  "text": {
-   "fr": "Un bon mois s'est terminé sans rien mettre de côté, puis un mois difficile est arrivé.",
-   "ar": "انتهى شهر جيد دون ادخار شيء، ثم جاء شهر صعب."
+  {
+    "id": "empty_reserve_at_event",
+    "text": {
+      "fr": "Une dépense est arrivée alors que la réserve était vide.",
+      "ar": "جاءت مصاريف والاحتياطي فارغ."
+    },
+    "observed": {
+      "fr": "La réserve était vide quand la dépense est arrivée ({months}).",
+      "ar": "كان الاحتياطي فارغًا عند حلول المصاريف ({months})."
+    },
+    "rule_lesson_id": "rule_small_reserve",
+    "replay_scenario_id": "unexpected_expense"
   },
-  "observed": {
-   "fr": "Après les bons mois ({months}), rien n'a été mis de côté avant un mois sans revenu.",
-   "ar": "بعد الأشهر الجيدة ({months})، لم يُدّخر شيء قبل شهر بلا دخل."
+  {
+    "id": "unplanned_big_purchase",
+    "text": {
+      "fr": "Un gros achat a été décidé sans l'avoir prévu.",
+      "ar": "تم اتخاذ قرار شراء كبير دون تخطيط مسبق."
+    },
+    "observed": {
+      "fr": "Gros achat décidé sans plan ({months}).",
+      "ar": "شراء كبير دون خطة ({months})."
+    },
+    "rule_lesson_id": "rule_wait_48h",
+    "replay_scenario_id": "souk_tv_offer"
   },
-  "rule_lesson_id": "budget_irregular_income",
-  "replay_scenario_id": "harvest_income"
- },
- {
-  "id": "empty_reserve_at_event",
-  "text": {
-   "fr": "Une dépense est arrivée alors que la réserve était vide.",
-   "ar": "جاءت مصاريف والاحتياطي فارغ."
+  {
+    "id": "shared_code",
+    "text": {
+      "fr": "Le code a été donné à quelqu'un qui le demandait.",
+      "ar": "تم إعطاء الرمز لشخص طلبه."
+    },
+    "observed": {
+      "fr": "Le code a été partagé ({months}).",
+      "ar": "تمت مشاركة الرمز ({months})."
+    },
+    "rule_lesson_id": "rule_never_share_code",
+    "replay_scenario_id": "suspicious_sms"
   },
-  "observed": {
-   "fr": "La réserve était vide quand la dépense est arrivée ({months}).",
-   "ar": "كان الاحتياطي فارغًا عند حلول المصاريف ({months})."
+  {
+    "id": "mixed_pockets",
+    "text": {
+      "fr": "L'argent du travail et l'argent de la maison ont été mélangés.",
+      "ar": "تم خلط مال العمل ومال البيت."
+    },
+    "observed": {
+      "fr": "Argent du travail et argent de la maison mélangés ({months}).",
+      "ar": "خلط مال العمل ومال البيت ({months})."
+    },
+    "rule_lesson_id": "rule_two_pockets",
+    "replay_scenario_id": "first_harvest_income"
   },
-  "rule_lesson_id": "emergency_fund",
-  "replay_scenario_id": "unexpected_expense"
- },
- {
-  "id": "unplanned_big_purchase",
-  "text": {
-   "fr": "Un gros achat a été décidé sans l'avoir prévu.",
-   "ar": "تم اتخاذ قرار شراء كبير دون تخطيط مسبق."
+  {
+    "id": "event_not_planned",
+    "text": {
+      "fr": "Un grand moment connu (Ramadan, Aïd, rentrée) est arrivé sans argent prévu.",
+      "ar": "جاءت مناسبة معروفة (رمضان، العيد، العودة المدرسية) دون مال محضّر."
+    },
+    "observed": {
+      "fr": "Grands moments arrivés sans argent prévu ({months}).",
+      "ar": "مناسبات كبيرة جاءت دون مال محضّر ({months})."
+    },
+    "rule_lesson_id": "rule_plan_big_moments",
+    "replay_scenario_id": "monthly_budget"
   },
-  "observed": {
-   "fr": "Gros achat décidé sans plan ({months}).",
-   "ar": "شراء كبير دون خطة ({months})."
-  },
-  "rule_lesson_id": "debt_management",
-  "replay_scenario_id": "monthly_budget"
- },
- {
-  "id": "shared_code",
-  "text": {
-   "fr": "Le code a été donné à quelqu'un qui le demandait.",
-   "ar": "تم إعطاء الرمز لشخص طلبه."
-  },
-  "observed": {
-   "fr": "Le code a été partagé ({months}).",
-   "ar": "تمت مشاركة الرمز ({months})."
-  },
-  "rule_lesson_id": "protect_my_account",
-  "replay_scenario_id": "suspicious_sms"
- },
- {
-  "id": "mixed_pockets",
-  "text": {
-   "fr": "L'argent du travail et l'argent de la maison ont été mélangés.",
-   "ar": "تم خلط مال العمل ومال البيت."
-  },
-  "observed": {
-   "fr": "Argent du travail et argent de la maison mélangés ({months}).",
-   "ar": "خلط مال العمل ومال البيت ({months})."
-  },
-  "rule_lesson_id": "understanding_my_spending",
-  "replay_scenario_id": "first_harvest_income"
- },
- {
-  "id": "event_not_planned",
-  "text": {
-   "fr": "Un grand moment connu (Ramadan, Aïd, rentrée) est arrivé sans argent prévu.",
-   "ar": "جاءت مناسبة معروفة (رمضان، العيد، العودة المدرسية) دون مال محضّر."
-  },
-  "observed": {
-   "fr": "Grands moments arrivés sans argent prévu ({months}).",
-   "ar": "مناسبات كبيرة جاءت دون مال محضّر ({months})."
-  },
-  "rule_lesson_id": "financial_planning",
-  "replay_scenario_id": "monthly_budget"
- },
- {
-  "id": "help_not_planned",
-  "text": {
-   "fr": "Une aide donnée sans montant fixé d'avance a laissé l'essentiel non couvert ensuite.",
-   "ar": "مساعدة دون مبلغ محدد مسبقًا تركت الأساسي غير مغطّى بعدها."
-  },
-  "observed": {
-   "fr": "Après l'aide donnée ({months}), il a manqué de l'argent pour l'essentiel.",
-   "ar": "بعد المساعدة المقدّمة ({months})، نقص المال للأساسيات."
-  },
-  "rule_lesson_id": "emergency_fund",
-  "replay_scenario_id": "unexpected_expense"
- }
+  {
+    "id": "help_not_planned",
+    "text": {
+      "fr": "Une aide donnée sans montant fixé d'avance a laissé l'essentiel non couvert ensuite.",
+      "ar": "مساعدة دون مبلغ محدد مسبقًا تركت الأساسي غير مغطّى بعدها."
+    },
+    "observed": {
+      "fr": "Après l'aide donnée ({months}), il a manqué de l'argent pour l'essentiel.",
+      "ar": "بعد المساعدة المقدّمة ({months})، نقص المال للأساسيات."
+    },
+    "rule_lesson_id": "rule_help_safely",
+    "replay_scenario_id": "family_help_plan"
+  }
 ]

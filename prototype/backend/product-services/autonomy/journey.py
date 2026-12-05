@@ -33,8 +33,8 @@ def _targets(dimension: str) -> tuple[str | None, str | None, list[str]]:
     practice_ok = [s for s in content.scenarios.values()
                    if dimension in s.dimensions and not s.is_transfer and not s.personal]
     practice = None
-    if lesson and lesson.exercise_scenario_id in {s.id for s in practice_ok}:
-        practice = lesson.exercise_scenario_id
+    if lesson and lesson.try_scenario_id in {s.id for s in practice_ok}:
+        practice = lesson.try_scenario_id
     elif practice_ok:
         practice = practice_ok[0].id
     challenges = [s.id for s in content.scenarios.values() if dimension in s.dimensions and s.is_transfer]

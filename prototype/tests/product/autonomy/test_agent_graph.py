@@ -139,10 +139,10 @@ def test_hint_mode_counts_hint(client, baya_headers, consent, session, use_model
 
 
 def test_suggested_actions_returned(client, baya_headers, consent, use_model):
-    use_model(call("suggest_activity", {"kind": "lesson", "target_id": "saving_goals", "why": "objectif"}),
+    use_model(call("suggest_activity", {"kind": "lesson", "target_id": "rule_plan_big_moments", "why": "objectif"}),
               say("Je vous propose la leçon sur l'épargne."))
     body = chat(client, baya_headers, "Que faire ensuite ?")
-    assert body["suggested_actions"] == [{"kind": "lesson", "target_id": "saving_goals", "why": "objectif"}]
+    assert body["suggested_actions"] == [{"kind": "lesson", "target_id": "rule_plan_big_moments", "why": "objectif"}]
 
 
 def test_interaction_log_has_no_text(client, baya_headers, consent, session, use_model):

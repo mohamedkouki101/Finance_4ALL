@@ -44,7 +44,7 @@ def test_reco_fires_at_two_distinct_attempts(client, baya_headers):
     assert pattern_recos(client, baya_headers) == []
     submit_harvest(client, baya_headers, ["spend_while_have"])
     rows = pattern_recos(client, baya_headers)
-    assert [(r["kind"], r["target_id"]) for r in rows] == [("lesson", "budget_irregular_income"),
+    assert [(r["kind"], r["target_id"]) for r in rows] == [("lesson", "rule_pay_yourself"),
                                                            ("scenario", "harvest_income")]
     assert len(rows[0]["trigger_ids"]) == 2 and rows[0]["detail"]["fr"] and rows[0]["detail"]["ar"]
     assert rows[0]["rule_version"] == "reco-v3"

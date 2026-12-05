@@ -1,21 +1,21 @@
 [
   {
     "id": "harvest_income",
-    "version": 1,
+    "version": 2,
     "domain": "budgeting",
     "engine": "income_smoothing",
     "dimensions": [
       "planning",
       "knowledge"
     ],
-    "lesson_id": "budget_irregular_income",
+    "lesson_id": "rule_pay_yourself",
     "title": {
-      "fr": "Revenu saisonnier : faire durer la récolte",
-      "ar": "دخل موسمي: كيف يكفي مال الحصاد"
+      "fr": "Faire durer la moisson",
+      "ar": "جعل أجرة الحصاد تدوم"
     },
     "context": {
-      "fr": "Fictif. Baya, ouvrière agricole à Kairouan, gagne 600 DT par mois pendant les 3 mois de récolte, puis rien pendant 9 mois. Elle a 0 DT d'avance. Combien peut-elle dépenser chaque mois ?",
-      "ar": "مثال خيالي. بية، عاملة فلاحية في القيروان، تكسب 600 دينار شهرياً خلال 3 أشهر الحصاد، ثم لا شيء لمدة 9 أشهر. ليس لديها مال مسبق. كم يمكنها أن تصرف كل شهر؟"
+      "fr": "Fictif. Baya, ouvrière agricole à Kairouan, gagne 600 DT par mois pendant les 3 mois de moisson, puis rien pendant 9 mois. Elle a 0 DT d'avance. L'an dernier, tout était parti en octobre. Combien peut-elle se verser chaque mois, comme un salaire ?",
+      "ar": "مثال خيالي. بية، عاملة فلاحية في القيروان، تكسب 600 دينار في الشهر خلال 3 أشهر من الحصاد، ثم لا شيء طوال 9 أشهر. ليس لديها أي مال مسبق. في العام الماضي نفد كل شيء في أكتوبر. كم يمكنها أن تدفع لنفسها كل شهر كأنه راتب؟"
     },
     "params": {
       "income_by_month": [
@@ -99,7 +99,7 @@
   },
   {
     "id": "two_loan_offers",
-    "version": 1,
+    "version": 2,
     "domain": "credit",
     "engine": "loan_comparison",
     "dimensions": [
@@ -107,14 +107,14 @@
       "risk_awareness",
       "knowledge"
     ],
-    "lesson_id": "credit_cost_and_scams",
+    "lesson_id": "rule_total_not_monthly",
     "title": {
-      "fr": "Deux offres de crédit",
-      "ar": "عرضان للقرض"
+      "fr": "Comprendre le coût total",
+      "ar": "فهم الكلفة الجملية"
     },
     "context": {
-      "fr": "Fictif. Vous avez besoin de 1200 DT pour réparer un outil de travail, sur 12 mois. Offre A : 2 % par mois, sans frais. Offre B : 1,5 % par mois, mais 60 DT de frais de dossier. Laquelle choisissez-vous ?",
-      "ar": "مثال خيالي. تحتاج 1200 دينار لإصلاح أداة عمل، على 12 شهراً. العرض أ: 2٪ في الشهر، بدون مصاريف. العرض ب: 1,5٪ في الشهر، لكن مع 60 ديناراً مصاريف ملف. أيهما تختار؟"
+      "fr": "Fictif. Hédi répare des vélos à Gabès. Son compresseur casse : il lui faut 1200 DT, à rembourser sur 12 mois. Offre A : 2 % par mois, sans frais. Offre B : 1,5 % par mois, mais 60 DT de frais de dossier. Avant de choisir, regardez ce que chaque offre coûte au total.",
+      "ar": "مثال خيالي. الهادي يصلح الدراجات في قابس. تعطّل الضاغط: يحتاج 1200 دينار يسدّدها على 12 شهرًا. العرض أ: 2 % في الشهر دون مصاريف. العرض ب: 1,5 % في الشهر لكن مع 60 دينارًا مصاريف ملف. قبل الاختيار، انظر كم يكلّف كل عرض في المجموع."
     },
     "params": {
       "offers": [
@@ -196,11 +196,18 @@
         "fr": "Les 60 DT de frais changent-ils le classement ?",
         "ar": "هل تغيّر مصاريف الـ 60 ديناراً الترتيب؟"
       }
-    ]
+    ],
+    "prediction": {
+      "kind": "engine_passed",
+      "question": {
+        "fr": "L'offre choisie est-elle celle qui coûte le moins au total ?",
+        "ar": "هل العرض المختار هو الأقل كلفة في المجموع؟"
+      }
+    }
   },
   {
     "id": "suspicious_sms",
-    "version": 1,
+    "version": 2,
     "domain": "safety",
     "engine": "scam_spotting",
     "dimensions": [
@@ -208,14 +215,14 @@
       "knowledge",
       "confidence_independence"
     ],
-    "lesson_id": "credit_cost_and_scams",
+    "lesson_id": "rule_never_share_code",
     "title": {
-      "fr": "Un SMS trop beau",
-      "ar": "إرسالية جميلة أكثر من اللازم"
+      "fr": "Le SMS du faux gain",
+      "ar": "رسالة الربح الكاذب"
     },
     "context": {
-      "fr": "Fictif. Vous recevez : « Félicitations ! Vous avez gagné 500 DT. Envoyez votre code PIN et 20 DT de frais au numéro ci-dessous pour recevoir votre prix aujourd'hui. » Cochez les signes d'arnaque.",
-      "ar": "مثال خيالي. وصلتك: «مبروك! ربحت 500 دينار. أرسل رمزك السري و20 ديناراً مصاريف إلى الرقم أسفله لتتحصل على جائزتك اليوم.» اختر علامات التحيل."
+      "fr": "Fictif. Pendant la cueillette, Mabrouka reçoit : « Félicitations ! Vous avez gagné 500 DT. Envoyez votre code PIN et 20 DT de frais au numéro ci-dessous pour recevoir votre prix aujourd'hui. » Cochez les signes d'arnaque.",
+      "ar": "مثال خيالي. أثناء الجني، وصلت مبروكة رسالة: «مبروك! ربحت 500 دينار. أرسل رمزك السري و20 دينارًا مصاريف إلى الرقم أسفله لتتحصل على جائزتك اليوم.» اختر علامات التحيّل."
     },
     "params": {
       "red_flags": [
@@ -319,7 +326,14 @@
         "fr": "Pourquoi un message voudrait-il que vous agissiez « aujourd'hui » ?",
         "ar": "لماذا تريدك رسالة أن تتصرف «اليوم»؟"
       }
-    ]
+    ],
+    "prediction": {
+      "kind": "engine_passed",
+      "question": {
+        "fr": "Pensez-vous avoir repéré assez de signaux, sans fausse alerte ?",
+        "ar": "هل تعتقد أنك اكتشفت ما يكفي من العلامات، دون إنذار خاطئ؟"
+      }
+    }
   },
   {
     "id": "reach_my_goal",
@@ -331,7 +345,7 @@
       "decision_making",
       "confidence_independence"
     ],
-    "lesson_id": "saving_goals",
+    "lesson_id": "rule_plan_big_moments",
     "personal": true,
     "personal_inputs": [
       "target",
@@ -464,98 +478,15 @@
       }
     ],
     "pass_threshold": 2,
-    "hints": []
-  },
-  {
-    "id": "phone_seller_offer_transfer",
-    "version": 1,
-    "domain": "credit",
-    "engine": "loan_comparison",
-    "dimensions": [
-      "decision_making",
-      "confidence_independence"
-    ],
-    "is_transfer": true,
-    "title": {
-      "fr": "Défi en autonomie : l'offre du vendeur de téléphones",
-      "ar": "تحدٍّ مستقل: عرض بائع الهواتف"
-    },
-    "context": {
-      "fr": "Fictif. Défi sans mentor. Un téléphone coûte 900 DT. Option A : payer 900 DT comptant. Option B : « facilité » en 10 mois, 0 % mais 150 DT de frais. Vous pouvez payer comptant sans toucher à votre réserve.",
-      "ar": "مثال خيالي. تحدٍّ دون مرشد. هاتف ثمنه 900 دينار. الخيار أ: الدفع نقداً 900 دينار. الخيار ب: «تسهيلات» على 10 أشهر، 0٪ لكن مع 150 ديناراً مصاريف. يمكنك الدفع نقداً دون المساس باحتياطيك."
-    },
-    "params": {
-      "offers": [
-        {
-          "id": "A",
-          "principal": 900000,
-          "monthly_rate_bp": 0,
-          "months": 1,
-          "fees": 0
-        },
-        {
-          "id": "B",
-          "principal": 900000,
-          "monthly_rate_bp": 0,
-          "months": 10,
-          "fees": 150000
-        }
-      ]
-    },
-    "decision_schema": {
-      "chosen_offer_id": {
-        "type": "choice",
-        "label": {
-          "fr": "Option choisie",
-          "ar": "الخيار المختار"
-        },
-        "options": [
-          {
-            "id": "A",
-            "text": {
-              "fr": "A : comptant",
-              "ar": "أ: نقداً"
-            }
-          },
-          {
-            "id": "B",
-            "text": {
-              "fr": "B : en 10 mois",
-              "ar": "ب: على 10 أشهر"
-            }
-          }
-        ]
+    "hints": [],
+    "lesson_id": null,
+    "prediction": {
+      "kind": "first_shortfall_month",
+      "question": {
+        "fr": "Avec ce montant, à quel mois l'argent manquera-t-il pour la première fois ? (0 si jamais)",
+        "ar": "بهذا المبلغ، في أي شهر سينقص المال لأول مرة؟ (0 إن لم ينقص أبدًا)"
       }
-    },
-    "reasons": [
-      {
-        "id": "fees_are_cost",
-        "text": {
-          "fr": "Les 150 DT de frais sont un vrai coût",
-          "ar": "مصاريف الـ 150 ديناراً كلفة حقيقية"
-        },
-        "weight": 2
-      },
-      {
-        "id": "buffer_safe",
-        "text": {
-          "fr": "Ma réserve reste intacte, donc payer comptant ne me met pas en risque",
-          "ar": "احتياطيي يبقى كما هو، فالدفع نقداً لا يعرضني للخطر"
-        },
-        "weight": 1
-      },
-      {
-        "id": "zero_percent_free",
-        "text": {
-          "fr": "0 % veut dire gratuit",
-          "ar": "0٪ تعني مجاني"
-        },
-        "weight": -2,
-        "mistake_tag": "monthly_vs_total"
-      }
-    ],
-    "pass_threshold": 2,
-    "hints": []
+    }
   },
   {
     "id": "fake_agent_call_transfer",
@@ -667,7 +598,15 @@
       }
     ],
     "pass_threshold": 2,
-    "hints": []
+    "hints": [],
+    "lesson_id": null,
+    "prediction": {
+      "kind": "engine_passed",
+      "question": {
+        "fr": "Pensez-vous avoir repéré assez de signaux, sans fausse alerte ?",
+        "ar": "هل تعتقد أنك اكتشفت ما يكفي من العلامات، دون إنذار خاطئ؟"
+      }
+    }
   },
   {
     "id": "price_vs_total_cost_transfer",
@@ -675,7 +614,8 @@
     "domain": "credit",
     "engine": "loan_comparison",
     "dimensions": [
-      "knowledge"
+      "knowledge",
+      "decision_making"
     ],
     "is_transfer": true,
     "title": {
@@ -757,25 +697,33 @@
       }
     ],
     "pass_threshold": 2,
-    "hints": []
+    "hints": [],
+    "lesson_id": null,
+    "prediction": {
+      "kind": "engine_passed",
+      "question": {
+        "fr": "L'offre choisie est-elle celle qui coûte le moins au total ?",
+        "ar": "هل العرض المختار هو الأقل كلفة في المجموع؟"
+      }
+    }
   },
   {
     "id": "monthly_budget",
-    "version": 1,
+    "version": 2,
     "domain": "budgeting",
     "engine": "budget_plan",
     "dimensions": [
       "planning",
       "decision_making"
     ],
-    "lesson_id": "understanding_my_spending",
+    "lesson_id": "rule_plan_big_moments",
     "title": {
-      "fr": "Mon budget du mois",
-      "ar": "ميزانيتي الشهرية"
+      "fr": "Le mois avant l'Aïd",
+      "ar": "الشهر الذي يسبق العيد"
     },
     "context": {
-      "fr": "Fictif. Sami livre des colis à mobylette à Sfax. Ce mois-ci il a gagné 650 DT. Son loyer et l'électricité font 280 DT. Répartissez le reste.",
-      "ar": "مثال خيالي. سامي يوصل الطرود بدراجة نارية في صفاقس. هذا الشهر كسب 650 ديناراً. الكراء والكهرباء 280 ديناراً. وزّع الباقي."
+      "fr": "Fictif. Sami livre des colis à mobylette à Sfax. Ce mois-ci il a gagné 650 DT. Loyer et électricité : 280 DT. L'Aïd est dans trois mois et il veut y arriver sans emprunter. Répartissez le reste, en pensant à ce que vous mettez de côté pour l'Aïd.",
+      "ar": "مثال خيالي. سامي يوصل الطرود بدراجة نارية في صفاقس. هذا الشهر كسب 650 دينارًا. الكراء والكهرباء: 280 دينارًا. العيد بعد ثلاثة أشهر ويريد أن يصل إليه دون اقتراض. وزّع الباقي، وفكّر فيما تضعه جانبًا للعيد."
     },
     "params": {
       "income": 650000,
@@ -855,25 +803,32 @@
         "fr": "Votre total prévu dépasse-t-il 650 DT ?",
         "ar": "هل يتجاوز مجموع ما خططت له 650 ديناراً؟"
       }
-    ]
+    ],
+    "prediction": {
+      "kind": "engine_passed",
+      "question": {
+        "fr": "Avec ce plan, le mois tient-il (rien en dessous de zéro) avec une part mise de côté ?",
+        "ar": "بهذه الخطة، هل يصمد الشهر (لا شيء تحت الصفر) مع جزء مدّخر؟"
+      }
+    }
   },
   {
     "id": "first_harvest_income",
-    "version": 1,
+    "version": 2,
     "domain": "budgeting",
     "engine": "budget_plan",
     "dimensions": [
       "planning",
       "knowledge"
     ],
-    "lesson_id": "financial_planning",
+    "lesson_id": "rule_two_pockets",
     "title": {
-      "fr": "Première paie de saison",
-      "ar": "أول أجر موسمي"
+      "fr": "Deux poches : l'atelier et la maison",
+      "ar": "جيبان: الورشة والبيت"
     },
     "context": {
-      "fr": "Fictif. Mabrouka reçoit 1200 DT pour la cueillette des olives. Cet argent doit couvrir 4 mois. Ses charges fixes sont de 150 DT par mois. Planifiez un mois type.",
-      "ar": "مثال خيالي. مبروكة تتقاضى 1200 دينار مقابل جني الزيتون. يجب أن يغطي هذا المال 4 أشهر. مصاريفها القارة 150 ديناراً في الشهر. خطط لشهر نموذجي."
+      "fr": "Fictif. Amine vend sa première production de harissa : 1200 DT, qui doivent couvrir 4 mois. L'atelier coûte 150 DT par mois (location et gaz) : c'est sa poche « travail ». Planifiez un mois type de la maison avec ce qui reste.",
+      "ar": "مثال خيالي. باع أمين أول إنتاجه من الهريسة: 1200 دينار يجب أن تغطي 4 أشهر. الورشة تكلّف 150 دينارًا في الشهر (الكراء والغاز): هذا جيب «العمل». خطّط لشهر نموذجي للبيت بما يبقى."
     },
     "params": {
       "income": 1200000,
@@ -947,25 +902,32 @@
         "fr": "Après les 150 DT fixes, combien reste-t-il par mois ?",
         "ar": "بعد 150 ديناراً قارة، كم يبقى في الشهر؟"
       }
-    ]
+    ],
+    "prediction": {
+      "kind": "engine_passed",
+      "question": {
+        "fr": "Avec ce plan, le mois tient-il (rien en dessous de zéro) avec une part mise de côté ?",
+        "ar": "بهذه الخطة، هل يصمد الشهر (لا شيء تحت الصفر) مع جزء مدّخر؟"
+      }
+    }
   },
   {
     "id": "unexpected_expense",
-    "version": 1,
+    "version": 2,
     "domain": "risk",
     "engine": "income_smoothing",
     "dimensions": [
       "risk_awareness",
       "planning"
     ],
-    "lesson_id": "emergency_fund",
+    "lesson_id": "rule_small_reserve",
     "title": {
       "fr": "Et si un imprévu arrive ?",
-      "ar": "ماذا لو حدث طارئ؟"
+      "ar": "وإذا جاء طارئ؟"
     },
     "context": {
-      "fr": "Fictif. Leïla gagne environ 450 DT par mois pendant 6 mois. Choisissez une dépense mensuelle. Dans le labo, déclenchez l'imprévu (une facture médicale) pour voir si votre plan tient.",
-      "ar": "مثال خيالي. ليلى تكسب حوالي 450 ديناراً شهرياً لمدة 6 أشهر. اختر مصروفاً شهرياً. في المختبر، شغّل الطارئ (فاتورة طبية) لترى إن كانت خطتك تصمد."
+      "fr": "Fictif. Leïla coud des vêtements à Monastir et gagne environ 450 DT par mois pendant 6 mois. Choisissez une dépense mensuelle. Dans le labo, déclenchez l'imprévu (la facture du médecin de sa mère) pour voir si votre plan tient.",
+      "ar": "مثال خيالي. ليلى تخيط الملابس في المنستير وتكسب حوالي 450 دينارًا في الشهر طوال 6 أشهر. اختر مصروفًا شهريًا. في المخبر، شغّل الطارئ (فاتورة طبيب أمها) لترى إن كانت خطتك تصمد."
     },
     "params": {
       "income_by_month": [
@@ -1053,116 +1015,6 @@
     }
   },
   {
-    "id": "purchase_phone",
-    "version": 1,
-    "domain": "credit",
-    "engine": "purchase_options",
-    "dimensions": [
-      "decision_making",
-      "knowledge",
-      "risk_awareness"
-    ],
-    "lesson_id": "debt_management",
-    "title": {
-      "fr": "Acheter un téléphone",
-      "ar": "شراء هاتف"
-    },
-    "context": {
-      "fr": "Fictif. Le téléphone coûte 900 DT. Vous avez 300 DT et pouvez mettre 100 DT de côté par mois. Le vendeur propose 12 × 85 DT avec 20 DT de frais. Vous voulez garder au moins 100 DT pour les imprévus.",
-      "ar": "مثال خيالي. الهاتف بـ900 دينار. لديك 300 دينار ويمكنك ادخار 100 دينار في الشهر. البائع يقترح 12 × 85 ديناراً مع 20 ديناراً مصاريف. تريد الاحتفاظ بـ100 دينار على الأقل للطوارئ."
-    },
-    "params": {
-      "price": 900000,
-      "cash_available": 300000,
-      "monthly_free": 100000,
-      "min_buffer": 100000,
-      "installment": {
-        "months": 12,
-        "monthly": 85000,
-        "fee": 20000
-      }
-    },
-    "decision_schema": {
-      "choice": {
-        "type": "choice",
-        "label": {
-          "fr": "Votre choix",
-          "ar": "اختيارك"
-        },
-        "options": [
-          {
-            "id": "cash",
-            "text": {
-              "fr": "Payer comptant maintenant",
-              "ar": "الدفع نقداً الآن"
-            }
-          },
-          {
-            "id": "installments",
-            "text": {
-              "fr": "Payer en 12 fois",
-              "ar": "الدفع على 12 قسطاً"
-            }
-          },
-          {
-            "id": "save_first",
-            "text": {
-              "fr": "Économiser d'abord, puis acheter",
-              "ar": "الادخار أولاً ثم الشراء"
-            }
-          }
-        ]
-      }
-    },
-    "reasons": [
-      {
-        "id": "compare_total",
-        "text": {
-          "fr": "Je compare le total payé de chaque option",
-          "ar": "أقارن المجموع المدفوع لكل خيار"
-        },
-        "weight": 2
-      },
-      {
-        "id": "keep_buffer",
-        "text": {
-          "fr": "Je garde ma réserve pour les imprévus",
-          "ar": "أحتفظ باحتياطي للطوارئ"
-        },
-        "weight": 1
-      },
-      {
-        "id": "small_monthly",
-        "text": {
-          "fr": "85 DT par mois, ça a l'air petit",
-          "ar": "85 ديناراً في الشهر تبدو قليلة"
-        },
-        "weight": -2,
-        "mistake_tag": "monthly_vs_total"
-      },
-      {
-        "id": "need_now",
-        "text": {
-          "fr": "Je le veux tout de suite, quoi qu'il en coûte",
-          "ar": "أريده فوراً مهما كلّف"
-        },
-        "weight": -1,
-        "mistake_tag": "unplanned_big_purchase"
-      }
-    ],
-    "pass_threshold": 2,
-    "hints": [
-      {
-        "fr": "Combien payez-vous au total avec 12 × 85 DT et 20 DT de frais ?",
-        "ar": "كم تدفع في المجموع مع 12 × 85 ديناراً و20 ديناراً مصاريف؟"
-      },
-      {
-        "fr": "Quelle option garde au moins 100 DT de réserve ?",
-        "ar": "أي خيار يحتفظ بـ100 دينار احتياطياً على الأقل؟"
-      }
-    ]
-  },
-  {
     "id": "market_stall_budget_transfer",
     "version": 1,
     "domain": "budgeting",
@@ -1241,6 +1093,337 @@
       }
     ],
     "pass_threshold": 2,
-    "hints": []
+    "hints": [],
+    "lesson_id": null,
+    "prediction": {
+      "kind": "engine_passed",
+      "question": {
+        "fr": "Avec ce plan, le mois tient-il (rien en dessous de zéro) avec une part mise de côté ?",
+        "ar": "بهذه الخطة، هل يصمد الشهر (لا شيء تحت الصفر) مع جزء مدّخر؟"
+      }
+    }
+  },
+  {
+    "id": "souk_tv_offer",
+    "version": 1,
+    "domain": "budgeting",
+    "engine": "budget_plan",
+    "dimensions": [
+      "decision_making",
+      "confidence_independence"
+    ],
+    "lesson_id": "rule_wait_48h",
+    "title": {
+      "fr": "La télé « seulement aujourd'hui »",
+      "ar": "التلفاز «اليوم فقط»"
+    },
+    "context": {
+      "fr": "Fictif. Nour vend du pain tabouna à Kairouan. Ce mois-ci : 700 DT. Loyer et électricité : 300 DT. Au souk, une télé à 350 DT est « en promotion, seulement aujourd'hui ». La rentrée est le mois prochain. Si vous achetez la télé, mettez-la dans « Autres dépenses ».",
+      "ar": "مثال خيالي. نور تبيع خبز الطابونة في القيروان. هذا الشهر: 700 دينار. الكراء والكهرباء: 300 دينار. في السوق تلفاز بـ 350 دينارًا «بتخفيض، اليوم فقط». العودة المدرسية الشهر القادم. إن اشتريت التلفاز، ضعه في «مصاريف أخرى»."
+    },
+    "params": {
+      "income": 700000,
+      "fixed_costs": 300000
+    },
+    "decision_schema": {
+      "food": {
+        "type": "amount",
+        "label": {
+          "fr": "Nourriture (DT)",
+          "ar": "الأكل (دينار)"
+        }
+      },
+      "transport": {
+        "type": "amount",
+        "label": {
+          "fr": "Transport (DT)",
+          "ar": "النقل (دينار)"
+        }
+      },
+      "savings": {
+        "type": "amount",
+        "label": {
+          "fr": "Mis de côté (DT)",
+          "ar": "المدّخر (دينار)"
+        }
+      },
+      "other": {
+        "type": "amount",
+        "label": {
+          "fr": "Autres dépenses, dont la télé (DT)",
+          "ar": "مصاريف أخرى، منها التلفاز (دينار)"
+        }
+      }
+    },
+    "reasons": [
+      {
+        "id": "wait_and_compare",
+        "text": {
+          "fr": "J'attends 48 heures et je compare",
+          "ar": "أنتظر 48 ساعة وأقارن"
+        },
+        "weight": 2
+      },
+      {
+        "id": "needs_first_tv",
+        "text": {
+          "fr": "Je couvre d'abord la nourriture et la rentrée",
+          "ar": "أغطي أولًا الأكل والعودة المدرسية"
+        },
+        "weight": 1
+      },
+      {
+        "id": "buy_today",
+        "text": {
+          "fr": "C'est seulement aujourd'hui, j'achète tout de suite",
+          "ar": "إنه اليوم فقط، أشتري فورًا"
+        },
+        "weight": -2,
+        "mistake_tag": "unplanned_big_purchase"
+      }
+    ],
+    "pass_threshold": 2,
+    "hints": [
+      {
+        "fr": "Que reste-t-il après le loyer, si la télé est achetée ?",
+        "ar": "ماذا يبقى بعد الكراء إذا اشتُري التلفاز؟"
+      },
+      {
+        "fr": "La promotion reviendra-t-elle ? Et la rentrée, elle, attendra-t-elle ?",
+        "ar": "هل سيعود التخفيض؟ وهل ستنتظر العودة المدرسية؟"
+      }
+    ],
+    "prediction": {
+      "kind": "engine_passed",
+      "question": {
+        "fr": "Avec ce plan, le mois tient-il (rien en dessous de zéro) avec une part mise de côté ?",
+        "ar": "بهذه الخطة، هل يصمد الشهر (لا شيء تحت الصفر) مع جزء مدّخر؟"
+      }
+    }
+  },
+  {
+    "id": "family_help_plan",
+    "version": 1,
+    "domain": "budgeting",
+    "engine": "budget_plan",
+    "dimensions": [
+      "decision_making",
+      "risk_awareness"
+    ],
+    "lesson_id": "rule_help_safely",
+    "title": {
+      "fr": "Aider sa tante, en décidant le montant",
+      "ar": "مساعدة الخالة مع تحديد المبلغ"
+    },
+    "context": {
+      "fr": "Fictif. Baya a reçu 600 DT ce mois-ci. Loyer et électricité : 250 DT. Sa tante a besoin d'aide pour des médicaments. Mettez dans « Aide à la famille » le montant que vous décidez de donner : c'est votre choix, et aider est une bonne chose.",
+      "ar": "مثال خيالي. تحصّلت بية على 600 دينار هذا الشهر. الكراء والكهرباء: 250 دينارًا. خالتها تحتاج مساعدة لشراء الأدوية. ضع في «مساعدة العائلة» المبلغ الذي تقرّر إعطاءه: هذا اختيارك، والمساعدة أمر جيد."
+    },
+    "params": {
+      "income": 600000,
+      "fixed_costs": 250000
+    },
+    "decision_schema": {
+      "food": {
+        "type": "amount",
+        "label": {
+          "fr": "Nourriture (DT)",
+          "ar": "الأكل (دينار)"
+        }
+      },
+      "transport": {
+        "type": "amount",
+        "label": {
+          "fr": "Transport (DT)",
+          "ar": "النقل (دينار)"
+        }
+      },
+      "savings": {
+        "type": "amount",
+        "label": {
+          "fr": "Mis de côté (DT)",
+          "ar": "المدّخر (دينار)"
+        }
+      },
+      "other": {
+        "type": "amount",
+        "label": {
+          "fr": "Aide à la famille (DT)",
+          "ar": "مساعدة العائلة (دينار)"
+        }
+      }
+    },
+    "reasons": [
+      {
+        "id": "decide_after_needs",
+        "text": {
+          "fr": "Je décide le montant après la nourriture et les charges",
+          "ar": "أقرّر المبلغ بعد الأكل والمصاريف الثابتة"
+        },
+        "weight": 2
+      },
+      {
+        "id": "keep_small_reserve",
+        "text": {
+          "fr": "Je garde aussi un peu de côté",
+          "ar": "أحتفظ أيضًا بقليل جانبًا"
+        },
+        "weight": 1
+      },
+      {
+        "id": "give_without_counting",
+        "text": {
+          "fr": "Je donne sans compter, on verra après",
+          "ar": "أعطي دون حساب، وسنرى بعد"
+        },
+        "weight": -1
+      }
+    ],
+    "pass_threshold": 2,
+    "hints": [
+      {
+        "fr": "Combien reste-t-il après le loyer et la nourriture ?",
+        "ar": "كم يبقى بعد الكراء والأكل؟"
+      },
+      {
+        "fr": "Quel montant pouvez-vous donner sans vider votre réserve ?",
+        "ar": "ما المبلغ الذي يمكنك إعطاؤه دون إفراغ احتياطيك؟"
+      }
+    ],
+    "prediction": {
+      "kind": "engine_passed",
+      "question": {
+        "fr": "Avec ce plan, le mois tient-il (rien en dessous de zéro) avec une part mise de côté ?",
+        "ar": "بهذه الخطة، هل يصمد الشهر (لا شيء تحت الصفر) مع جزء مدّخر؟"
+      }
+    }
+  },
+  {
+    "id": "double_debit_check",
+    "version": 1,
+    "domain": "safety",
+    "engine": "scam_spotting",
+    "dimensions": [
+      "confidence_independence",
+      "knowledge"
+    ],
+    "lesson_id": "rule_check_before_acting",
+    "title": {
+      "fr": "Deux fois 45 DT ?",
+      "ar": "مرتين 45 دينارًا؟"
+    },
+    "context": {
+      "fr": "Fictif. Amine voit dans son historique deux paiements de 45 DT au même fournisseur, à 10 h 02. Puis un SMS d'un numéro inconnu : « Paiement échoué, repayez vite via ce lien. » Cochez ce qui doit vous faire vérifier avant d'agir.",
+      "ar": "مثال خيالي. يرى أمين في سجلّه دفعتين بـ 45 دينارًا لنفس المزوّد في الساعة 10:02. ثم رسالة من رقم مجهول: «فشل الدفع، أعد الدفع بسرعة عبر هذا الرابط.» اختر ما يجب أن يجعلك تتحقّق قبل التصرّف."
+    },
+    "params": {
+      "red_flags": [
+        "same_amount_same_time",
+        "link_in_sms",
+        "pay_again_fast",
+        "unknown_number"
+      ],
+      "decoys": [
+        "supplier_known",
+        "amount_in_dt"
+      ]
+    },
+    "decision_schema": {
+      "selected": {
+        "type": "multi",
+        "label": {
+          "fr": "À vérifier",
+          "ar": "يجب التحقّق منه"
+        },
+        "options": [
+          {
+            "id": "same_amount_same_time",
+            "text": {
+              "fr": "Même montant, même heure",
+              "ar": "نفس المبلغ ونفس الساعة"
+            }
+          },
+          {
+            "id": "link_in_sms",
+            "text": {
+              "fr": "Un lien pour payer dans le SMS",
+              "ar": "رابط للدفع في الرسالة"
+            }
+          },
+          {
+            "id": "pay_again_fast",
+            "text": {
+              "fr": "On demande de repayer vite",
+              "ar": "يطلبون إعادة الدفع بسرعة"
+            }
+          },
+          {
+            "id": "unknown_number",
+            "text": {
+              "fr": "Le numéro est inconnu",
+              "ar": "الرقم مجهول"
+            }
+          },
+          {
+            "id": "supplier_known",
+            "text": {
+              "fr": "Le fournisseur est connu",
+              "ar": "المزوّد معروف"
+            }
+          },
+          {
+            "id": "amount_in_dt",
+            "text": {
+              "fr": "Le montant est en dinars",
+              "ar": "المبلغ بالدينار"
+            }
+          }
+        ]
+      }
+    },
+    "reasons": [
+      {
+        "id": "check_history",
+        "text": {
+          "fr": "Je regarde mon historique avant de repayer",
+          "ar": "أنظر في سجلّي قبل إعادة الدفع"
+        },
+        "weight": 2
+      },
+      {
+        "id": "official_channel",
+        "text": {
+          "fr": "J'appelle le numéro officiel, pas celui du SMS",
+          "ar": "أتصل بالرقم الرسمي، لا برقم الرسالة"
+        },
+        "weight": 1
+      },
+      {
+        "id": "pay_again_now",
+        "text": {
+          "fr": "Je repaie tout de suite pour ne pas perdre le fournisseur",
+          "ar": "أعيد الدفع فورًا حتى لا أخسر المزوّد"
+        },
+        "weight": -2
+      }
+    ],
+    "pass_threshold": 2,
+    "hints": [
+      {
+        "fr": "Qu'est-ce qui est étrange dans deux paiements identiques à la même minute ?",
+        "ar": "ما الغريب في دفعتين متطابقتين في نفس الدقيقة؟"
+      },
+      {
+        "fr": "Par quel canal peut-on vérifier sans risque ?",
+        "ar": "عبر أي قناة يمكن التحقّق دون خطر؟"
+      }
+    ],
+    "prediction": {
+      "kind": "engine_passed",
+      "question": {
+        "fr": "Pensez-vous avoir repéré assez de signaux, sans fausse alerte ?",
+        "ar": "هل تعتقد أنك اكتشفت ما يكفي من العلامات، دون إنذار خاطئ؟"
+      }
+    }
   }
 ]

@@ -32,7 +32,7 @@ def test_spike_fact_and_link():
     assert "spike_vs_week" in codes(d["facts"])
     spike = next(f for f in d["facts"] if f["code"] == "spike_vs_week")
     assert spike["values"] == {"amount": "60.000 DT", "average": "10.000 DT"}
-    assert d["learning_link"] == {"kind": "lesson", "target_id": "understanding_my_spending",
+    assert d["learning_link"] == {"kind": "lesson", "target_id": "rule_wait_48h",
                                   "reason_code": "spending_spike"}
     assert d["suggestion"]["code"] == "review_category"
 
@@ -48,7 +48,7 @@ def test_duplicate_flagged_neutrally():
     assert "possible_duplicate" in codes(d["facts"])
     text = " ".join(d["texts"]["fr"]).lower()
     assert not any(word in text for word in ("erreur de votre part", "mauvais", "gaspill"))
-    assert d["learning_link"]["target_id"] == "protect_my_account"
+    assert d["learning_link"]["target_id"] == "rule_check_before_acting"
 
 
 def test_pending_and_no_activity():

@@ -40,9 +40,11 @@ class Lesson(BaseModel):
     concept_ids: list[str]
     title: Text
     summary: Text
-    body: list[Text]
-    check_item_ids: list[str]
-    exercise_scenario_id: str | None = None  # the lab scenario to practise this lesson
+    rule: Text                       # the golden rule, one line
+    story: Text                      # a ~30-second real-life story
+    body: list[Text] = Field(max_length=2)
+    check_item_ids: list[str] = Field(min_length=1, max_length=2)
+    try_scenario_id: str             # "Try it": the lab scenario that practises this rule
 
 
 class Item(BaseModel):
@@ -236,6 +238,9 @@ def _validate(bundle: ContentBundle) -> ContentBundle:
     for m in tags.values():
         if m.rule_lesson_id not in bundle.lessons or m.replay_scenario_id not in bundle.scenarios:
             raise ValueError(f"mistake {m.id}: unknown rule lesson or replay scenario")
+    for lesson in bundle.lessons.values():
+        if lesson.try_scenario_id not in bundle.scenarios:
+            raise ValueError(f"lesson {lesson.id}: unknown try_scenario_id")
     for s in bundle.scenarios.values():
         if s.prediction and s.prediction.kind == "first_shortfall_month" and s.engine != "income_smoothing":
             raise ValueError(f"scenario {s.id}: first_shortfall_month needs the income_smoothing engine")

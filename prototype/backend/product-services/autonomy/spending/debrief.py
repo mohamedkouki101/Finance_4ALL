@@ -64,10 +64,10 @@ def daily_debrief(rows: list, day: date, today: date) -> dict:
             facts.append({"code": "no_activity", "values": {}})
 
         if dupes:
-            link = {"kind": "lesson", "target_id": "protect_my_account", "reason_code": "possible_duplicate"}
+            link = {"kind": "lesson", "target_id": "rule_check_before_acting", "reason_code": "possible_duplicate"}
             suggestion = {"code": "check_duplicate", "values": {}}
         elif spike:
-            link = {"kind": "lesson", "target_id": "understanding_my_spending", "reason_code": "spending_spike"}
+            link = {"kind": "lesson", "target_id": "rule_wait_48h", "reason_code": "spending_spike"}
             suggestion = {"code": "review_category", "values": {}}
         elif income:
             link = {"kind": "scenario", "target_id": "first_harvest_income", "reason_code": "income_day"}

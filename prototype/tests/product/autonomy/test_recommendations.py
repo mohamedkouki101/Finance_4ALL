@@ -49,7 +49,7 @@ def test_refresh_is_stable(client, baya_headers):
 def test_low_planning_recommends_lesson_with_reason(client, baya_headers):
     take_baseline(client, baya_headers, wrong=("a_smooth_irregular_income", "a_goal_timeline"))
     first = recos(client, baya_headers)[0]
-    assert (first["kind"], first["target_id"], first["reason_code"]) == ("lesson", "budget_irregular_income",
+    assert (first["kind"], first["target_id"], first["reason_code"]) == ("lesson", "rule_pay_yourself",
                                                                          "knowledge_gap")
     assert first["dimension"] == "planning"
 
@@ -57,11 +57,11 @@ def test_low_planning_recommends_lesson_with_reason(client, baya_headers):
 def test_repeated_mistake_triggers_concept_lesson(client, baya_headers):
     from autonomy.content import get_lesson
 
-    ids = get_lesson("budget_irregular_income").check_item_ids
+    ids = get_lesson("rule_pay_yourself").check_item_ids
     for _ in range(2):
-        client.post(f"{BASE}/lessons/budget_irregular_income/check",
+        client.post(f"{BASE}/lessons/rule_pay_yourself/check",
                     json={"answers": answers_for(ids, wrong=("a_smooth_irregular_income",))}, headers=baya_headers)
-    row = next(r for r in recos(client, baya_headers) if r["target_id"] == "budget_irregular_income")
+    row = next(r for r in recos(client, baya_headers) if r["target_id"] == "rule_pay_yourself")
     assert row["reason_code"] == "repeated_mistake" and len(row["trigger_ids"]) == 2
 
 

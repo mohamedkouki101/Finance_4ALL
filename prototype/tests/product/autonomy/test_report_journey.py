@@ -65,7 +65,7 @@ def stage(session, user_id, dimension, to):
 # --- Report --------------------------------------------------------------------------------------
 
 def test_report_separates_evidence_classes(client, baya_headers):
-    pass_lesson(client, baya_headers, "budget_irregular_income")
+    pass_lesson(client, baya_headers, "rule_pay_yourself")
     passing_sim(client, baya_headers)
     client.post(f"{BASE}/self-reports", json=YES, headers=baya_headers)
     r = client.get(f"{BASE}/report", headers=baya_headers)
@@ -81,7 +81,7 @@ def test_report_separates_evidence_classes(client, baya_headers):
                                                  "checked_offer": 0}
     assert ev["platform"] == {"label": "simulated", "consent": False, "months_with_data": None,
                               "months_with_positive_net": None}
-    assert [x["lesson_id"] for x in rep["learned"]] == ["budget_irregular_income"]
+    assert [x["lesson_id"] for x in rep["learned"]] == ["rule_pay_yourself"]
     assert rep["decision_quality"]["budgeting"]["attempts"] == 1
     assert rep["decision_quality"]["budgeting"]["first_score"] == rep["decision_quality"]["budgeting"]["latest_score"]
     assert rep["skills"]["stages"]["planning"] in ("discover", "none")
@@ -129,12 +129,12 @@ def test_journey_challenge_locked_until_apply(client, baya_headers, session):
 def test_journey_marks_done_steps(client, baya_headers, session):
     for dim in ("knowledge", "decision_making", "risk_awareness", "confidence_independence"):
         stage(session, "baya", dim, "master")
-    pass_lesson(client, baya_headers, "budget_irregular_income")
+    pass_lesson(client, baya_headers, "rule_pay_yourself")
     passing_sim(client, baya_headers, explanation="Je garde une part pour les mois sans travail.")
     j = client.get(f"{BASE}/journey", headers=baya_headers).json()
     assert [f["dimension"] for f in j["focus"]] == ["planning"]
     steps = {s["kind"]: s for s in j["focus"][0]["steps"]}
-    assert steps["lesson"] == {"kind": "lesson", "target_id": "budget_irregular_income", "status": "done"}
+    assert steps["lesson"] == {"kind": "lesson", "target_id": "rule_pay_yourself", "status": "done"}
     assert steps["practice"]["target_id"] == "harvest_income" and steps["practice"]["status"] == "done"
     assert steps["explain"]["status"] == "done"
     assert steps["challenge"]["status"] == "locked"  # planning is only at discover
@@ -218,7 +218,7 @@ def test_goal_off_track_reco(client, baya_headers, wallet):
     goal = client.post(f"{BASE}/goals", json={"label": "Moto", "target": "2000.000", "target_date": soon},
                        headers=baya_headers).json()
     client.post(f"{BASE}/goals/{goal['id']}/entries", json={"amount": "50.000"}, headers=baya_headers)
-    assert reco_targets(client, baya_headers).get("goal_off_track") == "saving_goals"
+    assert reco_targets(client, baya_headers).get("goal_off_track") == "rule_plan_big_moments"
 
 
 def test_nour_has_no_wallet_recos(client):

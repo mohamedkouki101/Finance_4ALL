@@ -2,7 +2,7 @@ import pytest
 from agent_fakes import ScriptedChatModel, call, say
 
 BASE = "/api/v1/autonomy"
-LESSON = "budget_irregular_income"
+LESSON = "rule_pay_yourself"
 
 
 def lesson_check_with_one_mistake(client, headers):

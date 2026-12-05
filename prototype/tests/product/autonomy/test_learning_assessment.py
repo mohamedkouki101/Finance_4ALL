@@ -18,12 +18,12 @@ def evidence(session):
 
 def test_list_lessons_has_titles(client, baya_headers):
     rows = client.get(f"{BASE}/lessons", headers=baya_headers).json()
-    assert {"budget_irregular_income", "saving_goals", "credit_cost_and_scams", "emergency_fund"} <= {
+    assert {"rule_pay_yourself", "rule_plan_big_moments", "rule_never_share_code", "rule_small_reserve"} <= {
         r["id"] for r in rows}
 
 
 def test_reading_lesson_creates_no_evidence(client, baya_headers, session):
-    body = client.get(f"{BASE}/lessons/budget_irregular_income", headers=baya_headers).json()
+    body = client.get(f"{BASE}/lessons/rule_pay_yourself", headers=baya_headers).json()
     assert body["body"] and all("answer" not in i for i in body["check_items"])
     assert evidence(session) == []
 
@@ -31,11 +31,11 @@ def test_reading_lesson_creates_no_evidence(client, baya_headers, session):
 def test_lesson_check_scores_and_records_knowledge_evidence(client, baya_headers, session):
     from autonomy.content import get_lesson
 
-    ids = get_lesson("budget_irregular_income").check_item_ids
-    r = client.post(f"{BASE}/lessons/budget_irregular_income/check",
+    ids = get_lesson("rule_pay_yourself").check_item_ids
+    r = client.post(f"{BASE}/lessons/rule_pay_yourself/check",
                     json={"answers": correct_answers(ids)}, headers=baya_headers)
     assert r.status_code == 200, r.text
-    assert r.json()["correct"] == 3 and r.json()["items"][0]["explanation"]["fr"]
+    assert r.json()["correct"] == len(ids) == 2 and r.json()["items"][0]["explanation"]["fr"]
     rows = evidence(session)
     assert rows and all(e.layer == "knowledge" and e.passed for e in rows)
     assert client.get(f"{BASE}/me", headers=baya_headers).json()["stages"]["planning"] == "discover"
@@ -44,9 +44,9 @@ def test_lesson_check_scores_and_records_knowledge_evidence(client, baya_headers
 def test_wrong_lesson_check_does_not_discover(client, baya_headers):
     from autonomy.content import get_lesson
 
-    ids = get_lesson("budget_irregular_income").check_item_ids
+    ids = get_lesson("rule_pay_yourself").check_item_ids
     answers = {i: "zzz" for i in ids}
-    client.post(f"{BASE}/lessons/budget_irregular_income/check", json={"answers": answers}, headers=baya_headers)
+    client.post(f"{BASE}/lessons/rule_pay_yourself/check", json={"answers": answers}, headers=baya_headers)
     assert client.get(f"{BASE}/me", headers=baya_headers).json()["stages"]["planning"] == "none"
 
 
@@ -60,7 +60,7 @@ def test_numeric_tolerance():
 
 
 def test_check_requires_all_items(client, baya_headers):
-    r = client.post(f"{BASE}/lessons/budget_irregular_income/check",
+    r = client.post(f"{BASE}/lessons/rule_pay_yourself/check",
                     json={"answers": {"a_smooth_irregular_income": 150}}, headers=baya_headers)
     assert r.status_code == 422
 
@@ -68,8 +68,8 @@ def test_check_requires_all_items(client, baya_headers):
 def test_unknown_item_answer_is_422(client, baya_headers):
     from autonomy.content import get_lesson
 
-    answers = correct_answers(get_lesson("saving_goals").check_item_ids) | {"nope": "a"}
-    r = client.post(f"{BASE}/lessons/saving_goals/check", json={"answers": answers}, headers=baya_headers)
+    answers = correct_answers(get_lesson("rule_plan_big_moments").check_item_ids) | {"nope": "a"}
+    r = client.post(f"{BASE}/lessons/rule_plan_big_moments/check", json={"answers": answers}, headers=baya_headers)
     assert r.status_code == 422
 
 
@@ -115,6 +115,6 @@ def test_assessment_other_user_404(client, baya_headers, amine_headers):
 
 def test_lessons_expose_lab_exercise(client, baya_headers):
     rows = client.get(f"{BASE}/lessons", headers=baya_headers).json()
-    assert {r["id"]: r["exercise_scenario_id"] for r in rows}["emergency_fund"] == "unexpected_expense"
-    one = client.get(f"{BASE}/lessons/emergency_fund", headers=baya_headers).json()
-    assert one["exercise_scenario_id"] == "unexpected_expense"
+    assert {r["id"]: r["try_scenario_id"] for r in rows}["rule_small_reserve"] == "unexpected_expense"
+    one = client.get(f"{BASE}/lessons/rule_small_reserve", headers=baya_headers).json()
+    assert one["try_scenario_id"] == "unexpected_expense"

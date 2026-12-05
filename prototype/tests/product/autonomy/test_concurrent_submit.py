@@ -80,7 +80,7 @@ def test_lesson_check_racing_same_key_replays(client, baya_headers, session, mon
     from autonomy.content import get_item, get_lesson
     from autonomy.db import session_scope
 
-    lesson = get_lesson("budget_irregular_income")
+    lesson = get_lesson("rule_pay_yourself")
     answers = {i: get_item(i).answer for i in lesson.check_item_ids}
     first = client.post(f"{BASE}/lessons/{lesson.id}/check", json={"answers": answers},
                         headers=baya_headers | {"Idempotency-Key": "k-lc"})

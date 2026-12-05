@@ -35,12 +35,12 @@ def test_no_evidence_is_none(session):
 
 
 def test_knowledge_pass_gives_discover(session, make_attempt):
-    ev(session, make_attempt("budget_irregular_income", kind="lesson_check"), layer="knowledge")
+    ev(session, make_attempt("rule_pay_yourself", kind="lesson_check"), layer="knowledge")
     assert stage(session) == "discover"
 
 
 def test_failed_knowledge_stays_none(session, make_attempt):
-    ev(session, make_attempt("budget_irregular_income", kind="lesson_check"), layer="knowledge", passed=False)
+    ev(session, make_attempt("rule_pay_yourself", kind="lesson_check"), layer="knowledge", passed=False)
     assert stage(session) == "none"
 
 
@@ -51,28 +51,28 @@ def test_application_without_discover_is_not_apply(session, make_attempt):
 
 
 def test_one_scenario_twice_is_not_apply(session, make_attempt):
-    ev(session, make_attempt("budget_irregular_income", kind="lesson_check"), layer="knowledge")
+    ev(session, make_attempt("rule_pay_yourself", kind="lesson_check"), layer="knowledge")
     ev(session, make_attempt("harvest_income"))
     ev(session, make_attempt("harvest_income"))
     assert stage(session) == "discover"
 
 
 def test_two_scenarios_gives_apply(session, make_attempt):
-    ev(session, make_attempt("budget_irregular_income", kind="lesson_check"), layer="knowledge")
+    ev(session, make_attempt("rule_pay_yourself", kind="lesson_check"), layer="knowledge")
     ev(session, make_attempt("harvest_income"), hints=1, independent=False)
     ev(session, make_attempt("reach_my_goal"))
     assert stage(session) == "apply"
 
 
 def test_two_hints_do_not_count_for_apply(session, make_attempt):
-    ev(session, make_attempt("budget_irregular_income", kind="lesson_check"), layer="knowledge")
+    ev(session, make_attempt("rule_pay_yourself", kind="lesson_check"), layer="knowledge")
     ev(session, make_attempt("harvest_income"), hints=2, independent=False)
     ev(session, make_attempt("reach_my_goal"))
     assert stage(session) == "discover"
 
 
 def _to_apply(session, make_attempt):
-    ev(session, make_attempt("budget_irregular_income", kind="lesson_check"), layer="knowledge")
+    ev(session, make_attempt("rule_pay_yourself", kind="lesson_check"), layer="knowledge")
     ev(session, make_attempt("harvest_income"))
     ev(session, make_attempt("reach_my_goal"))
 
@@ -91,7 +91,7 @@ def test_transfer_independent_gives_master(session, make_attempt):
 
 def test_stage_never_decreases(session, make_attempt):
     _to_apply(session, make_attempt)
-    ev(session, make_attempt("budget_irregular_income", kind="lesson_check"), layer="knowledge", passed=False)
+    ev(session, make_attempt("rule_pay_yourself", kind="lesson_check"), layer="knowledge", passed=False)
     assert stage(session) == "apply"
 
 
@@ -100,7 +100,7 @@ def test_stage_change_stores_rule_and_evidence_ids(session, make_attempt):
 
     from autonomy.models import StageChange
 
-    e = ev(session, make_attempt("budget_irregular_income", kind="lesson_check"), layer="knowledge")
+    e = ev(session, make_attempt("rule_pay_yourself", kind="lesson_check"), layer="knowledge")
     row = session.scalar(select(StageChange).where(StageChange.user_id == "baya"))
     assert row.rule_version == "progression-v2"
     assert row.from_stage == "none" and row.to_stage == "discover"
