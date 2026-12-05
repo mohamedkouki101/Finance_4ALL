@@ -138,3 +138,14 @@ def run_mentor(session: Session, user_id: str, req: MentorChatIn) -> dict:
         "sources": sorted(set(tools_called)), "data_labels": labels, "language": language,
         "language_rendered": language_rendered, "experimental": language == "tn", "derja_status": derja_status,
     }
+
+
+def memory_threads() -> list[str]:
+    """Thread ids held in conversation memory ("<user_id>:<conversation_id>")."""
+    return sorted({key for key in getattr(_MEMORY, "storage", {})})
+
+
+def forget_user(user_id: str) -> None:
+    for thread_id in memory_threads():
+        if thread_id.startswith(f"{user_id}:"):
+            _MEMORY.delete_thread(thread_id)
