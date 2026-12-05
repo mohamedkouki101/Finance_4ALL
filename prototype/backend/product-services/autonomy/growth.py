@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .content import Text, get_mistake
+from .content import Text, get_mistake, get_season
 from .errors import api_error
 from .models import Prediction, SeasonRun, SelfCheck, utcnow
 
@@ -99,7 +99,8 @@ def _then_vs_now(session: Session, runs: list[SeasonRun]) -> list[dict]:
     by_season: dict[str, list[SeasonRun]] = {}
     for r in runs:
         by_season.setdefault(r.season_id, []).append(r)
-    return [{"season_id": sid, "runs": len(rs), "first": _metrics(session, rs[0]), "latest": _metrics(session, rs[-1])}
+    return [{"season_id": sid, "title": get_season(sid).title.model_dump(), "runs": len(rs),
+             "first": _metrics(session, rs[0]), "latest": _metrics(session, rs[-1])}
             for sid, rs in by_season.items() if len(rs) >= 2]
 
 

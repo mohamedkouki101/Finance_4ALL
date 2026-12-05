@@ -18,7 +18,7 @@ from .errors import api_error, not_found
 from .evidence import record_evidence
 from .idempotency import request_hash
 from .models import Attempt, Prediction, SeasonRun, utcnow
-from .money import to_millimes
+from .money import amount_str, to_millimes
 from . import predictions as prediction_svc
 from .simulation import ENGINE_VERSION
 from .simulation.engines import season as engine
@@ -101,8 +101,11 @@ def run_view(session: Session, run: SeasonRun) -> dict:
     past = []
     for state, month in zip(run.states, season.months):
         option = _option(month, state["option_id"])
+        decision = run.decisions[state["month"] - 1]
         past.append({**state, "label": month.label.model_dump(), "event_text": month.event.text.model_dump(),
-                     "option_text": option.text.model_dump() if option else None, "why": month.why.model_dump()})
+                     "option_text": option.text.model_dump() if option else None, "why": month.why.model_dump(),
+                     "options": [{"id": o.id, "text": o.text.model_dump()} for o in month.event.options],
+                     "set_aside_dt": amount_str(decision["set_aside"])})
     view = {
         "run_id": run.id, "season_id": run.season_id, "title": season.title.model_dump(),
         "persona": season.persona.model_dump(), "place": season.place.model_dump(), "status": run.status,

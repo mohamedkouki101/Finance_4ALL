@@ -25,11 +25,24 @@ async function act(rec, action) {
   } catch (e) { showError(e); }
 }
 
+const SEASON_TITLES = {};
+function titleOfSeason(id) { return SEASON_TITLES[id] ? txt(SEASON_TITLES[id]) : id; }
+
 export async function renderJourney() {
+  if (!Object.keys(SEASON_TITLES).length) {
+    try { for (const s of await api("/seasons")) SEASON_TITLES[s.id] = s.title; } catch { /* titles fall back to ids */ }
+  }
   const app = document.getElementById("app");
   app.append(h("h1", {}, t().journeyTitle), h("p", { class: "lead" }, t().journeyLead));
   const [me, journey, recos] = await Promise.all([api("/me"), api("/journey"), api("/recommendations")]);
   app.append(renderStages(me.stages));
+  if (journey.season) {
+    const s = journey.season;
+    const label = s.status === "in_progress" ? t().resumeSeason : s.status === "completed" ? t().newRun : t().startSeason;
+    app.append(h("section", { class: "card" }, h("h2", {}, t().yourSeason),
+      h("p", {}, titleOfSeason(s.season_id)),
+      h("button", { class: "primary", onclick: () => go("lab", s.status === "in_progress" ? { season_run: s.run_id } : { start_season: s.season_id }) }, label)));
+  }
 
   const focus = h("section", {}, h("h2", {}, t().focusTitle));
   if (!journey.focus.length) focus.append(h("p", { class: "notice good" }, t().allMastered));

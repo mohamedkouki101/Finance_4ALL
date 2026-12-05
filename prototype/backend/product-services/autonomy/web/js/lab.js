@@ -4,6 +4,7 @@
 import { api, applyChrome, badge, catalog, formKey, go, h, money, showError, state, t, txt } from "./core.js";
 import { askMentor, refreshNudges } from "./mentor.js";
 import { scenarioRow } from "./learn.js";
+import { renderSeason, seasonsSection, startSeason } from "./season.js";
 
 const app = () => document.getElementById("app");
 const PREVIEW_DELAY_MS = 250;
@@ -256,12 +257,14 @@ function renderResult(r, sim) {
 }
 
 export async function renderLab(params = {}) {
+  if (params.start_season) return startSeason(params.start_season);
+  if (params.season_run) return renderSeason(params.season_run, params);
   if (params.scenario) {
     const body = { scenario_id: params.scenario, ...(params.inputs ? { inputs: params.inputs } : {}), ...(params.goal ? { goal_id: params.goal } : {}) };
     const sim = await api("/simulations", { method: "POST", body });
     return renderSimulation(sim, params);
   }
-  app().append(h("h1", {}, t().labTitle), h("p", { class: "lead" }, t().labLead),
+  app().append(h("h1", {}, t().labTitle), h("p", { class: "lead" }, t().labLead), await seasonsSection(),
     h("section", {}, h("h2", {}, t().scenarios), h("ul", { class: "rows" }, catalog.scenarios.filter((s) => !s.is_transfer).map(scenarioRow))),
     h("section", {}, h("h2", {}, t().challenges), h("ul", { class: "rows" }, catalog.scenarios.filter((s) => s.is_transfer).map(scenarioRow))));
 }

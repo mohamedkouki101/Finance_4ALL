@@ -51,8 +51,13 @@ async function openLesson(id) {
       refreshNudges();
     } catch (e) { showError(e, out); }
   });
-  app().replaceChildren(backButton(), h("h1", {}, txt(lesson.title)), h("p", { class: "lead" }, txt(lesson.summary)),
-    ...lesson.body.map((p) => h("p", {}, txt(p))), h("p", {}, practise()), h("section", {}, form, out));
+  const tryIt = h("button", { type: "button", class: "primary", onclick: () => go("lab", { scenario: lesson.try_scenario_id }) }, t().ruleTry);
+  app().replaceChildren(backButton(), h("h1", {}, txt(lesson.title)),
+    h("article", { class: "rule-card" },
+      h("p", { class: "rule-story" }, h("span", { class: "rule-tag" }, t().storyLabel), txt(lesson.story)),
+      h("p", { class: "rule-line" }, h("span", { class: "rule-tag" }, t().ruleLabel), txt(lesson.rule)),
+      h("div", { class: "form-actions" }, tryIt)),
+    ...lesson.body.map((p) => h("p", {}, txt(p))), h("section", {}, form, out));
   app().focus();
 }
 
@@ -93,7 +98,7 @@ export async function renderLearn(params = {}) {
     h("p", {}, h("button", { class: "primary", onclick: () => go("learn", { assessment: next.form }) },
       next.kind === "baseline" ? t().takeAssessment : t().reassessment)));
   const lessons = h("ul", { class: "rows" }, catalog.lessons.map((l) => h("li", {},
-    h("h3", {}, txt(l.title)), h("p", { class: "muted" }, txt(l.summary)),
+    h("h3", {}, txt(l.title)), h("p", { class: "rule-line small" }, txt(l.rule)),
     h("div", { class: "actions" }, h("button", { onclick: () => go("learn", { lesson: l.id }) }, t().read),
       l.try_scenario_id ? h("button", { class: "quiet", onclick: () => go("lab", { scenario: l.try_scenario_id }) }, t().practiseLab) : null))));
   app().append(h("section", {}, h("h2", {}, t().lessons), lessons),

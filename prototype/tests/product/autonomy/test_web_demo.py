@@ -34,7 +34,7 @@ def test_root_redirects_to_demo():
         assert r.status_code in (302, 307) and r.headers["location"] == "/autonomy-demo/"
 
 
-MODULES = ("core", "main", "journey", "learn", "lab", "money", "goals", "profile", "mentor")
+MODULES = ("core", "main", "journey", "learn", "lab", "money", "goals", "profile", "mentor", "season")
 TABS = ("journey", "learn", "lab", "money", "goals", "profile")
 
 
@@ -79,3 +79,36 @@ def test_every_tab_has_a_view():
     main = (web_dir() / "js" / "main.js").read_text(encoding="utf-8")
     for tab in TABS:
         assert f'registerView("{tab}"' in main, tab
+
+
+SEASON_KEYS = ("seasonsTitle", "seasonsLead", "monthCard", "setAsideLabel", "playMonth", "predictTitle", "skip",
+               "shortBy", "whyMatters", "debriefTitle2", "replayFrom", "replayTitle", "discussMentor", "growthTitle",
+               "thenNow", "patternsGone", "selfCheckTitle", "selfCheckScale", "ruleTry", "nextMonth")
+
+
+def test_demo_serves_season_ui():
+    with demo_client() as c:
+        r = c.get("/autonomy-demo/js/season.js")
+        assert r.status_code == 200
+        assert r.headers["content-type"].split(";")[0] in ("application/javascript", "text/javascript")
+    js = (web_dir() / "js" / "season.js").read_text(encoding="utf-8")
+    for path in ("/seasons", "/season-runs/", "/predictions", "/hint", "/lab/season-replay"):
+        assert path in js, path
+    assert "season_run_id" in (web_dir() / "js" / "mentor.js").read_text(encoding="utf-8")
+    profile = (web_dir() / "js" / "profile.js").read_text(encoding="utf-8")
+    assert "growth_story" in profile and "/self-checks" in profile
+    learn = (web_dir() / "js" / "learn.js").read_text(encoding="utf-8")
+    assert "lesson.story" in learn and "lesson.rule" in learn
+
+
+def test_ui_strings_fr_ar_for_season_keys():
+    import re
+
+    core = (web_dir() / "js" / "core.js").read_text(encoding="utf-8")
+    for key in SEASON_KEYS:
+        assert len(re.findall(rf"\b{key}:", core)) >= 2, key  # fr and ar (tn inherits ar)
+
+
+def test_season_module_never_computes_money():
+    js = (web_dir() / "js" / "season.js").read_text(encoding="utf-8")
+    assert "* 1000" not in js and "/ 1000" not in js  # amounts come from the API and money()

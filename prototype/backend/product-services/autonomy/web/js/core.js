@@ -260,6 +260,67 @@ export const T = {
   },
 };
 // Derja chrome: Arabic base with Tunisian wording where it matters (experimental).
+/* Season in the Lab, golden rules, growth story (added with season-v1). */
+Object.assign(T.fr, {
+  seasonsTitle: "Saisons", seasonsLead: "Une année entière, mois par mois : chaque décision suit le mois suivant. Histoires fictives.",
+  startSeason: "Commencer la saison", resumeSeason: "Reprendre", newRun: "Rejouer la saison", independentBadge: "Défi en autonomie",
+  monthCard: (m, label) => `Mois ${m} · ${label}`, income: "Revenu du mois", costs: "Charges fixes + essentiel",
+  instalments: "Échéances dues", balanceIn: "Argent disponible", reserveIn: "Réserve", familyDebt: "Dû à la famille",
+  chooseOption: "Votre choix", setAsideLabel: "Mettre dans la réserve ce mois-ci (DT)", playMonth: "Jouer ce mois",
+  predictTitle: "Avant de voir le résultat : qu'en pensez-vous ?", yes: "Oui", no: "Non", skip: "Passer",
+  predRight: "Bien vu : votre prédiction était juste.", predWrong: "Ce n'est pas ce qui s'est passé : regardez pourquoi ci-dessous.",
+  outcomeTitle: "Ce qui s'est passé", balanceOut: "Argent restant", reserveOut: "Réserve", setAsideApplied: "Mis en réserve",
+  reserveUsed: "Pris dans la réserve", shortBy: (a) => `Il manquait ${a} : la famille a avancé cette somme.`,
+  covered: "L'essentiel a été payé.", missing: (a) => `manque ${a}`, whyMatters: "Pourquoi c'est important", nextMonth: "Mois suivant",
+  hintBtn: "Un indice", askMentorSeason: "Demander au mentor", mentorSeasonMsg: "Peux-tu m'aider à réfléchir à ce mois ?",
+  debriefTitle2: "Bilan de la saison", lowestMonth: (m, a) => `Mois le plus bas : ${m} (${a})`,
+  shortMonths: (l) => (l.length ? `Mois où il manquait de l'argent : ${l.join(", ")}` : "Aucun mois où l'argent a manqué."),
+  absorbed: (n) => `${n} mois sur 12 avec l'essentiel payé`, reserveEnd: (a) => `Réserve à la fin : ${a}`,
+  patterns: "Ce qui est revenu plusieurs fois", readRule: "Lire la règle d'or", discussMentor: "Discuter avec le mentor",
+  discussMsg: "Parlons de ma saison : qu'est-ce qui s'est passé ?",
+  replayFrom: (m) => `Rejouer depuis le mois ${m}`, replayTitle: "Rejouer autrement (rien n'est enregistré)",
+  replayStart: "À partir du mois", replayRun: "Comparer les deux chemins", original: "Votre saison", replay: "Autre chemin",
+  lowestBalance: "Solde le plus bas", seasonFictional: "Saison fictive",
+  growthTitle: "Mon parcours", thenNow: "Avant → maintenant", firstRun: "première fois", latestRun: "dernière fois",
+  gm: { lowest_balance: "Solde le plus bas", shortfall_months: "Mois où l'argent a manqué", events_absorbed: "Mois avec l'essentiel payé",
+        months_unassisted: "Mois décidés sans aide", prediction_accuracy: "Prédictions justes" },
+  patternsGone: "Ce qui ne revient plus", goneFor: (n) => `plus vu depuis ${n} saison(s)`,
+  noGrowth: "Jouez la même saison deux fois pour voir votre évolution.",
+  selfCheckTitle: "Votre confiance (ce que vous en pensez)", selfCheckScale: ["Pas du tout", "Un peu", "Moyennement", "Plutôt", "Tout à fait"],
+  selfCheckDone: "Merci. Cela ne change pas votre progression.", selfCheckNext: "Prochaine question de confiance dans quelques jours.",
+  ruleTry: "Essayer dans le labo", ruleLabel: "La règle d'or", storyLabel: "L'histoire",
+  yourSeason: "Votre saison",
+});
+Object.assign(T.ar, {
+  seasonsTitle: "المواسم", seasonsLead: "سنة كاملة، شهرًا بعد شهر: كل قرار يتبع الشهر الذي بعده. قصص خيالية.",
+  startSeason: "ابدأ الموسم", resumeSeason: "واصل", newRun: "أعد لعب الموسم", independentBadge: "تحدٍّ مستقل",
+  monthCard: (m, label) => `الشهر ${m} · ${label}`, income: "دخل الشهر", costs: "المصاريف الثابتة + الأساسيات",
+  instalments: "أقساط مستحقة", balanceIn: "المال المتوفّر", reserveIn: "الاحتياطي", familyDebt: "دَين للعائلة",
+  chooseOption: "اختيارك", setAsideLabel: "ضع في الاحتياطي هذا الشهر (دينار)", playMonth: "العب هذا الشهر",
+  predictTitle: "قبل رؤية النتيجة: ما رأيك؟", yes: "نعم", no: "لا", skip: "تخطَّ",
+  predRight: "أحسنت: توقّعك كان صحيحًا.", predWrong: "ليس هذا ما حدث: انظر السبب أسفله.",
+  outcomeTitle: "ما الذي حدث", balanceOut: "المال المتبقّي", reserveOut: "الاحتياطي", setAsideApplied: "وُضع في الاحتياطي",
+  reserveUsed: "أُخذ من الاحتياطي", shortBy: (a) => `نقص ${a}: العائلة أقرضت هذا المبلغ.`,
+  covered: "تم دفع الأساسيات.", missing: (a) => `نقص ${a}`, whyMatters: "لماذا هذا مهم", nextMonth: "الشهر التالي",
+  hintBtn: "تلميح", askMentorSeason: "اسأل المرشد", mentorSeasonMsg: "هل تساعدني على التفكير في هذا الشهر؟",
+  debriefTitle2: "حصيلة الموسم", lowestMonth: (m, a) => `أصعب شهر: ${m} (${a})`,
+  shortMonths: (l) => (l.length ? `أشهر نقص فيها المال: ${l.join("، ")}` : "لم ينقص المال في أي شهر."),
+  absorbed: (n) => `${n} أشهر من 12 دُفعت فيها الأساسيات`, reserveEnd: (a) => `الاحتياطي في النهاية: ${a}`,
+  patterns: "ما تكرّر عدة مرات", readRule: "اقرأ القاعدة الذهبية", discussMentor: "ناقش مع المرشد",
+  discussMsg: "لنتحدث عن موسمي: ماذا حدث؟",
+  replayFrom: (m) => `أعد اللعب من الشهر ${m}`, replayTitle: "أعد اللعب بطريقة أخرى (لا شيء يُحفظ)",
+  replayStart: "ابتداءً من الشهر", replayRun: "قارن الطريقين", original: "موسمك", replay: "طريق آخر",
+  lowestBalance: "أدنى رصيد", seasonFictional: "موسم خيالي",
+  growthTitle: "مساري", thenNow: "قبل ← الآن", firstRun: "المرة الأولى", latestRun: "المرة الأخيرة",
+  gm: { lowest_balance: "أدنى رصيد", shortfall_months: "أشهر نقص فيها المال", events_absorbed: "أشهر دُفعت فيها الأساسيات",
+        months_unassisted: "أشهر قُرّرت دون مساعدة", prediction_accuracy: "توقّعات صحيحة" },
+  patternsGone: "ما لم يعد يتكرّر", goneFor: (n) => `لم يُلاحظ منذ ${n} موسم/مواسم`,
+  noGrowth: "العب نفس الموسم مرتين لترى تطورك.",
+  selfCheckTitle: "ثقتك (رأيك الشخصي)", selfCheckScale: ["إطلاقًا", "قليلًا", "متوسط", "إلى حدّ ما", "تمامًا"],
+  selfCheckDone: "شكرًا. هذا لا يغيّر تقدّمك.", selfCheckNext: "سؤال الثقة القادم بعد بضعة أيام.",
+  ruleTry: "جرّب في المختبر", ruleLabel: "القاعدة الذهبية", storyLabel: "القصة",
+  yourSeason: "موسمك",
+});
 T.tn = Object.assign({}, T.ar, {
   brand: "تتعلّم تتصرّف في فلوسك (تجربة، أرقام موش حقيقية)",
   tabs: { journey: "الثنية متاعي", learn: "اتعلّم", lab: "المخبر", money: "فلوسي", goals: "أهدافي", profile: "وين وصلت" },
@@ -297,6 +358,7 @@ export const state = {
   tab: "journey",
   params: {},
   openSim: null, // {id, mentorAllowed}
+  openSeason: null, // {id, mentorAllowed}
 };
 
 function safeGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
@@ -415,6 +477,7 @@ export async function go(tab, params = {}) {
   state.tab = tab;
   state.params = params;
   state.openSim = null;
+  state.openSeason = null;
   applyChrome();
   const app = document.getElementById("app");
   app.replaceChildren();

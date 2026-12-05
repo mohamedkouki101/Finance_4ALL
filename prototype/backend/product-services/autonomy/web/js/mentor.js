@@ -25,7 +25,7 @@ function renderChrome() {
   } else statusEl.textContent = t().mentorOffline;
   $("mentor-modes").replaceChildren(...Object.entries(t().modes).map(([m, label]) =>
     h("button", { type: "button", "aria-pressed": String(mentor.mode === m), onclick: () => { mentor.mode = m; renderChrome(); } }, label)));
-  const blocked = Boolean(state.openSim && !state.openSim.mentorAllowed);
+  const blocked = Boolean((state.openSim && !state.openSim.mentorAllowed) || (state.openSeason && !state.openSeason.mentorAllowed));
   $("mentor-send").disabled = blocked;
   $("mentor-input").disabled = blocked;
   if (blocked) statusEl.textContent = t().soloNote;
@@ -53,16 +53,18 @@ function openPanel() {
   }
 }
 
-/** Send a message; ctx may carry {attempt_id, simulation_id, lesson_id, mode}. */
+/** Send a message; ctx may carry {attempt_id, simulation_id, season_run_id, lesson_id, mode}. */
 export async function askMentor(message, ctx = {}) {
   openPanel();
   log().append(h("li", { class: "me" }, message));
   const pending = h("li", { class: "mentor-msg muted" }, "…");
   log().append(pending);
   const simId = ctx.simulation_id || (state.openSim?.mentorAllowed ? state.openSim.id : null);
+  const seasonId = ctx.season_run_id || (state.openSeason?.mentorAllowed ? state.openSeason.id : null);
   const req = { message, mode: ctx.mode || mentor.mode,
     ...(mentor.conversationId ? { conversation_id: mentor.conversationId } : {}),
     ...(simId ? { simulation_id: simId } : {}),
+    ...(seasonId ? { season_run_id: seasonId } : {}),
     ...(ctx.attempt_id ? { attempt_id: ctx.attempt_id } : {}),
     ...(ctx.lesson_id ? { lesson_id: ctx.lesson_id } : {}) };
   try {
@@ -71,7 +73,7 @@ export async function askMentor(message, ctx = {}) {
     const meta = [r.used_llm ? t().ai
       : r.fallback_reason === "llm_busy" ? t().aiBusy(r.retry_after_s)
       : r.fallback_reason === "llm_error" ? t().aiError : t().auto];
-    if (r.tools_called.some((x) => x === "what_if" || x === "get_simulation_result")) meta.push(t().viaSimulator);
+    if (r.tools_called.some((x) => x === "what_if" || x === "get_simulation_result" || x === "get_season_run")) meta.push(t().viaSimulator);
     if (r.tools_called.some((x) => MONEY_TOOLS.includes(x))) meta.push(t().viaWallet);
     if (r.data_labels.includes("fictional")) meta.push(t().fictional);
     const li = h("li", { class: "mentor-msg" }, r.text,
