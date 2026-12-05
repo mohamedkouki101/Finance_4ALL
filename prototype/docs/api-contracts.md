@@ -51,8 +51,9 @@ The response is `202 {"event_id", "status": "processed|duplicate|failed|error", 
 **Signature:** `X-FinALL-Signature: sha256=<hex HMAC-SHA256(secret, "<X-FinALL-Timestamp>.<raw body>")>`. A timestamp older than 300 s returns 401 `stale_timestamp`. A bad signature returns 401 `bad_signature`.
 
 **In-process functions for other modules (no HTTP):**
-- `notify_user(UserNotification) -> NotifyResult`. `type` is `learning_suggestion`; `title` ≤ 120 chars, `body` ≤ 500 chars, `dedupe_key`, `data`, `rule_version`, `simulated`. `status` is `created`, `duplicate`, `suppressed_by_preference` or `error`. It never raises.
+- `notify_user(UserNotification) -> NotifyResult`. `type` is `learning_suggestion` (opt-in), or `escrow_update` / `reward_earned` / `payment_reminder` (dimension 2, not gated here), or `account_security` (dimension 1 USSD notices, not gated, ignores quiet hours); `title` ≤ 120 chars, `body` ≤ 500 chars, `dedupe_key`, `data`, `rule_version`, `simulated`. `status` is `created`, `duplicate`, `suppressed_by_preference` or `error`. It never raises.
 - `get_user_language(user_id) -> "fr" | "ar" | None`. It never raises.
+- `set_user_language(user_id, lang, via) -> bool` (`lang` `fr`/`ar`, `via` e.g. `ussd`). Audited as `preferences.updated` with `{fields: [language], via}`. It never raises.
 
 **Risk assessment:** `{id, txn_id, risk_score, risk_level: none|low|medium|high, reasons: [{code, points, detail}], checks: [{code, result: triggered|passed|skipped, note}], explanation, recommended_action, provider_verification, rule_version, user_feedback, assessed_at, disclaimer}`.
 
@@ -60,6 +61,6 @@ The response is `202 {"event_id", "status": "processed|duplicate|failed|error", 
 
 **Trusted contact body:** `{"display_name", "phone": "+216XXXXXXXX", "user_alias", "language", "events": ["security_alert_high", "fraud_report"]}`. Max 2. The phone is returned masked.
 
-**Notification types:** `transaction_receipt`, `transaction_failed`, `transaction_reversed`, `threshold_warning`, `threshold_reached`, `security_alert`, `fraud_report_received`, `learning_suggestion` (sent by other modules). Each carries provenance: `source_txn_id`, `threshold_id`, `rule_version`, `simulated`, `created_at`.
+**Notification types:** `transaction_receipt`, `transaction_failed`, `transaction_reversed`, `threshold_warning`, `threshold_reached`, `security_alert`, `fraud_report_received`, plus `learning_suggestion`, `escrow_update`, `reward_earned`, `payment_reminder`, `account_security` (sent by other modules). Each carries provenance: `source_txn_id`, `threshold_id`, `rule_version`, `simulated`, `created_at`.
 
 **Errors:** `{"detail": {"code", "message"}}` with 401, 403, 404, 409 (idempotency conflict) or 422.

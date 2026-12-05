@@ -15,7 +15,8 @@ Source of the ideas: *FinALL Feature Brainstorm & Developer Brief*, pillar 4. Th
 | Webhook security (brief §12) | Optional HMAC-SHA256 signature + timestamp window on event intake (`NOTIFICATIONS_WEBHOOK_SECRET`). Replays inside the window are harmless (idempotent). | **implemented** |
 | Auditability (brief §11) | `GET /security/audit`: the user's own log of consent changes, settings changes, thresholds, contacts, reports, feedback, and system risk decisions. No amounts or phone numbers. | **implemented** |
 | Consent withdrawal = erasure | Turning `security_signals_consent` off deletes the stored device/region hashes and logs the count. | **implemented** |
-| Cross-module notifications (AUTONOMY C5) | `notify_user()` for opt-in `learning_suggestion` nudges: namespaced dedupe, lock-screen privacy and quiet hours apply, never raises. | **implemented** |
+| Cross-module notifications (AUTONOMY C5, dimensions 1 and 2) | `notify_user()` for opt-in `learning_suggestion` nudges, dimension 2 `escrow_update` / `reward_earned` / `payment_reminder`, and dimension 1 `account_security` notices (USSD PIN locked, transfers blocked…): namespaced dedupe, lock-screen privacy and quiet hours apply (security notices ignore quiet hours), never raises. | **implemented** |
+| Language set from another channel | `set_user_language(user_id, lang, via)`: a language chosen on USSD changes the app language too; audited as a settings change, never raises. | **implemented** |
 
 ## Feature card (CLAUDE.md §11.3)
 
@@ -75,7 +76,7 @@ Over HTTP: `POST /api/v1/internal/transaction-events` with `X-Internal-Token`.
 ### 2. Other modules: notify a user, read the language (AUTONOMY contract C2 / C5)
 
 ```python
-from notifications import UserNotification, get_user_language, notify_user
+from notifications import UserNotification, get_user_language, notify_user, set_user_language
 
 lang = get_user_language(user_id) or "fr"           # "fr" | "ar" | None, never raises
 res = notify_user(UserNotification(
@@ -85,6 +86,15 @@ res = notify_user(UserNotification(
 ))  # status: created | duplicate | suppressed_by_preference | error. Never raises
 ```
 `learning_suggestions` is an **opt-in** preference (default off). The caller keeps its own frequency caps.
+Dimension 2 types (`escrow_update`, `reward_earned`, `payment_reminder`) are not gated by a preference here: the user
+opted in on their side (joined the order, enabled rewards, created the reminder). Quiet hours, lock-screen privacy and
+the push/SMS switches still apply.
+`account_security` (dimension 1) is not gated either and, like this module's security alerts, ignores quiet hours.
+The title and body must not contain amounts, PINs or full phone numbers.
+
+```python
+set_user_language(user_id, "ar", via="ussd")   # True if saved; audited as preferences.updated {fields: [language], via}
+```
 
 ### 3. Signed event intake (optional, recommended once merged)
 

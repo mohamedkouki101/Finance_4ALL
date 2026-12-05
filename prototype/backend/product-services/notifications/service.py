@@ -32,7 +32,7 @@ from .schemas import EventResult, NotifyResult, TransactionEvent, UserNotificati
 log = logging.getLogger("finforall.notifications")
 
 RULE_VERSION = "thresholds-v1"
-SECURITY_TYPES = {"security_alert", "fraud_report_received"}  # ignore quiet hours, always kept in-app
+SECURITY_TYPES = {"security_alert", "fraud_report_received", "account_security"}  # ignore quiet hours, always kept in-app
 
 
 # ---------------------------------------------------------------- preferences
@@ -67,6 +67,34 @@ def get_user_language(user_id: str, session: Session | None = None) -> str | Non
     except Exception:  # noqa: BLE001
         log.exception("get_user_language failed")
         return None
+
+
+def set_user_language(user_id: str, language: str, via: str, session: Session | None = None) -> bool:
+    """Change the user's app language from another channel (e.g. the USSD menu), so the app,
+    alerts and USSD stay in sync. Audited as a settings change. Returns False on bad input or
+    error. Never raises.
+    """
+    if language not in ("fr", "ar") or not via.replace("_", "").isalnum() or len(via) > 20:
+        return False
+    try:
+        if session is None:
+            with session_scope() as s:
+                return _set_language(s, user_id, language, via)
+        return _set_language(session, user_id, language, via)
+    except Exception:  # noqa: BLE001
+        log.exception("set_user_language failed")
+        return False
+
+
+def _set_language(session: Session, user_id: str, language: str, via: str) -> bool:
+    prefs = get_preferences(session, user_id)
+    if prefs.language != language:
+        prefs.language = language
+        session.add(prefs)
+        audit(session, user_id, "preferences.updated", "preferences", None,
+              details={"fields": ["language"], "via": via})
+        session.commit()
+    return True
 
 
 def in_quiet_hours(prefs: NotificationPreference, now: datetime | None = None) -> bool:
@@ -490,7 +518,17 @@ def process_pending_events(session: Session, limit: int = 100) -> list[EventResu
 
 # ------------------------------------------------ cross-module notifications
 # type -> preference that must be ON (opt-in). AUTONOMY contract C5.
-NOTIFY_TYPES = {"learning_suggestion": "learning_suggestions"}
+# type -> preference that gates it (None = always allowed: the sending module has its own user setting,
+# e.g. the user created the reminder, joined the protected purchase or enabled rewards).
+NOTIFY_TYPES = {
+    "learning_suggestion": "learning_suggestions",
+    "escrow_update": None,
+    "reward_earned": None,
+    "payment_reminder": None,
+    # Security notices from other channels (USSD PIN locked, transfers blocked...): never gated,
+    # and like security alerts they ignore quiet hours.
+    "account_security": None,
+}
 
 
 def notify_user(req: UserNotification, session: Session | None = None) -> NotifyResult:
@@ -509,7 +547,8 @@ def notify_user(req: UserNotification, session: Session | None = None) -> Notify
 
 def _notify(session: Session, req: UserNotification) -> NotifyResult:
     prefs = get_preferences(session, req.user_id)
-    if not getattr(prefs, NOTIFY_TYPES[req.type]):
+    gate = NOTIFY_TYPES[req.type]
+    if gate and not getattr(prefs, gate):
         return NotifyResult(status="suppressed_by_preference")
     n = create_notification(
         session,

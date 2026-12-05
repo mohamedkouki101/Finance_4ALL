@@ -3,7 +3,7 @@
 Public surface for the api-gateway and other modules::
 
     from notifications import router, init_db, configure, handle_transaction_event, TransactionEvent
-    from notifications import notify_user, UserNotification, get_user_language   # other modules
+    from notifications import notify_user, UserNotification, get_user_language, set_user_language
 
 See README.md in this folder for the integration contract.
 """
@@ -16,6 +16,7 @@ from .service import (
     notify_user,
     process_pending_events,
     retry_failed_deliveries,
+    set_user_language,
 )
 
 __all__ = [
@@ -30,4 +31,5 @@ __all__ = [
     "process_pending_events",
     "retry_failed_deliveries",
     "router",
+    "set_user_language",
 ]
