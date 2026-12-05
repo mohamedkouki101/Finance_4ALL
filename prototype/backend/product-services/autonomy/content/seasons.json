@@ -1,0 +1,830 @@
+[
+ {
+  "id": "baya_season",
+  "version": 1,
+  "title": {
+   "fr": "La saison de Baya",
+   "ar": "موسم بية"
+  },
+  "persona": {
+   "fr": "Baya, ouvrière agricole saisonnière. Elle est payée à la moisson et à la saison des olives, presque rien entre les deux.",
+   "ar": "بية، عاملة فلاحية موسمية. تتقاضى أجرها في الحصاد وموسم الزيتون، وتقريبًا لا شيء بينهما."
+  },
+  "place": {
+   "fr": "Kairouan",
+   "ar": "القيروان"
+  },
+  "opening_balance": 100000,
+  "opening_reserve": 0,
+  "months": [
+   {
+    "month": 1,
+    "label": {
+     "fr": "Juin",
+     "ar": "جوان"
+    },
+    "income": 900000,
+    "fixed_costs": 120000,
+    "essentials": 200000,
+    "event": {
+     "id": "harvest_pay",
+     "text": {
+      "fr": "La moisson est payée : 900.000 DT. Baya pense à refaire la porte de la cuisine.",
+      "ar": "تم دفع أجرة الحصاد: 900.000 دينار. تفكّر بية في إصلاح باب المطبخ."
+     },
+     "moment": false,
+     "options": [
+      {
+       "id": "fix_door",
+       "text": {
+        "fr": "Refaire la porte maintenant (150.000 DT)",
+        "ar": "إصلاح الباب الآن (150.000 دينار)"
+       },
+       "cost_now": 150000
+      },
+      {
+       "id": "wait_door",
+       "text": {
+        "fr": "Attendre la saison des olives pour la porte",
+        "ar": "انتظار موسم الزيتون لإصلاح الباب"
+       }
+      }
+     ]
+    },
+    "hints": [
+     {
+      "fr": "Cet argent doit aussi couvrir les mois sans travail. Combien de mois avant la prochaine paie ?",
+      "ar": "هذا المال يجب أن يغطي أيضًا الأشهر بلا عمل. كم شهرًا قبل الأجرة القادمة؟"
+     }
+    ],
+    "why": {
+     "fr": "Un bon mois paie aussi les mois creux : en mettre une part de côté, c'est se payer un salaire.",
+     "ar": "الشهر الجيد يدفع أيضًا الأشهر الصعبة: ادخار جزء منه هو أن تدفع لنفسك راتبًا."
+    }
+   },
+   {
+    "month": 2,
+    "label": {
+     "fr": "Juillet",
+     "ar": "جويلية"
+    },
+    "income": 900000,
+    "fixed_costs": 120000,
+    "essentials": 200000,
+    "event": {
+     "id": "aid_sheep",
+     "text": {
+      "fr": "L'Aïd el-Kebir arrive. Un mouton coûte environ 600.000 DT.",
+      "ar": "عيد الأضحى قريب. الخروف يكلّف حوالي 600.000 دينار."
+     },
+     "moment": true,
+     "options": [
+      {
+       "id": "buy_from_reserve",
+       "text": {
+        "fr": "Acheter le mouton avec la réserve (600.000 DT)",
+        "ar": "شراء الخروف من الاحتياطي (600.000 دينار)"
+       },
+       "cost_now": 600000,
+       "from_reserve": true
+      },
+      {
+       "id": "share_with_family",
+       "text": {
+        "fr": "Partager un mouton avec la famille (250.000 DT)",
+        "ar": "مشاركة خروف مع العائلة (250.000 دينار)"
+       },
+       "cost_now": 250000,
+       "family_support": true
+      },
+      {
+       "id": "seller_instalments",
+       "text": {
+        "fr": "Payer le vendeur en 3 fois (3 × 230.000 DT)",
+        "ar": "الدفع للبائع على 3 أقساط (3 × 230.000 دينار)"
+       },
+       "schedule": [
+        {
+         "month_offset": 1,
+         "amount": 230000
+        },
+        {
+         "month_offset": 2,
+         "amount": 230000
+        },
+        {
+         "month_offset": 3,
+         "amount": 230000
+        }
+       ],
+       "mistake_tags": [
+        {
+         "tag": "monthly_vs_total",
+         "when": "always"
+        }
+       ]
+      },
+      {
+       "id": "skip_this_year",
+       "text": {
+        "fr": "Ne pas acheter cette année",
+        "ar": "عدم الشراء هذا العام"
+       }
+      }
+     ]
+    },
+    "hints": [
+     {
+      "fr": "Compare le total payé, pas seulement le montant de chaque mois.",
+      "ar": "قارن المجموع المدفوع، وليس فقط مبلغ كل شهر."
+     },
+     {
+      "fr": "Si tu prends dans la réserve, que restera-t-il pour la rentrée ?",
+      "ar": "إذا أخذت من الاحتياطي، ماذا سيبقى للعودة المدرسية؟"
+     }
+    ],
+    "why": {
+     "fr": "L'Aïd revient chaque année : le prévoir un peu chaque mois évite de tout payer d'un coup.",
+     "ar": "العيد يعود كل عام: التحضير له قليلًا كل شهر يجنّب دفع كل شيء دفعة واحدة."
+    },
+    "checkpoint": {
+     "kind": "essentials_covered",
+     "question": {
+      "fr": "Avec ce choix, toutes les dépenses essentielles de juillet seront-elles payées ?",
+      "ar": "بهذا الاختيار، هل ستُدفع كل المصاريف الأساسية لشهر جويلية؟"
+     }
+    }
+   },
+   {
+    "month": 3,
+    "label": {
+     "fr": "Août",
+     "ar": "أوت"
+    },
+    "income": 700000,
+    "fixed_costs": 120000,
+    "essentials": 200000,
+    "event": {
+     "id": "cousin_asks",
+     "text": {
+      "fr": "Un cousin demande de l'aide pour une dette : il voudrait 200.000 DT.",
+      "ar": "ابن عم يطلب المساعدة لدين: يريد 200.000 دينار."
+     },
+     "moment": false,
+     "options": [
+      {
+       "id": "give_decided",
+       "text": {
+        "fr": "Donner le montant décidé d'avance (80.000 DT)",
+        "ar": "إعطاء المبلغ المحدد مسبقًا (80.000 دينار)"
+       },
+       "cost_now": 80000,
+       "family_support": true
+      },
+      {
+       "id": "give_asked",
+       "text": {
+        "fr": "Donner tout ce qu'il demande (200.000 DT)",
+        "ar": "إعطاء كل ما يطلبه (200.000 دينار)"
+       },
+       "cost_now": 200000,
+       "family_support": true,
+       "mistake_tags": [
+        {
+         "tag": "help_not_planned",
+         "when": "shortfall_within_3"
+        }
+       ]
+      },
+      {
+       "id": "not_now",
+       "text": {
+        "fr": "Expliquer que ce n'est pas possible ce mois-ci",
+        "ar": "توضيح أن ذلك غير ممكن هذا الشهر"
+       }
+      }
+     ]
+    },
+    "hints": [
+     {
+      "fr": "Aider est un bon choix. Quel montant peux-tu donner sans manquer de l'essentiel plus tard ?",
+      "ar": "المساعدة اختيار جيد. ما المبلغ الذي يمكنك إعطاؤه دون أن ينقصك الأساسي لاحقًا؟"
+     }
+    ],
+    "why": {
+     "fr": "Décider d'avance ce que l'on peut donner permet d'aider sans se mettre en danger.",
+     "ar": "تحديد ما يمكن إعطاؤه مسبقًا يسمح بالمساعدة دون تعريض نفسك للخطر."
+    }
+   },
+   {
+    "month": 4,
+    "label": {
+     "fr": "Septembre",
+     "ar": "سبتمبر"
+    },
+    "income": 0,
+    "fixed_costs": 120000,
+    "essentials": 200000,
+    "event": {
+     "id": "school_start",
+     "text": {
+      "fr": "C'est la rentrée scolaire : cartables, livres, tabliers.",
+      "ar": "إنها العودة المدرسية: محافظ، كتب، مآزر."
+     },
+     "moment": true,
+     "options": [
+      {
+       "id": "all_new",
+       "text": {
+        "fr": "Tout acheter neuf (220.000 DT)",
+        "ar": "شراء كل شيء جديدًا (220.000 دينار)"
+       },
+       "cost_now": 220000
+      },
+      {
+       "id": "reuse_some",
+       "text": {
+        "fr": "Réutiliser ce qui peut l'être, acheter le reste (120.000 DT)",
+        "ar": "إعادة استعمال ما يمكن وشراء الباقي (120.000 دينار)"
+       },
+       "cost_now": 120000
+      }
+     ]
+    },
+    "hints": [
+     {
+      "fr": "Septembre n'a pas de revenu. D'où viendra l'argent ?",
+      "ar": "شهر سبتمبر بلا دخل. من أين سيأتي المال؟"
+     }
+    ],
+    "why": {
+     "fr": "La rentrée tombe dans un mois sans travail : la réserve sert à ces moments-là.",
+     "ar": "العودة المدرسية تأتي في شهر بلا عمل: الاحتياطي يُستعمل في مثل هذه اللحظات."
+    },
+    "checkpoint": {
+     "kind": "reserve_drawn",
+     "question": {
+      "fr": "Ce mois-ci, faudra-t-il prendre dans la réserve ?",
+      "ar": "هل سيكون من الضروري الأخذ من الاحتياطي هذا الشهر؟"
+     }
+    }
+   },
+   {
+    "month": 5,
+    "label": {
+     "fr": "Octobre",
+     "ar": "أكتوبر"
+    },
+    "income": 0,
+    "fixed_costs": 120000,
+    "essentials": 200000,
+    "event": {
+     "id": "phone_breaks",
+     "text": {
+      "fr": "Le téléphone de Baya tombe et ne s'allume plus.",
+      "ar": "سقط هاتف بية ولم يعد يشتغل."
+     },
+     "moment": false,
+     "options": [
+      {
+       "id": "buy_new_cash",
+       "text": {
+        "fr": "Un téléphone neuf comptant (400.000 DT)",
+        "ar": "هاتف جديد نقدًا (400.000 دينار)"
+       },
+       "cost_now": 400000
+      },
+      {
+       "id": "buy_used",
+       "text": {
+        "fr": "Un téléphone d'occasion vérifié (150.000 DT)",
+        "ar": "هاتف مستعمل تم فحصه (150.000 دينار)"
+       },
+       "cost_now": 150000
+      },
+      {
+       "id": "phone_instalments",
+       "text": {
+        "fr": "Un neuf en 4 fois chez le vendeur (4 × 120.000 DT)",
+        "ar": "هاتف جديد على 4 أقساط عند البائع (4 × 120.000 دينار)"
+       },
+       "schedule": [
+        {
+         "month_offset": 1,
+         "amount": 120000
+        },
+        {
+         "month_offset": 2,
+         "amount": 120000
+        },
+        {
+         "month_offset": 3,
+         "amount": 120000
+        },
+        {
+         "month_offset": 4,
+         "amount": 120000
+        }
+       ],
+       "mistake_tags": [
+        {
+         "tag": "unplanned_big_purchase",
+         "when": "always"
+        }
+       ]
+      },
+      {
+       "id": "old_phone",
+       "text": {
+        "fr": "Reprendre un vieux téléphone de la famille",
+        "ar": "استعمال هاتف قديم من العائلة"
+       }
+      }
+     ]
+    },
+    "hints": [
+     {
+      "fr": "Attendre 48 heures aide à comparer. Le téléphone sert-il au travail ?",
+      "ar": "الانتظار 48 ساعة يساعد على المقارنة. هل يُستعمل الهاتف في العمل؟"
+     }
+    ],
+    "why": {
+     "fr": "Un gros achat décidé vite pèse sur les mois suivants, surtout sans revenu.",
+     "ar": "الشراء الكبير المتسرّع يثقل الأشهر القادمة، خاصة بلا دخل."
+    }
+   },
+   {
+    "month": 6,
+    "label": {
+     "fr": "Novembre",
+     "ar": "نوفمبر"
+    },
+    "income": 600000,
+    "fixed_costs": 120000,
+    "essentials": 200000,
+    "event": {
+     "id": "scam_sms",
+     "text": {
+      "fr": "Les olives commencent. Un SMS dit : « Vous avez gagné 500 DT, envoyez votre code pour les recevoir ».",
+      "ar": "بدأ موسم الزيتون. وصلت رسالة: «ربحت 500 دينار، أرسل رمزك لتستلمها»."
+     },
+     "moment": false,
+     "options": [
+      {
+       "id": "send_code",
+       "text": {
+        "fr": "Envoyer le code",
+        "ar": "إرسال الرمز"
+       },
+       "cost_now": 250000,
+       "scam": true,
+       "mistake_tags": [
+        {
+         "tag": "shared_code",
+         "when": "always"
+        }
+       ]
+      },
+      {
+       "id": "ignore_report",
+       "text": {
+        "fr": "Ignorer et signaler le message",
+        "ar": "تجاهل الرسالة والإبلاغ عنها"
+       }
+      },
+      {
+       "id": "call_official",
+       "text": {
+        "fr": "Appeler le numéro officiel du portefeuille pour vérifier",
+        "ar": "الاتصال بالرقم الرسمي للمحفظة للتحقق"
+       }
+      }
+     ]
+    },
+    "hints": [
+     {
+      "fr": "Qui a besoin de ton code ? Personne de sérieux ne le demande.",
+      "ar": "من يحتاج رمزك؟ لا أحد جادّ يطلبه."
+     }
+    ],
+    "why": {
+     "fr": "Le code protège ton argent : le donner, c'est ouvrir la porte. Ici, l'escroc a vidé 250.000 DT.",
+     "ar": "الرمز يحمي مالك: إعطاؤه يعني فتح الباب. هنا أخذ المحتال 250.000 دينار."
+    }
+   },
+   {
+    "month": 7,
+    "label": {
+     "fr": "Décembre",
+     "ar": "ديسمبر"
+    },
+    "income": 800000,
+    "fixed_costs": 120000,
+    "essentials": 200000,
+    "event": {
+     "id": "medical_bill",
+     "text": {
+      "fr": "La mère de Baya doit voir un médecin et acheter des médicaments : 180.000 DT.",
+      "ar": "يجب أن تزور أم بية الطبيب وتشتري الأدوية: 180.000 دينار."
+     },
+     "moment": false,
+     "options": [
+      {
+       "id": "pay_from_reserve",
+       "text": {
+        "fr": "Payer avec la réserve",
+        "ar": "الدفع من الاحتياطي"
+       },
+       "cost_now": 180000,
+       "from_reserve": true
+      },
+      {
+       "id": "pay_cash",
+       "text": {
+        "fr": "Payer avec l'argent du mois",
+        "ar": "الدفع من مال الشهر"
+       },
+       "cost_now": 180000
+      },
+      {
+       "id": "pharmacy_credit",
+       "text": {
+        "fr": "Payer la pharmacie en 2 fois (2 × 100.000 DT)",
+        "ar": "الدفع للصيدلية على مرتين (2 × 100.000 دينار)"
+       },
+       "schedule": [
+        {
+         "month_offset": 1,
+         "amount": 100000
+        },
+        {
+         "month_offset": 2,
+         "amount": 100000
+        }
+       ]
+      }
+     ]
+    },
+    "hints": [
+     {
+      "fr": "La santé passe avant tout. Quelle façon de payer laisse le plus de marge pour janvier ?",
+      "ar": "الصحة قبل كل شيء. أي طريقة دفع تترك هامشًا أكبر لشهر جانفي؟"
+     }
+    ],
+    "why": {
+     "fr": "Les soins ne se reportent pas : une réserve permet de payer sans s'endetter.",
+     "ar": "العلاج لا يؤجَّل: الاحتياطي يسمح بالدفع دون دَين."
+    },
+    "checkpoint": {
+     "kind": "essentials_covered",
+     "question": {
+      "fr": "Les dépenses essentielles de décembre seront-elles couvertes ?",
+      "ar": "هل ستُغطّى المصاريف الأساسية لشهر ديسمبر؟"
+     }
+    }
+   },
+   {
+    "month": 8,
+    "label": {
+     "fr": "Janvier",
+     "ar": "جانفي"
+    },
+    "income": 800000,
+    "fixed_costs": 120000,
+    "essentials": 200000,
+    "event": {
+     "id": "souk_tv",
+     "text": {
+      "fr": "Au souk du samedi, une télévision est « en promotion » à 350.000 DT, seulement aujourd'hui.",
+      "ar": "في سوق السبت، تلفاز «بتخفيض» بـ 350.000 دينار، اليوم فقط."
+     },
+     "moment": false,
+     "options": [
+      {
+       "id": "buy_tv",
+       "text": {
+        "fr": "L'acheter tout de suite",
+        "ar": "شراؤه فورًا"
+       },
+       "cost_now": 350000,
+       "mistake_tags": [
+        {
+         "tag": "unplanned_big_purchase",
+         "when": "shortfall_within_3"
+        }
+       ]
+      },
+      {
+       "id": "wait_48h",
+       "text": {
+        "fr": "Attendre 48 heures et comparer",
+        "ar": "الانتظار 48 ساعة والمقارنة"
+       }
+      }
+     ]
+    },
+    "hints": [
+     {
+      "fr": "Que vont devenir février et mars, sans travail ?",
+      "ar": "ماذا سيحدث في فيفري ومارس، بلا عمل؟"
+     }
+    ],
+    "why": {
+     "fr": "« Seulement aujourd'hui » pousse à décider vite. Attendre 48 heures laisse le temps de voir la suite.",
+     "ar": "«اليوم فقط» يدفع إلى القرار بسرعة. الانتظار 48 ساعة يترك الوقت لرؤية ما بعد."
+    }
+   },
+   {
+    "month": 9,
+    "label": {
+     "fr": "Février",
+     "ar": "فيفري"
+    },
+    "income": 0,
+    "fixed_costs": 120000,
+    "essentials": 200000,
+    "event": {
+     "id": "ramadan_food",
+     "text": {
+      "fr": "Le Ramadan commence : les repas de fête et les invités coûtent plus cher.",
+      "ar": "بدأ رمضان: موائد الإفطار والضيوف تكلّف أكثر."
+     },
+     "moment": true,
+     "options": [
+      {
+       "id": "big_shopping",
+       "text": {
+        "fr": "Faire de grandes courses comme chaque année (250.000 DT)",
+        "ar": "التسوّق الكبير كل عام (250.000 دينار)"
+       },
+       "cost_now": 250000
+      },
+      {
+       "id": "planned_basket",
+       "text": {
+        "fr": "Un panier préparé à l'avance (120.000 DT)",
+        "ar": "سلّة محضّرة مسبقًا (120.000 دينار)"
+       },
+       "cost_now": 120000
+      }
+     ]
+    },
+    "hints": [
+     {
+      "fr": "Le Ramadan tombe dans un mois sans revenu. Qu'as-tu mis de côté pour lui ?",
+      "ar": "رمضان يأتي في شهر بلا دخل. ماذا ادّخرت له؟"
+     }
+    ],
+    "why": {
+     "fr": "Le Ramadan est connu à l'avance : un peu chaque mois avant, et il ne fait pas peur.",
+     "ar": "رمضان معروف مسبقًا: القليل كل شهر قبله، ولن يكون مخيفًا."
+    },
+    "checkpoint": {
+     "kind": "essentials_covered",
+     "question": {
+      "fr": "Avec ce choix, les dépenses essentielles de février seront-elles couvertes ?",
+      "ar": "بهذا الاختيار، هل ستُغطّى المصاريف الأساسية لشهر فيفري؟"
+     }
+    }
+   },
+   {
+    "month": 10,
+    "label": {
+     "fr": "Mars",
+     "ar": "مارس"
+    },
+    "income": 0,
+    "fixed_costs": 120000,
+    "essentials": 200000,
+    "event": {
+     "id": "aid_fitr",
+     "text": {
+      "fr": "L'Aïd el-Fitr : les enfants espèrent des vêtements neufs.",
+      "ar": "عيد الفطر: الأطفال ينتظرون ملابس جديدة."
+     },
+     "moment": true,
+     "options": [
+      {
+       "id": "new_clothes",
+       "text": {
+        "fr": "Des vêtements neufs pour tous (150.000 DT)",
+        "ar": "ملابس جديدة للجميع (150.000 دينار)"
+       },
+       "cost_now": 150000
+      },
+      {
+       "id": "small_gifts",
+       "text": {
+        "fr": "Un petit cadeau pour chacun (60.000 DT)",
+        "ar": "هدية صغيرة لكل واحد (60.000 دينار)"
+       },
+       "cost_now": 60000
+      }
+     ]
+    },
+    "hints": [
+     {
+      "fr": "Combien reste-t-il dans la réserve après le Ramadan ?",
+      "ar": "كم بقي في الاحتياطي بعد رمضان؟"
+     }
+    ],
+    "why": {
+     "fr": "Deux grands moments de suite : la réserve se vide vite si rien n'a été prévu.",
+     "ar": "مناسبتان كبيرتان متتاليتان: الاحتياطي يفرغ بسرعة إن لم يُحضَّر شيء."
+    }
+   },
+   {
+    "month": 11,
+    "label": {
+     "fr": "Avril",
+     "ar": "أفريل"
+    },
+    "income": 150000,
+    "fixed_costs": 120000,
+    "essentials": 200000,
+    "event": {
+     "id": "dry_month",
+     "text": {
+      "fr": "Peu de travail ce mois-ci. Un voisin propose quelques jours de cueillette (100.000 DT).",
+      "ar": "عمل قليل هذا الشهر. جار يقترح بضعة أيام جني (100.000 دينار)."
+     },
+     "moment": false,
+     "options": [
+      {
+       "id": "take_day_work",
+       "text": {
+        "fr": "Accepter les journées de travail",
+        "ar": "قبول أيام العمل"
+       },
+       "income_change": 100000
+      },
+      {
+       "id": "rest",
+       "text": {
+        "fr": "Se reposer ce mois-ci",
+        "ar": "الراحة هذا الشهر"
+       }
+      }
+     ]
+    },
+    "hints": [
+     {
+      "fr": "Un petit revenu peut rembourser ce qui est dû à la famille.",
+      "ar": "دخل صغير يمكن أن يسدّد ما هو مستحق للعائلة."
+     }
+    ],
+    "why": {
+     "fr": "Les mois creux sont normaux dans le travail saisonnier ; un petit revenu les rend plus légers.",
+     "ar": "الأشهر الصعبة عادية في العمل الموسمي؛ الدخل الصغير يجعلها أخفّ."
+    }
+   },
+   {
+    "month": 12,
+    "label": {
+     "fr": "Mai",
+     "ar": "ماي"
+    },
+    "income": 300000,
+    "fixed_costs": 120000,
+    "essentials": 200000,
+    "event": {
+     "id": "next_season",
+     "text": {
+      "fr": "La saison prochaine approche. Baya peut acheter de bons gants et un sécateur (100.000 DT).",
+      "ar": "الموسم القادم يقترب. يمكن لبية شراء قفازات جيدة ومقصّ (100.000 دينار)."
+     },
+     "moment": false,
+     "options": [
+      {
+       "id": "buy_tools",
+       "text": {
+        "fr": "Acheter les outils (100.000 DT)",
+        "ar": "شراء الأدوات (100.000 دينار)"
+       },
+       "cost_now": 100000
+      },
+      {
+       "id": "keep_old_tools",
+       "text": {
+        "fr": "Garder les vieux outils",
+        "ar": "الاحتفاظ بالأدوات القديمة"
+       }
+      }
+     ]
+    },
+    "hints": [
+     {
+      "fr": "Avec quoi commences-tu la saison prochaine : une réserve, une dette, ou rien ?",
+      "ar": "بماذا تبدأ الموسم القادم: احتياطي، دَين، أم لا شيء؟"
+     }
+    ],
+    "why": {
+     "fr": "Finir la saison avec une réserve, c'est commencer la suivante plus serein.",
+     "ar": "إنهاء الموسم باحتياطي يعني بدء الموسم القادم براحة أكبر."
+    }
+   }
+  ],
+  "check_paths": {
+   "safe": [
+    {
+     "option_id": "wait_door",
+     "set_aside": 450000
+    },
+    {
+     "option_id": "share_with_family",
+     "set_aside": 200000
+    },
+    {
+     "option_id": "give_decided",
+     "set_aside": 200000
+    },
+    {
+     "option_id": "reuse_some",
+     "set_aside": 0
+    },
+    {
+     "option_id": "buy_used",
+     "set_aside": 0
+    },
+    {
+     "option_id": "ignore_report",
+     "set_aside": 150000
+    },
+    {
+     "option_id": "pay_from_reserve",
+     "set_aside": 350000
+    },
+    {
+     "option_id": "wait_48h",
+     "set_aside": 350000
+    },
+    {
+     "option_id": "planned_basket",
+     "set_aside": 0
+    },
+    {
+     "option_id": "small_gifts",
+     "set_aside": 0
+    },
+    {
+     "option_id": "take_day_work",
+     "set_aside": 0
+    },
+    {
+     "option_id": "keep_old_tools",
+     "set_aside": 50000
+    }
+   ],
+   "learning": [
+    {
+     "option_id": "fix_door",
+     "set_aside": 0
+    },
+    {
+     "option_id": "seller_instalments",
+     "set_aside": 0
+    },
+    {
+     "option_id": "give_asked",
+     "set_aside": 0
+    },
+    {
+     "option_id": "all_new",
+     "set_aside": 0
+    },
+    {
+     "option_id": "phone_instalments",
+     "set_aside": 0
+    },
+    {
+     "option_id": "send_code",
+     "set_aside": 0
+    },
+    {
+     "option_id": "pay_cash",
+     "set_aside": 0
+    },
+    {
+     "option_id": "buy_tv",
+     "set_aside": 0
+    },
+    {
+     "option_id": "big_shopping",
+     "set_aside": 0
+    },
+    {
+     "option_id": "new_clothes",
+     "set_aside": 0
+    },
+    {
+     "option_id": "rest",
+     "set_aside": 0
+    },
+    {
+     "option_id": "buy_tools",
+     "set_aside": 0
+    }
+   ]
+  }
+ }
+]
