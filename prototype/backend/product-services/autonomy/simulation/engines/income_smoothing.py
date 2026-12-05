@@ -18,7 +18,15 @@ def run(params: dict, decisions: dict) -> dict:
         balances.append(balance)
         if balance < 0 and first_shortfall is None:
             first_shortfall = month
+    # Largest constant spend that never goes negative: min over m of (opening + income_1..m) // m.
+    opening = amount(params.get("opening_balance", 0), "opening_balance")
+    cumulative, safe = opening, None
+    for month, income in enumerate(incomes, start=1):
+        cumulative += income
+        candidate = cumulative // month
+        safe = candidate if safe is None else min(safe, candidate)
     return {
+        "max_safe_monthly_spend": safe if safe is not None else 0,
         "balances": balances,
         "first_shortfall_month": first_shortfall,
         "end_balance": balances[-1] if balances else balance,

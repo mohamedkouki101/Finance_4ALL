@@ -23,6 +23,12 @@ def test_harvest_no_shortfall():
     assert out["end_balance"] == 0
 
 
+def test_max_safe_monthly_spend():
+    assert run("income_smoothing", HARVEST, {"monthly_spend": 1})["max_safe_monthly_spend"] == 150000
+    olive = {"income_by_month": [0] * 10 + [900000, 900000], "opening_balance": 1000000}
+    assert run("income_smoothing", olive, {"monthly_spend": 1})["max_safe_monthly_spend"] == 100000
+
+
 def test_opening_balance_counts():
     params = {"income_by_month": [0] * 10 + [900000, 900000], "opening_balance": 1000000}
     assert run("income_smoothing", params, {"monthly_spend": 100000})["first_shortfall_month"] is None
