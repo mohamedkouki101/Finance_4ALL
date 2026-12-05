@@ -1,0 +1,22 @@
+[
+  {
+    "id": "baseline_a",
+    "item_ids": [
+      "a_interest_cost", "a_scam_signs",
+      "a_compare_offers", "a_needs_vs_wants",
+      "a_smooth_irregular_income", "a_goal_timeline",
+      "a_emergency_buffer", "a_pin_secrecy",
+      "a_verify_before_acting", "a_tradeoff_reasoning"
+    ]
+  },
+  {
+    "id": "baseline_b",
+    "item_ids": [
+      "b_interest_cost", "b_scam_signs",
+      "b_compare_offers", "b_needs_vs_wants",
+      "b_smooth_irregular_income", "b_goal_timeline",
+      "b_emergency_buffer", "b_pin_secrecy",
+      "b_verify_before_acting", "b_tradeoff_reasoning"
+    ]
+  }
+]
