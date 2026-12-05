@@ -8,7 +8,7 @@ from . import consent as consent_svc
 from .auth import get_current_user_id
 from .db import get_session
 from .errors import api_error
-from .progression import current_stages
+from .progression import current_stages, get_progress
 from .schemas import ConsentIn, ConsentOut, ProfileOut, ProfileUpdate
 
 router = APIRouter(prefix="/api/v1/autonomy", tags=["autonomy"])
@@ -50,3 +50,8 @@ def post_consent(body: ConsentIn, user_id: str = UserId, session: Session = Db) 
 def delete_consent(scope: str, user_id: str = UserId, session: Session = Db) -> Response:
     consent_svc.withdraw_consent(session, user_id, scope)
     return Response(status_code=204)
+
+
+@router.get("/progress")
+def progress(user_id: str = UserId, session: Session = Db) -> dict:
+    return get_progress(session, user_id)

@@ -1,0 +1,33 @@
+"""Append-only capability evidence. Every record re-evaluates the dimension's stage."""
+from __future__ import annotations
+
+from sqlalchemy.orm import Session
+
+from .models import CapabilityEvidence
+
+EVIDENCE_RULE_VERSION = "evidence-v1"
+
+
+def record_evidence(
+    session: Session,
+    *,
+    user_id: str,
+    attempt_id: str,
+    content_id: str,
+    dimension: str,
+    layer: str,
+    passed: bool,
+    score: float,
+    independent: bool,
+    hints_used: int,
+) -> CapabilityEvidence:
+    from .progression import update_stage
+
+    row = CapabilityEvidence(user_id=user_id, attempt_id=attempt_id, content_id=content_id, dimension=dimension,
+                             layer=layer, passed=passed, score=score, independent=independent,
+                             hints_used=hints_used, rule_version=EVIDENCE_RULE_VERSION)
+    session.add(row)
+    session.flush()
+    update_stage(session, user_id, dimension)
+    session.commit()
+    return row
