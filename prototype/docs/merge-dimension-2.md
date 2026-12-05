@@ -6,6 +6,7 @@ Branch: `feature/2-usage` (from `main` 6be185e) · Keep this file updated on eve
 
 | Date | Change |
 |---|---|
+| 2026-12-05 | v1.2: added section 9, a cleanup reminder to delete stand-ins (dev server, duplicated helpers, simulated adapters) once the real pieces exist. No code change. |
 | 2026-12-05 | v1.1: re-checked against the new `main` (5786f53: pillar 4 v3 merged + Fineract Docker setup). `.gitignore` now conflicts because it was edited on `main` during the pillar 4 merge: keep `main`'s version. Merge order updated: pillar 4 commit `2b0486c` first, then this branch. Trial merge: 3 conflicts, 112 tests pass. No code change. |
 | 2026-12-05 | v1: protected purchase (simulated escrow) with handshake, invite + handover codes, timeouts, disputes and a simulated mediator. Responsible rewards (points ledger, badges, levels, opt-in challenges). Smart payment reminders. 51 tests (1 is a post-merge check skipped alone). Trial merge with `feature/4-quality-security` verified: 112 tests pass together. |
 
@@ -141,3 +142,22 @@ Shared with every module: `FINFORALL_ENV`, `DATABASE_URL`, `FINFORALL_DEV_TOKENS
 | QR payments | **simulated**: `share_payload` for a QR to join a protected purchase |
 | Failed/duplicate transaction detection | reused from dimension 4 (decision 5) |
 | Recurring payments, shared payments | **planned**: need wallet rails or a product decision |
+
+## 9. Cleanup reminder: delete the stand-ins once the real pieces exist
+
+Never leave a stand-in next to the real thing. Duplicate files or a second backend look fake in a demo.
+Do this right after the merge and again before the demo.
+
+| When this exists on `main` | Delete / replace |
+|---|---|
+| The real API gateway (`backend/api-gateway/app/main.py`) includes the routers | Delete `escrow/dev_app.py` (and `notifications/dev_app.py` from dimension 4). Remove the `uvicorn escrow.dev_app:app` line from `escrow/README.md` |
+| The gateway auth middleware sets `request.state.user_id` | Don't use `FINFORALL_DEV_TOKENS` in the demo (it only works with `FINFORALL_ENV=dev`), or replace `get_current_user_id` with the gateway's dependency |
+| A shared DB engine / settings in the gateway | Call `escrow.configure(engine)` / `rewards.configure(engine)` with it. Delete any local `finforall_usage_dev.db` |
+| A shared helper module agreed by the team (auth, db, config, idempotency) | Delete the per-package copies (`auth.py`, `db.py`, `config.py`, `util.py`, `idempotency.py` in `escrow/` and `rewards/`) and import the shared one |
+| A real hold capability from the wallet provider (through `mifos-integration/`) | Replace `SimulatedWallet` with `escrow.wallet.set_wallet(real_adapter)`. Remove the "simulated" label only from what became real |
+| Seed data in Fineract + the adapter sending real events | Keep `escrow/demo.py` only as a labelled synthetic demo, or delete it if the real demo flow replaces it |
+
+Before the demo, check:
+- `git status --ignored` shows nothing (no `*.db`, no `__pycache__`).
+- `git worktree list` shows one checkout.
+- There are no duplicate folders or copied repos.
