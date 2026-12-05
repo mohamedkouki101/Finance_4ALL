@@ -6,6 +6,7 @@ Branch: `feature/2-usage` (from `main` 6be185e) · Keep this file updated on eve
 
 | Date | Change |
 |---|---|
+| 2026-12-05 | v1.1: re-checked against the new `main` (5786f53: pillar 4 v3 merged + Fineract Docker setup). `.gitignore` now conflicts because it was edited on `main` during the pillar 4 merge: keep `main`'s version. Merge order updated: pillar 4 commit `2b0486c` first, then this branch. Trial merge: 3 conflicts, 112 tests pass. No code change. |
 | 2026-12-05 | v1: protected purchase (simulated escrow) with handshake, invite + handover codes, timeouts, disputes and a simulated mediator. Responsible rewards (points ledger, badges, levels, opt-in challenges). Smart payment reminders. 51 tests (1 is a post-merge check skipped alone). Trial merge with `feature/4-quality-security` verified: 112 tests pass together. |
 
 ## 0. The concept ("handshake")
@@ -29,9 +30,9 @@ We kept the brief's useful security ideas inside the flow. The buyer **confirms 
 ### Shared files modified
 | File | Change | If it conflicts |
 |---|---|---|
-| `.gitignore` (root, **new**) | Byte-identical to the one in `feature/4-quality-security` | Merges cleanly with dimension 4 (verified). With another branch, keep all lines |
-| `prototype/.env.example` | Same header + shared block as dimension 4, then a `Dimension 2` block | **Conflicts with dimension 4** (verified). Keep both blocks and one copy of the shared block |
-| `prototype/docs/api-contracts.md` | Same header as dimension 4, then the section "Dimension 2" | **Conflicts with dimension 4** (verified). Keep both sections under one header |
+| `.gitignore` (root, **new**) | Same lines as pillar 4's original `.gitignore` | **Conflicts with `main`** (verified): `main`'s copy was edited during the pillar 4 merge (it adds `.env.*` and a new comment). Keep **`main`'s version** (`git checkout --ours .gitignore`). It already contains every line of ours |
+| `prototype/.env.example` | Same header + shared block as dimension 4, then a `Dimension 2` block | **Conflicts with `main`** (verified; `main` has the shared, Fineract and dimension 4 blocks). Keep both sides and one copy of the shared block |
+| `prototype/docs/api-contracts.md` | Same header as dimension 4, then the section "Dimension 2" | **Conflicts with `main`** (verified). Keep both sections under one header |
 | `prototype/backend/product-services/escrow/.gitkeep`, `rewards/.gitkeep` | Deleted (folders now have code) | If someone else also put code there, see decision 2 |
 
 Nothing else changed: no `main.py`, no `mifos-integration/`, no `CLAUDE.md`, and no other team's folder.
@@ -40,11 +41,12 @@ Nothing else changed: no `main.py`, no `mifos-integration/`, no `CLAUDE.md`, and
 
 ```bash
 git fetch origin
-git checkout main && git pull origin main
-git merge --no-ff origin/feature/2-usage
-# If dimension 4 is already merged: conflicts in prototype/.env.example and prototype/docs/api-contracts.md only.
-# Resolve by keeping BOTH sides (delete the <<<<<<< ======= >>>>>>> lines), then:
-git add prototype/.env.example prototype/docs/api-contracts.md && git commit
+git checkout main && git pull origin main            # main already has pillar 4 up to v3 (b53dc5a)
+git merge --no-ff origin/feature/4-quality-security  # brings pillar 4 v4 (2b0486c): no conflict (verified)
+git merge --no-ff origin/feature/2-usage             # 3 conflicts (verified on main 5786f53):
+git checkout --ours .gitignore                       #   .gitignore: keep main's version
+# prototype/.env.example and prototype/docs/api-contracts.md: keep BOTH sides (delete the <<<<<<< ======= >>>>>>> lines)
+git add .gitignore prototype/.env.example prototype/docs/api-contracts.md && git commit
 python -m pytest prototype/tests/product/usage -q        # alone: 50 passed, 1 skipped; with dimension 4: 51 passed
 python -m pytest prototype/tests/product -q              # with dimension 4: 112 passed
 ```
