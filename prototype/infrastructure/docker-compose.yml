@@ -1,0 +1,99 @@
+# FINFORALL local infrastructure. LOCAL PROTOTYPE ONLY, synthetic data, no real money.
+#
+# Run from prototype/ (so the env file path resolves):
+#   docker compose -f infrastructure/docker-compose.yml --env-file .env up -d --build
+#
+# Services
+#   fineract-db : PostgreSQL holding Fineract's own databases. NOT published on any host
+#                 port: FINFORALL must never read or write Fineract's DB directly (CLAUDE.md).
+#   fineract    : Apache Fineract 1.16.1 REST API, bound to 127.0.0.1 only (this PC).
+#
+# Config mirrors Apache Fineract 1.16.1's docker-compose-postgresql.yml + config/docker/env/*,
+# with these deliberate differences:
+#   - release binary instead of a per-commit image (see fineract/Dockerfile)
+#   - plain HTTP on localhost instead of a self-signed HTTPS cert, so local clients
+#     (Mifos Pay, FastAPI backend) don't have to trust a fake certificate
+#   - secrets come from prototype/.env (never committed), not hard-coded
+#   - no remote debugger (jdwp), no Loki/AWS mounts, tenant timezone Africa/Tunis
+
+name: finforall
+
+services:
+  fineract-db:
+    image: postgres:18.3-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${FINERACT_DB_ADMIN_PASSWORD:?set FINERACT_DB_ADMIN_PASSWORD in prototype/.env}
+      # Read by postgres-init/01-init.sh (vendored unchanged from Fineract 1.16.1)
+      FINERACT_DB_USER: fineract
+      FINERACT_DB_PASS: ${FINERACT_DB_PASSWORD:?set FINERACT_DB_PASSWORD in prototype/.env}
+      FINERACT_TENANTS_DB_NAME: fineract_tenants
+      FINERACT_TENANT_DEFAULT_DB_NAME: fineract_default
+    volumes:
+      - ./fineract/postgres-init/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+      - fineract-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-d", "postgres", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  fineract:
+    build:
+      context: ./fineract
+      args:
+        FINERACT_VERSION: "1.16.1"
+    image: finforall/fineract:1.16.1
+    restart: unless-stopped
+    depends_on:
+      fineract-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FINERACT_HTTP_PORT:-8090}:8080"
+    tmpfs:
+      - /tmp:rw,nosuid,size=256m
+    environment:
+      FINERACT_NODE_ID: "1"
+      FINERACT_SERVER_PORT: "8080"
+      FINERACT_SERVER_SSL_ENABLED: "false"
+      # Tenant store connection (Hikari pool)
+      FINERACT_HIKARI_DRIVER_SOURCE_CLASS_NAME: org.postgresql.Driver
+      FINERACT_HIKARI_JDBC_URL: jdbc:postgresql://fineract-db:5432/fineract_tenants
+      FINERACT_HIKARI_USERNAME: fineract
+      FINERACT_HIKARI_PASSWORD: ${FINERACT_DB_PASSWORD:?set FINERACT_DB_PASSWORD in prototype/.env}
+      FINERACT_HIKARI_MINIMUM_IDLE: "3"
+      FINERACT_HIKARI_MAXIMUM_POOL_SIZE: "10"
+      # Default tenant ("default"), created on first start
+      FINERACT_DEFAULT_TENANTDB_IDENTIFIER: default
+      FINERACT_DEFAULT_TENANTDB_NAME: fineract_default
+      FINERACT_DEFAULT_TENANTDB_DESCRIPTION: FINFORALL local demo tenant (synthetic data)
+      FINERACT_DEFAULT_TENANTDB_HOSTNAME: fineract-db
+      FINERACT_DEFAULT_TENANTDB_PORT: "5432"
+      FINERACT_DEFAULT_TENANTDB_UID: fineract
+      FINERACT_DEFAULT_TENANTDB_PWD: ${FINERACT_DB_PASSWORD:?set FINERACT_DB_PASSWORD in prototype/.env}
+      FINERACT_DEFAULT_TENANTDB_TIMEZONE: Africa/Tunis
+      FINERACT_DEFAULT_TENANTDB_MASTER_PASSWORD: ${FINERACT_MASTER_PASSWORD:?set FINERACT_MASTER_PASSWORD in prototype/.env}
+      FINERACT_DEFAULT_MASTER_PASSWORD: ${FINERACT_MASTER_PASSWORD:?set FINERACT_MASTER_PASSWORD in prototype/.env}
+      FINERACT_MANAGEMENT_ENDPOINT_WEB_EXPOSURE_INCLUDE: health,info
+      FINERACT_REMOTE_JOB_MESSAGE_HANDLER_SPRING_EVENTS_ENABLED: "true"
+      FINERACT_CONTENT_FILESYSTEM_ROOT_FOLDER: /tmp
+      JAVA_TOOL_OPTIONS: >-
+        -Xmx1G -XX:+UseContainerSupport -XX:+UseStringDeduplication
+        --add-exports=java.naming/com.sun.jndi.ldap=ALL-UNNAMED
+        --add-opens=java.base/java.lang=ALL-UNNAMED
+        --add-opens=java.base/java.lang.invoke=ALL-UNNAMED
+        --add-opens=java.base/java.io=ALL-UNNAMED
+        --add-opens=java.base/java.security=ALL-UNNAMED
+        --add-opens=java.base/java.util=ALL-UNNAMED
+        --add-opens=java.management/javax.management=ALL-UNNAMED
+        --add-opens=java.naming/javax.naming=ALL-UNNAMED
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/fineract-provider/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 120s
+
+volumes:
+  fineract-db-data:

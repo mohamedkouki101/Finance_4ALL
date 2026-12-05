@@ -1,0 +1,4 @@
+# Secrets: commit .env.example, never .env
+.env
+.env.*
+!.env.example
