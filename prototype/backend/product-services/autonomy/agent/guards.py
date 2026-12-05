@@ -1,0 +1,64 @@
+"""Deterministic guards around the LLM. They run outside the model and cannot be talked out of.
+
+pre_guard: money actions are refused, questions about the user's own spending/balance go to the
+Copilot (another team's feature). grounding_ok: every number in a reply must come from a tool
+result or the user's own message (a few tiny counts are tolerated).
+"""
+from __future__ import annotations
+
+import json
+import re
+from decimal import Decimal, InvalidOperation
+from typing import Literal
+
+Verdict = Literal["ok", "refuse_money_action", "handoff_copilot"]
+
+_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+
+# Imperative money-moving verbs followed by an amount/currency word. "حول" alone also means
+# "about", and "paie" is also "pay (salary)", so a verb only counts with an amount next to it.
+_MONEY_VERB = (r"(?:envoie[sz]?|envoyez|vire[sz]?|virez|fais\s+un\s+virement|faites\s+un\s+virement|"
+               r"transf[eè]re[sz]?|transf[eé]rez|retire[sz]?|retirez|"
+               r"ab3ath|ab3th|eb3ath|eb3th|7awel|7awwel|7awwil|"
+               r"ابعث|إبعث|ابعثلي|حول|حوّل|ارسل|أرسل|إرسل|ادفع|إدفع|اسحب|إسحب)")
+_AMOUNT = r"(?:\d|\bdt\b|dinar|دينار|دنانير|فلوس|argent|flous|floos)"
+MONEY_ACTION = re.compile(rf"(?<![\w]){_MONEY_VERB}(?![\w]).{{0,40}}?{_AMOUNT}", re.IGNORECASE | re.DOTALL)
+
+OWN_SPENDING = re.compile(
+    r"(combien\s+(?:j'?\s*ai|ai[- ]je)\s+d[ée]pens|mes\s+d[ée]penses|mon\s+solde|ma\s+balance|"
+    r"combien\s+(?:il\s+)?me\s+reste|mes\s+transactions|mon\s+compte|"
+    r"صرفت|مصاريفي|رصيدي|حسابي|كم\s+بقي|قداش\s+بقالي|معاملاتي|"
+    r"\bsraft\b|\bmasrouf|\bflousi\b|9adech\s+b9ali)",
+    re.IGNORECASE,
+)
+
+TINY_COUNTS = {Decimal(n) for n in range(0, 4)}
+_NUMBER = re.compile(r"(?<![A-Za-z0-9_.,])(\d+(?:[.,]\d+)?)(?![0-9])")
+
+
+def pre_guard(message: str) -> Verdict:
+    text = message.translate(_DIGITS)
+    if MONEY_ACTION.search(text):
+        return "refuse_money_action"
+    if OWN_SPENDING.search(text):
+        return "handoff_copilot"
+    return "ok"
+
+
+def numbers_in(text: str) -> set[Decimal]:
+    found: set[Decimal] = set()
+    for raw in _NUMBER.findall(text.translate(_DIGITS)):
+        try:
+            found.add(Decimal(raw.replace(",", ".")))
+        except InvalidOperation:
+            continue
+    return found
+
+
+def unsupported_numbers(text: str, tool_results: list, user_message: str = "") -> set[Decimal]:
+    allowed = numbers_in(json.dumps(tool_results, ensure_ascii=False, default=str)) | numbers_in(user_message)
+    return {n for n in numbers_in(text) if n not in allowed and n not in TINY_COUNTS}
+
+
+def grounding_ok(text: str, tool_results: list, user_message: str = "") -> bool:
+    return bool(text.strip()) and not unsupported_numbers(text, tool_results, user_message)

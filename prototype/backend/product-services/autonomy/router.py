@@ -13,7 +13,7 @@ from .content import load_content
 from .db import get_session
 from .errors import api_error
 from .progression import current_stages, get_progress
-from .schemas import (AnswersIn, AssessmentStart, ConsentIn, ConsentOut, ProfileOut, ProfileUpdate,
+from .schemas import (AnswersIn, AssessmentStart, ConsentIn, ConsentOut, MentorChatIn, ProfileOut, ProfileUpdate,
                       RecommendationAction, SimulationStart, SimulationSubmit)
 from .simulation import service as sim_svc
 
@@ -144,3 +144,18 @@ def recommendations(user_id: str = UserId, session: Session = Db) -> list[dict]:
 def recommendation_action(rec_id: str, body: RecommendationAction, user_id: str = UserId,
                           session: Session = Db) -> dict:
     return reco_svc.recommendation_view(reco_svc.act_on(session, user_id, rec_id, body.action, body.snooze_days))
+
+
+# --- Mentor (LangGraph + Groq; imported lazily so the rest of the module runs without it) -------
+@router.post("/mentor/chat")
+def mentor_chat(body: MentorChatIn, user_id: str = UserId, session: Session = Db) -> dict:
+    from .agent.service import run_mentor
+
+    return run_mentor(session, user_id, body)
+
+
+@router.get("/mentor/status")
+def mentor_status(user_id: str = UserId, session: Session = Db) -> dict:
+    from .agent.service import mentor_status as status
+
+    return status(session, user_id)
