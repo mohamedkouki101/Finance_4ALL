@@ -1,8 +1,6 @@
 # 🎤 Presentation & Pitch Guide
-
 > **Goal:** a clean 8-slide deck and a confident 3-minute pitch.
 > Judges decide fast — your first 30 seconds matter more than your last feature.
-
 ---
 
 ## 🧱 The 8-Slide Structure
