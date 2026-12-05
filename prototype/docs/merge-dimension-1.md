@@ -6,7 +6,7 @@ Branch: `feature/1-access-ussd` · Owner: point 1 · Keep this file updated on e
 
 | Date | Change |
 |---|---|
-| 2026-12-05 | v1.2: USSD side of decision 5 done: `wire_notifications()` also wires dimension 4 v4.2 `set_user_language` (a language chosen on USSD becomes the app language) and `account_security` notices (PIN locked, transfers blocked/unblocked, PIN changed, activated, activation cancelled; FR/AR, after commit, once on retries). Detected at runtime, so an older dimension 4 still works. 53 tests. |
+| 2026-12-05 | v1.2: USSD side of decision 5 done: `wire_notifications()` also wires dimension 4 v4.2 `set_user_language` (a language chosen on USSD becomes the app language) and `account_security` notices (PIN locked, transfers blocked/unblocked, PIN changed, activated, activation cancelled; FR/AR, after commit, once on retries). Detected at runtime, so an older dimension 4 still works. 54 tests. |
 | 2026-12-05 | v1.1: decision 5 provided by dimension 4 v4.2; the USSD side of that wiring is still to do (see §3.5). |
 | 2026-12-05 | v1: the real USSD module (`backend/ussd/`), replacing the spike: aggregator endpoint, FR/AR menu, PIN hash + persistent lockout, limits, idempotent transfers with receipts, alerts through dimension 4, enrollment by activation code, self-block, browser phone simulator. Plus `product-services/access` (access preferences + context-aware profile). 45 tests, 6 tables. |
 | 2026-12-05 | v0 (point 1 owner): `IMPLEMENTATION_SPEC.md` + `spike/` (throwaway standard-library server). |
@@ -34,7 +34,7 @@ The spec itself was a good handoff; v1 implements it (see `backend/ussd/README.m
 |---|---|
 | `prototype/backend/ussd/` (module files) | `router.py` (POST `/api/v1/ussd` + app routes), `menu.py` (pure state machine), `texts.py` (FR/AR + screen-length rules), `service.py`, `pin.py`, `ledger.py` (port + `SimulatedLedger`), `hooks.py`, `models.py`, `schemas.py`, `auth.py`, `db.py`, `config.py`, `util.py`, `seed.py`, `simulator.py` + `simulator_phone.html`, `dev_app.py`, `__init__.py`, `README.md`, `requirements.txt` |
 | `prototype/backend/product-services/access/` | Access preferences + `/access/profile` |
-| `prototype/tests/product/access/` | 53 tests: `conftest.py`, `test_ussd_flows.py`, `test_ussd_security.py`, `test_ussd_app.py`, `test_ussd_notices.py`, `test_ussd_integration.py` (needs `notifications`; the language/notice test needs v4.2), `test_acc_profile.py` |
+| `prototype/tests/product/access/` | 54 tests: `conftest.py`, `test_ussd_flows.py`, `test_ussd_security.py`, `test_ussd_app.py`, `test_ussd_notices.py`, `test_ussd_integration.py` (needs `notifications`; the language/notice test needs v4.2), `test_acc_profile.py` |
 | `prototype/database/migrations/ussd_001_ussd_channel.sql` | 5 tables `ussd_*` |
 | `prototype/database/migrations/acc_001_access_preferences.sql` | 1 table `acc_preferences` |
 | `prototype/docs/merge-dimension-1.md` | This file |
@@ -104,13 +104,13 @@ access.hooks.wire()                          # language from dimension 4, USSD s
 
 ## 6. Checklist after the merge
 
-- [ ] `python -m pytest tests/product -q` passes (157 tests in the trial merge, see below).
+- [ ] `python -m pytest tests/product -q` passes (169 tests in the trial merge, see below).
 - [ ] Apply `ussd_001_*.sql` and `acc_001_*.sql` on PostgreSQL (or `init_db()` in dev).
 - [ ] `USSD_GATEWAY_TOKEN` and `USSD_PIN_PEPPER` set in `.env` (random values), never committed.
 - [ ] Demo: open `/ussd-simulator`, Baya sends 25 DT to Sami with PIN 1357, Sami gets the receipt notification in dimension 4.
 - [ ] Every USSD screen still says SIMULATION while the network (and the ledger, until decision 1) is simulated.
 
-Trial merge result (2026-12-05, `main` 5786f53 + `feature/4` 73b734f + `feature/2` 173fda9 + this branch, in that order, in a throwaway worktree deleted afterwards): merging this branch last gives **2 conflicts**, `prototype/.env.example` and `prototype/docs/api-contracts.md`, both because dimensions 2 and 1 append at the end. Keep both blocks (dimension 2 first, then dimension 1). Result: **157 tests pass** (61 dimension 4, 51 dimension 2, 45 dimension 1), including both cross-dimension integration tests.
+Trial merge result (2026-12-05, v1.2: `main` 5786f53 + `feature/4` 6557e5e (v4.2) + `feature/2` 173fda9 + this branch, in that order, in a throwaway worktree deleted afterwards): merging this branch last gives **2 conflicts**, `prototype/.env.example` and `prototype/docs/api-contracts.md`, both because dimensions 2 and 1 append at the end. Keep both blocks (dimension 2 first, then dimension 1). Result: **169 tests pass, none skipped** (64 dimension 4, 51 dimension 2, 54 dimension 1), including the cross-dimension tests: USSD receipts, language sync and `account_security` notices through dimension 4.
 
 ## 7. Limitations
 
