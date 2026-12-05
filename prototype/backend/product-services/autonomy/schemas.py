@@ -1,7 +1,7 @@
 """Request/response models. Requests forbid extra fields (a body can never carry a user_id)."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -71,3 +71,21 @@ class MentorChatIn(Strict):
 class CategoryCorrection(Strict):
     category: str = Field(min_length=1, max_length=32)
     apply_to_counterparty: bool = False
+
+
+class GoalIn(Strict):
+    label: str = Field(min_length=1, max_length=60)
+    target: str = Field(min_length=1, max_length=20)
+    target_date: date | None = None
+
+
+class GoalUpdate(Strict):
+    label: str | None = Field(default=None, min_length=1, max_length=60)
+    target: str | None = Field(default=None, min_length=1, max_length=20)
+    target_date: date | None = None
+    status: Literal["active", "archived"] | None = None
+
+
+class GoalEntryIn(Strict):
+    amount: str = Field(min_length=1, max_length=20)
+    entered_on: date | None = None

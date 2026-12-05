@@ -6,9 +6,9 @@ Must match ``prototype/database/migrations/aut_*.sql``. Timestamps are naive UTC
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base
@@ -177,3 +177,37 @@ class CategoryOverride(Base):
     category: Mapped[str] = mapped_column(String(32))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class SavingsGoal(Base):
+    """A user's own savings objective. Progress is self-reported; nothing here moves money."""
+
+    __tablename__ = "aut_savings_goals"
+    __table_args__ = (UniqueConstraint("user_id", "idempotency_key", name="uq_aut_goal_key"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    label: Mapped[str] = mapped_column(String(60))
+    target: Mapped[int] = mapped_column(Integer)  # millimes
+    target_date: Mapped[date | None] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(12), default="active")  # active | achieved | archived
+    idempotency_key: Mapped[str | None] = mapped_column(String(128))
+    request_hash: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class GoalEntry(Base):
+    """An amount the user says they set aside (or took back, negative). Self-reported, user_entered."""
+
+    __tablename__ = "aut_goal_entries"
+    __table_args__ = (UniqueConstraint("user_id", "idempotency_key", name="uq_aut_goal_entry_key"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    goal_id: Mapped[str] = mapped_column(ForeignKey("aut_savings_goals.id"), index=True)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    amount: Mapped[int] = mapped_column(Integer)
+    entered_on: Mapped[date] = mapped_column(Date)
+    idempotency_key: Mapped[str | None] = mapped_column(String(128))
+    request_hash: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

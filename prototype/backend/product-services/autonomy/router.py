@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from . import assessment as assessment_svc
 from . import consent as consent_svc
+from . import goals as goals_svc
 from . import learning as learning_svc
 from . import recommendations as reco_svc
 from .auth import get_current_user_id
@@ -17,7 +18,7 @@ from .db import get_session
 from .errors import api_error
 from .progression import current_stages, get_progress
 from .schemas import (AnswersIn, AssessmentStart, ConsentIn, ConsentOut, MentorChatIn, ProfileOut, ProfileUpdate,
-                      CategoryCorrection, RecommendationAction, SimulationStart, SimulationSubmit)
+                      CategoryCorrection, GoalEntryIn, GoalIn, GoalUpdate, RecommendationAction, SimulationStart, SimulationSubmit)
 from .simulation import service as sim_svc
 from .spending import service as spending_svc
 
@@ -200,3 +201,35 @@ def money_summary(period: Literal["week", "month"] = Period, offset: int = Query
 def money_debrief(day: date | None = Query(default=None, alias="date"), user_id: str = UserId,
                   session: Session = Db) -> dict:
     return spending_svc.debrief_for(session, user_id, day)
+
+
+# --- Savings goals (self-reported; nothing moves money) ------------------------------------------------
+@router.get("/goals")
+def goals_list(user_id: str = UserId, session: Session = Db) -> list[dict]:
+    return goals_svc.list_goals(session, user_id)
+
+
+@router.post("/goals", status_code=201)
+def goals_create(body: GoalIn, response: Response, key: str | None = IdempotencyKey, user_id: str = UserId,
+                 session: Session = Db) -> dict:
+    view, created = goals_svc.create_goal(session, user_id, body.label, body.target, body.target_date, key)
+    if not created:
+        response.status_code = 200
+    return view
+
+
+@router.get("/goals/{goal_id}")
+def goals_get(goal_id: str, monthly_plan: str | None = Query(default=None, max_length=20), user_id: str = UserId,
+              session: Session = Db) -> dict:
+    return goals_svc.get_goal(session, user_id, goal_id, monthly_plan)
+
+
+@router.patch("/goals/{goal_id}")
+def goals_update(goal_id: str, body: GoalUpdate, user_id: str = UserId, session: Session = Db) -> dict:
+    return goals_svc.update_goal(session, user_id, goal_id, body.model_dump(exclude_unset=True))
+
+
+@router.post("/goals/{goal_id}/entries")
+def goals_entry(goal_id: str, body: GoalEntryIn, key: str | None = IdempotencyKey, user_id: str = UserId,
+                session: Session = Db) -> dict:
+    return goals_svc.add_entry(session, user_id, goal_id, body.amount, body.entered_on, key)

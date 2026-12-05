@@ -60,7 +60,7 @@ def fictional(value) -> ContextValue:
 _DEFAULT_IMPORTS = {
     "c2": ("profile", "get_user_language"),
     "c3": ("spending_tracker", "get_spending_summary"),
-    "c4": ("savings_goals", "list_savings_goals"),
+    "c4": ("autonomy.goals", "context_provider"),  # AUTONOMY's own savings goals
 }
 _providers: dict[str, Callable | None] = {"c2": None, "c3": None, "c4": None}
 
