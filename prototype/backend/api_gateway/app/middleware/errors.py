@@ -29,7 +29,11 @@ def register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_error(_: Request, exc: StarletteHTTPException):
-        return error_response(exc.status_code, _CODES.get(exc.status_code, "error"), str(exc.detail))
+        detail = exc.detail
+        if isinstance(detail, dict) and "code" in detail:  # the mounted modules raise {"code", "message"}
+            return error_response(exc.status_code, str(detail["code"]), str(detail.get("message", "")),
+                                  detail.get("details"))
+        return error_response(exc.status_code, _CODES.get(exc.status_code, "error"), str(detail))
 
     @app.exception_handler(RequestValidationError)
     async def _validation_error(_: Request, exc: RequestValidationError):

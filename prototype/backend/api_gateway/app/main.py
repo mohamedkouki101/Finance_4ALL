@@ -18,6 +18,7 @@ from product_services.insurance.store import FeedbackStore, SuggestionStore
 from .config import Settings
 from .middleware.errors import register_error_handlers
 from .middleware.idempotency import IdempotencyStore
+from .modules import mount_modules
 from .routes import consents, insurance, system
 
 # Demo web screen (fallback until the Mifos Pay screen exists). Calls the same API.
@@ -45,6 +46,7 @@ def create_app(
     app.include_router(system.router)
     app.include_router(consents.router)
     app.include_router(insurance.router)
+    app.state.modules = mount_modules(app, settings)  # dimensions 1, 2, 4, 5-6 (see modules.py)
     if DEMO_DIR.is_dir():
         app.mount("/demo", StaticFiles(directory=DEMO_DIR, html=True), name="demo")
     return app

@@ -113,7 +113,12 @@ $env:FINFORALL_DEMO_TOKENS="demo-baya:baya,demo-producer:producer,demo-shop:shop
 - Demo screen: http://127.0.0.1:8000/demo/ — pick a persona, switch FR / ع, turn on "Pour toi".
 - API docs: http://127.0.0.1:8000/docs
 
-Until every module is mounted in the gateway (see the `merge-dimension-*.md` files), each module also has a dev server: `ussd.dev_app` (USSD + phone simulator at `/ussd-simulator`), `escrow.dev_app` (protected purchase + rewards), `notifications.dev_app`, `autonomy.dev_app`. Their READMEs give the exact command.
+The gateway serves **every dimension** in one app (`api_gateway/app/modules.py`): notifications and security (4), protected purchase, rewards and payment reminders (2), USSD and access preferences (1), AUTONOMY (5-6) and Fit (3). With `FINFORALL_ENV=dev` it also serves the demo pages:
+- http://127.0.0.1:8000/demo/ (Protection, dimension 3)
+- http://127.0.0.1:8000/ussd-simulator (USSD phone, dimension 1; demo PIN in `backend/ussd/seed.py`)
+- http://127.0.0.1:8000/autonomy-demo/ (Lab and mentor, dimensions 5-6)
+
+Set `USSD_GATEWAY_TOKEN` for `POST /api/v1/ussd`, and `DATABASE_URL` (SQLAlchemy URL) to keep the modules' data in one database; empty means a dev SQLite file per module in the current folder. `FINFORALL_MODULES=none` serves dimension 3 only.
 
 ## 7. Regenerate the synthetic seed data (only if you change the generator)
 ```powershell

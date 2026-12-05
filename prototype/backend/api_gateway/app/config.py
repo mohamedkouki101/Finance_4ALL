@@ -13,13 +13,26 @@ class Settings:
     database_url: str = ""
     # Where Fit reads activity: "personas" (synthetic files, SIMULATED) or "fineract" (live wallet history, read-only).
     activity_source: str = "personas"
+    # Mount the other dimensions' modules (notifications, escrow, rewards, ussd, access, autonomy).
+    # Off when Settings() is built directly (dimension 3 tests); on by default from the environment.
+    mount_modules: bool = False
+    # SQLAlchemy URL for those modules (DATABASE_URL, e.g. postgresql+psycopg://...). Empty = their dev SQLite files.
+    modules_database_url: str = ""
+    env: str = "dev"
 
     @classmethod
     def from_env(cls) -> "Settings":
+        env = os.environ.get("FINFORALL_ENV", "dev").strip() or "dev"
+        tokens = _parse_tokens(os.environ.get("FINFORALL_DEMO_TOKENS", ""))
+        if env == "dev":  # the other modules' shared dev-token name (to unify: merge decision 3)
+            tokens = _parse_tokens(os.environ.get("FINFORALL_DEV_TOKENS", "")) | tokens
         return cls(
-            demo_tokens=_parse_tokens(os.environ.get("FINFORALL_DEMO_TOKENS", "")),
+            demo_tokens=tokens,
             database_url=os.environ.get("FINFORALL_DATABASE_URL", "").strip(),
             activity_source=os.environ.get("FINFORALL_ACTIVITY_SOURCE", "personas").strip().lower() or "personas",
+            mount_modules=os.environ.get("FINFORALL_MODULES", "all").strip().lower() != "none",
+            modules_database_url=os.environ.get("DATABASE_URL", "").strip(),
+            env=env,
         )
 
 
