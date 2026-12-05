@@ -1,4 +1,16 @@
 # Secrets: commit .env.example, never .env
 .env
 .env.*
+*.env
 !.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local dev databases
+*.db
+*.sqlite3
