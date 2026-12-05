@@ -109,8 +109,9 @@ CREATE TABLE IF NOT EXISTS aut_recommendations (
     kind                  VARCHAR(24) NOT NULL,
     target_id             VARCHAR(64) NOT NULL,
     reason_code           VARCHAR(40) NOT NULL,
+    dimension             VARCHAR(32),
     trigger_evidence_ids  JSON        NOT NULL,
-    status                VARCHAR(12) NOT NULL DEFAULT 'open', -- open | dismissed | snoozed | done
+    status                VARCHAR(12) NOT NULL DEFAULT 'open', -- open | dismissed | snoozed | done | expired
     snoozed_until         TIMESTAMP,
     rule_version          VARCHAR(32) NOT NULL,
     created_at            TIMESTAMP   NOT NULL,
