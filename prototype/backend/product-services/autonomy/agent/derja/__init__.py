@@ -53,8 +53,10 @@ def get_derja_renderer() -> DerjaRenderer | None:
     return None  # "hf" is planned; unknown values disable Derja rendering
 
 
-def render_derja(answer: str, tool_results: list, user_message: str = "") -> tuple[str, Literal["derja", "fallback_ar"]]:
-    renderer = get_derja_renderer()
+def render_derja(answer: str, tool_results: list, user_message: str = "", *,
+                 allowed: bool = True) -> tuple[str, Literal["derja", "fallback_ar"]]:
+    """``allowed=False`` (no external-LLM consent) never builds or calls a renderer."""
+    renderer = get_derja_renderer() if allowed else None
     if renderer is not None:
         try:
             out = renderer.render(answer, glossary=load_glossary()).strip()

@@ -1,3 +1,4 @@
+import pytest
 from sqlalchemy import func, select
 
 BASE = "/api/v1/autonomy"
@@ -175,3 +176,17 @@ def test_same_key_on_another_simulation_is_409(client, baya_headers):
     assert submit(client, baya_headers, s1["simulation_id"], {"monthly_spend": "150.000"}, key="dup").status_code == 200
     r = submit(client, baya_headers, s2["simulation_id"], {"monthly_spend": "150.000"}, key="dup")
     assert r.status_code == 409 and r.json()["detail"]["code"] == "idempotency_conflict"
+
+
+@pytest.mark.parametrize("target", ["1e30", "99999999999999999999"])
+def test_personal_huge_amount_is_422(client, baya_headers, target):
+    r = client.post(f"{BASE}/simulations", json={"scenario_id": "reach_my_goal",
+                                                 "inputs": {"target": target, "saved": "240.000"}},
+                    headers=baya_headers)
+    assert r.status_code == 422, r.text
+
+
+def test_submit_huge_decision_is_422(client, baya_headers):
+    sim = start(client, baya_headers, "reach_my_goal", inputs={"target": "900.000", "saved": "240.000"})
+    r = submit(client, baya_headers, sim["simulation_id"], {"monthly_contribution": "1e30"}, [])
+    assert r.status_code == 422, r.text

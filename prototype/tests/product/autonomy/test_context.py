@@ -108,3 +108,29 @@ def test_user_entered_and_fictional_helpers():
 
     assert user_entered(5).origin == "user_entered"
     assert fictional(5).origin == "fictional" and fictional(5).source is None
+
+
+@pytest.mark.parametrize("bad", ["1e30", "not-a-number", "12.3456"])
+def test_bad_provider_amount_is_unavailable(session, c4_on, consented, bad):
+    """I3: a malformed amount from another team's provider degrades to manual input, never a 500."""
+    from autonomy.context import ContextUnavailable, get_goal_context, set_provider
+
+    set_provider("c4", lambda user_id: [_goal(target_amount=bad)])
+    try:
+        with pytest.raises(ContextUnavailable) as exc:
+            get_goal_context(session, "baya", None)
+        assert exc.value.reason == "unavailable"
+    finally:
+        set_provider("c4", None)
+
+
+def test_bad_provider_as_of_is_unavailable(session, c4_on, consented):
+    from autonomy.context import ContextUnavailable, get_goal_context, set_provider
+
+    set_provider("c4", lambda user_id: [_goal(as_of="yesterday-ish")])
+    try:
+        with pytest.raises(ContextUnavailable) as exc:
+            get_goal_context(session, "baya", None)
+        assert exc.value.reason == "unavailable"
+    finally:
+        set_provider("c4", None)

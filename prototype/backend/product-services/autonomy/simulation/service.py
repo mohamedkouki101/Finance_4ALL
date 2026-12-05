@@ -10,8 +10,8 @@ from ..content import Scenario, get_scenario
 from ..context import ContextUnavailable, fictional, get_goal_context, user_entered
 from ..errors import api_error, not_found
 from ..evidence import record_evidence
-from ..idempotency import ensure_key_unused, replay_or_conflict, request_hash
-from ..models import Attempt, SimulationSession, utcnow
+from ..idempotency import claim, ensure_key_unused, replay_or_conflict, request_hash
+from ..models import Attempt, SimulationSession
 from ..money import to_millimes
 from . import ENGINE_PASSED, ENGINE_VERSION, ENGINES
 
@@ -171,18 +171,19 @@ def submit_simulation(session: Session, user_id: str, simulation_id: str, decisi
         "hints_used": attempt.hints_used, "assisted": attempt.assisted,
         "reason_feedback": [{"id": r, "helpful": weights[r] > 0} for r in dict.fromkeys(reason_ids)],
     }
+    replay = claim(session, attempt, idempotency_key, payload_hash)  # one concurrent submit wins
+    if replay is not None:
+        return replay
     sim.decisions, sim.outputs = parsed, outputs
-    attempt.status, attempt.submitted_at, attempt.result = "submitted", utcnow(), result
-    attempt.idempotency_key, attempt.request_hash = idempotency_key, payload_hash
-    session.flush()
+    attempt.result = result
     independent = not attempt.assisted and attempt.hints_used == 0
     max_score = sum(w for w in weights.values() if w > 0) or 1
     for dimension in scenario.dimensions:
         record_evidence(session, user_id=user_id, attempt_id=attempt.id, content_id=scenario.id,
                         dimension=dimension, layer="transfer" if scenario.is_transfer else "application",
                         passed=passed, score=max(0.0, reasons_score / max_score), independent=independent,
-                        hints_used=attempt.hints_used)
-    session.commit()
+                        hints_used=attempt.hints_used, commit=False)
+    session.commit()  # attempt, session and evidence together
     return result
 
 

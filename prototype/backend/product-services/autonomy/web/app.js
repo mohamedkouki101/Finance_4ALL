@@ -347,11 +347,12 @@ async function openLesson(id) {
     const lesson = await api(`/lessons/${id}`);
     const form = h("form", {}, lesson.check_items.map(itemFieldset), h("div", { class: "form-actions" }, h("button", { class: "primary", type: "submit" }, t().check)));
     const out = h("div", { "aria-live": "polite" });
+    const key = crypto.randomUUID(); // one per form: a double-click replays instead of counting twice
     form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const answers = Object.fromEntries(new FormData(form));
       try {
-        const r = await api(`/lessons/${id}/check`, { method: "POST", body: { answers }, headers: { "Idempotency-Key": crypto.randomUUID() } });
+        const r = await api(`/lessons/${id}/check`, { method: "POST", body: { answers }, headers: { "Idempotency-Key": key } });
         out.replaceChildren(h("p", { class: "notice good" }, t().score(r.correct, r.total)), itemFeedback(r, lesson.check_items));
         form.querySelector("button[type=submit]").disabled = true;
       } catch (e) { showError(e, out); }

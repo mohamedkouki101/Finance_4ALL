@@ -65,4 +65,4 @@ class MentorChatIn(Strict):
     mode: Literal["explain", "teach", "challenge", "reflect", "hint"] = "explain"
     simulation_id: str | None = None
     lesson_id: str | None = None
-    conversation_id: str | None = Field(default=None, max_length=64)
+    conversation_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,64}$")

@@ -148,3 +148,16 @@ def test_glossary_file_loads_fr_and_concepts():
 
     g = load_glossary()
     assert g["crédit"] == "الكريدي" and g["arnaque"] == "تحيل" and len(g) >= 10
+
+
+def test_tn_without_consent_never_calls_renderer(client, baya_headers, monkeypatch):
+    """C1: Derja rendering may use an external LLM, so it needs the same consent as the mentor."""
+    from autonomy.agent import derja
+
+    renderer = FakeRenderer(lambda t: "نص")
+    monkeypatch.setattr(derja, "get_derja_renderer", lambda: renderer)
+    client.patch(f"{BASE}/me", json={"language": "tn"}, headers=baya_headers)
+    body = ask(client, baya_headers, "شنوة الميزانية؟")
+    assert renderer.calls == 0
+    assert body["derja_status"] == "fallback_ar"
+    assert body["used_llm"] is False

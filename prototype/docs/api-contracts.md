@@ -26,7 +26,7 @@ otherwise). Another user's resource id → **404 `not_found`**. Request bodies r
 | POST | `/simulations/{id}/hint` | next hint (max 2); independent challenge → 403 `independent_challenge` | functional |
 | POST | `/simulations/{id}/submit` | `{decisions, reason_ids}` → engine outputs, pass/fail, reason feedback (idempotent) | functional |
 | GET | `/recommendations` · POST `/recommendations/{id}` `{action: dismiss\|snooze\|done, snooze_days?}` | next steps with plain-language reason | functional |
-| POST | `/mentor/chat` | `{message ≤ 2000, mode: explain\|teach\|challenge\|reflect\|hint, simulation_id?, lesson_id?, conversation_id?}` → `{text, outcome: answer\|refused\|handoff\|fallback, used_llm, tools_called, suggested_actions, data_labels, language_rendered, experimental, derja_status}` | functional with Groq keys + consent; template mode otherwise; Derja experimental |
+| POST | `/mentor/chat` | `{message ≤ 2000, mode: explain\|teach\|challenge\|reflect\|hint, simulation_id?, lesson_id?, conversation_id? (`[A-Za-z0-9_-]{1,64}`)}` → `{text, outcome: answer\|refused\|handoff\|fallback, used_llm, tools_called, suggested_actions, data_labels, language_rendered, experimental, derja_status}` | functional with Groq keys + consent; template mode otherwise; Derja experimental (rendering also needs the consent, else Arabic) |
 | GET | `/mentor/status` | `{llm_configured, model, keys_configured, keys_available, consent, derja_renderer, provider}` | functional |
 
 Error codes: `unauthorized` 401 · `independent_challenge` 403 · `not_found` 404 · `idempotency_conflict`,
