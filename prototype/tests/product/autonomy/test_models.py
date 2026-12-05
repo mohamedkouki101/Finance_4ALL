@@ -5,15 +5,17 @@ import pytest
 from sqlalchemy import inspect
 from sqlalchemy.exc import IntegrityError
 
-MIGRATION = Path(__file__).resolve().parents[3] / "database" / "migrations" / "aut_001_autonomy.sql"
+MIGRATIONS = Path(__file__).resolve().parents[3] / "database" / "migrations"
 
 
 def test_init_db_creates_only_aut_tables():
     from autonomy.db import get_engine
 
+    from autonomy.db import Base
+
     names = inspect(get_engine()).get_table_names()
     assert all(n.startswith("aut_") for n in names)
-    assert len(names) == 9
+    assert set(names) == set(Base.metadata.tables)
 
 
 def test_attempt_idempotency_unique(session):
@@ -29,6 +31,6 @@ def test_attempt_idempotency_unique(session):
 def test_migration_matches_models():
     from autonomy.db import Base
 
-    sql = MIGRATION.read_text(encoding="utf-8")
+    sql = "\n".join(p.read_text(encoding="utf-8") for p in sorted(MIGRATIONS.glob("aut_*.sql")))
     tables = set(re.findall(r"CREATE TABLE IF NOT EXISTS (aut_\w+)", sql))
     assert tables == set(Base.metadata.tables)

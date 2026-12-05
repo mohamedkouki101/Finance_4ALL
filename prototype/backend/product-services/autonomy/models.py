@@ -1,6 +1,7 @@
-"""AUTONOMY tables. Learning and assessment records only: no balances, transactions or goals.
+"""AUTONOMY tables: learning records, user-entered goals and category corrections. Never balances or
+transactions (those are read from the wallet source).
 
-Must match ``prototype/database/migrations/aut_001_autonomy.sql``. Timestamps are naive UTC.
+Must match ``prototype/database/migrations/aut_*.sql``. Timestamps are naive UTC.
 """
 from __future__ import annotations
 
@@ -160,3 +161,19 @@ class MentorInteraction(Base):
     tool_calls: Mapped[list] = mapped_column(JSON, default=list)
     simulation_id: Mapped[str | None] = mapped_column(String(36))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class CategoryOverride(Base):
+    """A user's correction of a category, for one transaction or for every transaction of a counterparty."""
+
+    __tablename__ = "aut_category_overrides"
+    __table_args__ = (UniqueConstraint("user_id", "txn_id", name="uq_aut_override_txn"),
+                      UniqueConstraint("user_id", "counterparty", name="uq_aut_override_counterparty"))
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    txn_id: Mapped[str | None] = mapped_column(String(64))
+    counterparty: Mapped[str | None] = mapped_column(String(120))
+    category: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)

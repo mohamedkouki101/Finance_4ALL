@@ -1,7 +1,9 @@
 """AUTONOMY API under /api/v1/autonomy. Thin: validate -> service -> schema."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Header, Response
+from typing import Literal
+
+from fastapi import APIRouter, Depends, Header, Query, Response
 from sqlalchemy.orm import Session
 
 from . import assessment as assessment_svc
@@ -14,8 +16,9 @@ from .db import get_session
 from .errors import api_error
 from .progression import current_stages, get_progress
 from .schemas import (AnswersIn, AssessmentStart, ConsentIn, ConsentOut, MentorChatIn, ProfileOut, ProfileUpdate,
-                      RecommendationAction, SimulationStart, SimulationSubmit)
+                      CategoryCorrection, RecommendationAction, SimulationStart, SimulationSubmit)
 from .simulation import service as sim_svc
+from .spending import service as spending_svc
 
 router = APIRouter(prefix="/api/v1/autonomy", tags=["autonomy"])
 
@@ -167,3 +170,20 @@ def delete_my_data(user_id: str = UserId, session: Session = Db) -> dict:
     from .privacy import delete_learning_data
 
     return {"deleted": delete_learning_data(session, user_id)}
+
+
+# --- My money (wallet data labelled simulated; consent aut.personalize.spending_summary) -------------
+Period = Query(default="month", pattern="^(week|month)$")
+
+
+@router.get("/money/transactions")
+def money_transactions(period: Literal["week", "month"] = Period, offset: int = Query(default=0, ge=0, le=24),
+                       page: int = Query(default=1, ge=1), size: int = Query(default=50, ge=1, le=100),
+                       user_id: str = UserId, session: Session = Db) -> dict:
+    return spending_svc.list_transactions(session, user_id, period, offset, page, size)
+
+
+@router.post("/money/transactions/{txn_id}/category")
+def money_correct_category(txn_id: str, body: CategoryCorrection, user_id: str = UserId,
+                           session: Session = Db) -> dict:
+    return spending_svc.correct_category(session, user_id, txn_id, body.category, body.apply_to_counterparty)

@@ -66,3 +66,8 @@ class MentorChatIn(Strict):
     simulation_id: str | None = None
     lesson_id: str | None = None
     conversation_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,64}$")
+
+
+class CategoryCorrection(Strict):
+    category: str = Field(min_length=1, max_length=32)
+    apply_to_counterparty: bool = False
