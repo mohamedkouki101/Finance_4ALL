@@ -14,3 +14,7 @@ venv/
 # Local dev databases
 *.db
 *.sqlite3
+
+# Extra local folders (dimensions 5-6)
+.venv*/
+.superpowers/

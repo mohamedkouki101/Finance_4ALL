@@ -1,0 +1,409 @@
+[
+  {
+    "id": "rule_pay_yourself",
+    "version": 2,
+    "domain": "budgeting",
+    "dimensions": [
+      "planning",
+      "knowledge"
+    ],
+    "concept_ids": [
+      "smooth_irregular_income",
+      "plan_by_months"
+    ],
+    "title": {
+      "fr": "Paie-toi un salaire",
+      "ar": "ادفع لنفسك راتبًا"
+    },
+    "summary": {
+      "fr": "Un revenu de saison est un vrai revenu : on le répartit sur tous les mois qu'il doit couvrir.",
+      "ar": "دخل الموسم دخل حقيقي: نوزّعه على كل الأشهر التي يجب أن يغطيها."
+    },
+    "rule": {
+      "fr": "Divise l'argent de la saison par le nombre de mois qu'il doit couvrir : c'est ton salaire du mois.",
+      "ar": "اقسم مال الموسم على عدد الأشهر التي يجب أن يغطيها: هذا راتبك الشهري."
+    },
+    "story": {
+      "fr": "Baya touche 1800 DT pendant la moisson, puis plus rien pendant neuf mois. L'an dernier, tout était parti en octobre. Cette année, elle se verse 150 DT chaque mois, comme un salaire : en mai, il reste encore de quoi manger.",
+      "ar": "تتقاضى بية 1800 دينار في الحصاد، ثم لا شيء طوال تسعة أشهر. في العام الماضي نفد كل شيء في أكتوبر. هذا العام تدفع لنفسها 150 دينارًا كل شهر كأنه راتب: في ماي ما زال لديها ما تأكله."
+    },
+    "body": [
+      {
+        "fr": "Additionne ce que la saison rapporte et divise par les mois à couvrir.",
+        "ar": "اجمع ما يجلبه الموسم واقسمه على الأشهر التي يجب تغطيتها."
+      },
+      {
+        "fr": "Les bons mois ne sont pas des mois riches : ils paient aussi les mois creux.",
+        "ar": "الأشهر الجيدة ليست أشهر ثراء: إنها تدفع أيضًا الأشهر الصعبة."
+      }
+    ],
+    "check_item_ids": [
+      "l_plan_months",
+      "a_smooth_irregular_income"
+    ],
+    "try_scenario_id": "harvest_income"
+  },
+  {
+    "id": "rule_small_reserve",
+    "version": 2,
+    "domain": "saving",
+    "dimensions": [
+      "risk_awareness",
+      "planning"
+    ],
+    "concept_ids": [
+      "emergency_buffer",
+      "emergency_buffer_size",
+      "emergency_use",
+      "save_small_regularly"
+    ],
+    "title": {
+      "fr": "D'abord une petite réserve",
+      "ar": "أولًا احتياطي صغير"
+    },
+    "summary": {
+      "fr": "Une petite réserve transforme un imprévu en simple dépense.",
+      "ar": "احتياطي صغير يحوّل الطارئ إلى مجرد مصروف."
+    },
+    "rule": {
+      "fr": "Avant tout le reste, garde une petite réserve pour l'imprévu, même 20 DT par mois.",
+      "ar": "قبل كل شيء، احتفظ باحتياطي صغير للطوارئ، ولو 20 دينارًا في الشهر."
+    },
+    "story": {
+      "fr": "Leïla met 20 DT de côté chaque mois dans une enveloppe. En avril, la facture du médecin arrive : 120 DT. Elle paie sans demander à sa voisine.",
+      "ar": "تضع ليلى 20 دينارًا جانبًا كل شهر في ظرف. في أفريل جاءت فاتورة الطبيب: 120 دينارًا. دفعتها دون أن تطلب من جارتها."
+    },
+    "body": [
+      {
+        "fr": "Une réserve n'a pas besoin d'être grande pour être utile.",
+        "ar": "الاحتياطي لا يحتاج أن يكون كبيرًا ليكون مفيدًا."
+      },
+      {
+        "fr": "On s'en sert pour l'imprévu, puis on la reconstitue petit à petit.",
+        "ar": "نستعمله للطوارئ، ثم نعيد بناءه شيئًا فشيئًا."
+      }
+    ],
+    "check_item_ids": [
+      "l_buffer_size",
+      "l_buffer_small_steps"
+    ],
+    "try_scenario_id": "unexpected_expense"
+  },
+  {
+    "id": "rule_plan_big_moments",
+    "version": 2,
+    "domain": "planning",
+    "dimensions": [
+      "planning",
+      "confidence_independence"
+    ],
+    "concept_ids": [
+      "goal_timeline",
+      "fixed_costs_first",
+      "review_plan",
+      "read_spike"
+    ],
+    "title": {
+      "fr": "Prévois les grands moments",
+      "ar": "حضّر للمناسبات الكبيرة"
+    },
+    "summary": {
+      "fr": "Ramadan, l'Aïd et la rentrée ne sont pas des surprises : ils se préparent.",
+      "ar": "رمضان والعيد والعودة المدرسية ليست مفاجآت: يُحضَّر لها."
+    },
+    "rule": {
+      "fr": "Ramadan, l'Aïd, la rentrée reviennent chaque année : mets un peu de côté chaque mois avant.",
+      "ar": "رمضان والعيد والعودة المدرسية تعود كل عام: ضع قليلًا جانبًا كل شهر قبلها."
+    },
+    "story": {
+      "fr": "Sami sait que l'Aïd tombe dans trois mois. Il met 40 DT de côté chaque mois. Le jour venu, il paie sa part du mouton sans toucher au loyer.",
+      "ar": "يعرف سامي أن العيد بعد ثلاثة أشهر. يضع 40 دينارًا جانبًا كل شهر. وعندما يحين اليوم، يدفع نصيبه من الخروف دون أن يمسّ الكراء."
+    },
+    "body": [
+      {
+        "fr": "Note les grands moments de l'année et leur coût approximatif.",
+        "ar": "دوّن المناسبات الكبيرة في السنة وكلفتها التقريبية."
+      },
+      {
+        "fr": "Divise ce coût par les mois qui restent : c'est ce que tu mets de côté.",
+        "ar": "اقسم هذه الكلفة على الأشهر المتبقية: هذا ما تضعه جانبًا."
+      }
+    ],
+    "check_item_ids": [
+      "l_plan_fixed_first",
+      "l_plan_review"
+    ],
+    "try_scenario_id": "monthly_budget"
+  },
+  {
+    "id": "rule_two_pockets",
+    "version": 2,
+    "domain": "budgeting",
+    "dimensions": [
+      "knowledge",
+      "decision_making"
+    ],
+    "concept_ids": [
+      "spending_categories",
+      "actual_vs_estimate"
+    ],
+    "title": {
+      "fr": "Deux poches",
+      "ar": "جيبان"
+    },
+    "summary": {
+      "fr": "L'argent du travail et l'argent de la maison ne se mélangent pas.",
+      "ar": "مال العمل ومال البيت لا يختلطان."
+    },
+    "rule": {
+      "fr": "Sépare l'argent du travail de l'argent de la maison ; ton salaire passe de l'un à l'autre.",
+      "ar": "افصل مال العمل عن مال البيت؛ راتبك ينتقل من الأول إلى الثاني."
+    },
+    "story": {
+      "fr": "Amine vend sa harissa au marché. Avant, il prenait dans la même boîte pour les piments et pour les courses. En juin, il ne pouvait plus acheter de piments. Maintenant il a deux boîtes, et il sait ce que l'atelier rapporte vraiment.",
+      "ar": "يبيع أمين هريسته في السوق. في السابق كان يأخذ من نفس العلبة للفلفل وللقضية. في جوان لم يعد قادرًا على شراء الفلفل. الآن لديه علبتان، ويعرف ما تجلبه الورشة فعلًا."
+    },
+    "body": [
+      {
+        "fr": "Une poche pour le travail (achats, outils, transport), une pour la maison.",
+        "ar": "جيب للعمل (المشتريات، الأدوات، النقل)، وجيب للبيت."
+      },
+      {
+        "fr": "Si la maison emprunte à l'atelier, note-le et rembourse-le.",
+        "ar": "إذا اقترض البيت من الورشة، دوّن ذلك وأرجعه."
+      }
+    ],
+    "check_item_ids": [
+      "l_categories_purpose",
+      "l_actual_vs_estimate"
+    ],
+    "try_scenario_id": "first_harvest_income"
+  },
+  {
+    "id": "rule_total_not_monthly",
+    "version": 2,
+    "domain": "credit_and_safety",
+    "dimensions": [
+      "knowledge",
+      "decision_making"
+    ],
+    "concept_ids": [
+      "interest_cost",
+      "compare_offers",
+      "interest_rate",
+      "monthly_vs_total",
+      "fees_in_cost",
+      "repayment_capacity",
+      "debt_spiral"
+    ],
+    "title": {
+      "fr": "Le total, pas la mensualité",
+      "ar": "المجموع لا القسط"
+    },
+    "summary": {
+      "fr": "Une petite mensualité peut cacher un gros total.",
+      "ar": "قسط صغير قد يخفي مجموعًا كبيرًا."
+    },
+    "rule": {
+      "fr": "Compare toujours ce que tu paieras au total, frais compris, pas seulement chaque mois.",
+      "ar": "قارن دائمًا ما ستدفعه في المجموع مع المصاريف، وليس فقط كل شهر."
+    },
+    "story": {
+      "fr": "Le vendeur propose à Hédi une moto « à seulement 100 DT par mois ». Hédi demande le total : 2400 DT pour une moto à 2000 DT. Il compare avec une autre offre et garde 200 DT dans sa poche.",
+      "ar": "عرض البائع على الهادي دراجة نارية «بـ 100 دينار فقط في الشهر». سأل الهادي عن المجموع: 2400 دينار لدراجة ثمنها 2000 دينار. قارن بعرض آخر ووفّر 200 دينار."
+    },
+    "body": [
+      {
+        "fr": "Total = mensualité × nombre de mois + frais.",
+        "ar": "المجموع = القسط × عدد الأشهر + المصاريف."
+      },
+      {
+        "fr": "Plus c'est long, plus ça coûte, même avec une petite mensualité.",
+        "ar": "كلما طالت المدة زادت الكلفة، حتى بقسط صغير."
+      }
+    ],
+    "check_item_ids": [
+      "l_monthly_vs_total",
+      "l_fees_count"
+    ],
+    "try_scenario_id": "two_loan_offers"
+  },
+  {
+    "id": "rule_wait_48h",
+    "version": 2,
+    "domain": "decision_making",
+    "dimensions": [
+      "decision_making",
+      "confidence_independence"
+    ],
+    "concept_ids": [
+      "needs_vs_wants",
+      "tradeoff_reasoning"
+    ],
+    "title": {
+      "fr": "Attends 48 heures",
+      "ar": "انتظر 48 ساعة"
+    },
+    "summary": {
+      "fr": "Avant un gros achat, deux jours suffisent pour voir clair.",
+      "ar": "قبل شراء كبير، يومان يكفيان لترى بوضوح."
+    },
+    "rule": {
+      "fr": "Pour un gros achat, attends deux jours : si c'est encore utile après, compare et décide.",
+      "ar": "لشراء كبير، انتظر يومين: إذا بقي مفيدًا بعدها، قارن وقرّر."
+    },
+    "story": {
+      "fr": "Au souk, une télé est « en promotion, seulement aujourd'hui ». Nour rentre chez elle et attend. Deux jours plus tard, elle voit que la rentrée arrive et que la promotion revient chaque semaine. Elle garde son argent.",
+      "ar": "في السوق، تلفاز «بتخفيض، اليوم فقط». عادت نور إلى البيت وانتظرت. بعد يومين رأت أن العودة المدرسية قادمة وأن التخفيض يعود كل أسبوع. احتفظت بمالها."
+    },
+    "body": [
+      {
+        "fr": "« Seulement aujourd'hui » sert à te faire décider vite.",
+        "ar": "«اليوم فقط» يهدف إلى جعلك تقرّر بسرعة."
+      },
+      {
+        "fr": "Pendant ces 48 heures, regarde ce que l'achat laisserait pour les mois suivants.",
+        "ar": "خلال هذه الساعات الـ 48، انظر ماذا سيترك الشراء للأشهر القادمة."
+      }
+    ],
+    "check_item_ids": [
+      "a_needs_vs_wants",
+      "a_tradeoff_reasoning"
+    ],
+    "try_scenario_id": "souk_tv_offer"
+  },
+  {
+    "id": "rule_help_safely",
+    "version": 2,
+    "domain": "decision_making",
+    "dimensions": [
+      "decision_making",
+      "risk_awareness"
+    ],
+    "concept_ids": [
+      "debt_priority",
+      "help_decided_amount"
+    ],
+    "title": {
+      "fr": "Aider sans se mettre en danger",
+      "ar": "المساعدة دون تعريض نفسك للخطر"
+    },
+    "summary": {
+      "fr": "Aider sa famille est un choix important ; le montant, c'est toi qui le décides.",
+      "ar": "مساعدة العائلة اختيار مهمّ؛ والمبلغ أنت من يقرّره."
+    },
+    "rule": {
+      "fr": "Décide d'avance combien tu peux donner ce mois-ci, après l'essentiel.",
+      "ar": "قرّر مسبقًا كم يمكنك أن تعطي هذا الشهر، بعد الأساسيات."
+    },
+    "story": {
+      "fr": "Quand son cousin demande de l'aide, Baya ne dit pas non. Elle regarde ce qui reste après le loyer et la nourriture, et donne ce montant-là. Elle aide, et sa famille mange quand même en septembre.",
+      "ar": "عندما طلب ابن عمها المساعدة، لم ترفض بية. نظرت إلى ما يبقى بعد الكراء والأكل، وأعطت ذلك المبلغ. ساعدت، وأكلت عائلتها رغم ذلك في سبتمبر."
+    },
+    "body": [
+      {
+        "fr": "Aider la famille est légitime : ce n'est jamais une erreur.",
+        "ar": "مساعدة العائلة أمر مشروع: ليست خطأً أبدًا."
+      },
+      {
+        "fr": "Fixer le montant à l'avance évite de manquer de l'essentiel ensuite.",
+        "ar": "تحديد المبلغ مسبقًا يجنّب نقص الأساسيات بعدها."
+      }
+    ],
+    "check_item_ids": [
+      "h_decide_amount",
+      "l_debt_priority"
+    ],
+    "try_scenario_id": "family_help_plan"
+  },
+  {
+    "id": "rule_never_share_code",
+    "version": 2,
+    "domain": "safety",
+    "dimensions": [
+      "risk_awareness",
+      "confidence_independence"
+    ],
+    "concept_ids": [
+      "scam_signs",
+      "pin_secrecy",
+      "never_share_code",
+      "urgency_pressure"
+    ],
+    "title": {
+      "fr": "Personne de sérieux ne demande ton code",
+      "ar": "لا أحد جادّ يطلب رمزك"
+    },
+    "summary": {
+      "fr": "Ton code protège ton argent : il ne se partage avec personne.",
+      "ar": "رمزك يحمي مالك: لا يُشارك مع أحد."
+    },
+    "rule": {
+      "fr": "Ton code et les codes reçus par SMS ne se donnent à personne : ni agent, ni gagnant, ni proche.",
+      "ar": "رمزك والرموز التي تصلك برسالة لا تُعطى لأحد: لا لعون ولا لرابح ولا لقريب."
+    },
+    "story": {
+      "fr": "Un SMS annonce à Mabrouka qu'elle a gagné 500 DT et lui demande son code. Elle se souvient : un vrai service ne demande jamais le code. Elle supprime le message et appelle le numéro officiel.",
+      "ar": "وصلت مبروكة رسالة تقول إنها ربحت 500 دينار وتطلب رمزها. تذكّرت: الخدمة الحقيقية لا تطلب الرمز أبدًا. حذفت الرسالة واتصلت بالرقم الرسمي."
+    },
+    "body": [
+      {
+        "fr": "Le code valide une opération : le donner, c'est laisser quelqu'un payer à ta place.",
+        "ar": "الرمز يؤكّد عملية: إعطاؤه يعني ترك شخص يدفع مكانك."
+      },
+      {
+        "fr": "Gain surprise, urgence, menace de blocage : ce sont des signaux d'arnaque.",
+        "ar": "ربح مفاجئ، استعجال، تهديد بالحجب: هذه علامات تحيّل."
+      }
+    ],
+    "check_item_ids": [
+      "l_code_sharing",
+      "l_urgency_signal"
+    ],
+    "try_scenario_id": "suspicious_sms"
+  },
+  {
+    "id": "rule_check_before_acting",
+    "version": 2,
+    "domain": "safety",
+    "dimensions": [
+      "confidence_independence",
+      "knowledge"
+    ],
+    "concept_ids": [
+      "verify_before_acting",
+      "check_duplicates"
+    ],
+    "title": {
+      "fr": "Vérifie avant d'agir",
+      "ar": "تحقّق قبل أن تتصرّف"
+    },
+    "summary": {
+      "fr": "Une minute de vérification évite de payer deux fois ou de tomber dans un piège.",
+      "ar": "دقيقة تحقّق تجنّب الدفع مرتين أو الوقوع في فخ."
+    },
+    "rule": {
+      "fr": "Avant de payer ou de répondre, vérifie : est-ce un doublon ? est-ce le canal officiel ?",
+      "ar": "قبل أن تدفع أو تردّ، تحقّق: هل هي عملية مكرّرة؟ هل هي القناة الرسمية؟"
+    },
+    "story": {
+      "fr": "Amine voit deux paiements identiques de 45 DT à la même heure. Au lieu de repayer le fournisseur qui réclame, il vérifie son historique et appelle le service officiel : c'était un doublon, il est remboursé.",
+      "ar": "رأى أمين دفعتين متطابقتين بـ 45 دينارًا في نفس الساعة. بدل أن يدفع مرة أخرى للمزوّد الذي يطالب، تحقّق من سجلّه واتصل بالخدمة الرسمية: كانت عملية مكرّرة، واستُرجع ماله."
+    },
+    "body": [
+      {
+        "fr": "Deux opérations identiques à la même heure : vérifie avant de recommencer.",
+        "ar": "عمليتان متطابقتان في نفس الساعة: تحقّق قبل أن تعيد."
+      },
+      {
+        "fr": "Pour vérifier, utilise le numéro ou l'application officiels, jamais un lien reçu.",
+        "ar": "للتحقّق، استعمل الرقم أو التطبيق الرسميين، وليس رابطًا وصلك أبدًا."
+      }
+    ],
+    "check_item_ids": [
+      "l_duplicate_check",
+      "a_verify_before_acting"
+    ],
+    "try_scenario_id": "double_debit_check"
+  }
+]
