@@ -1,6 +1,7 @@
 """AUTONOMY API under /api/v1/autonomy. Thin: validate -> service -> schema."""
 from __future__ import annotations
 
+from datetime import date
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, Query, Response
@@ -193,3 +194,9 @@ def money_correct_category(txn_id: str, body: CategoryCorrection, user_id: str =
 def money_summary(period: Literal["week", "month"] = Period, offset: int = Query(default=0, ge=0, le=24),
                   user_id: str = UserId, session: Session = Db) -> dict:
     return spending_svc.spending_summary(session, user_id, period, offset)
+
+
+@router.get("/money/debrief")
+def money_debrief(day: date | None = Query(default=None, alias="date"), user_id: str = UserId,
+                  session: Session = Db) -> dict:
+    return spending_svc.debrief_for(session, user_id, day)
