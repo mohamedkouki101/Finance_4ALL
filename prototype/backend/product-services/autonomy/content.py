@@ -42,6 +42,7 @@ class Lesson(BaseModel):
     summary: Text
     body: list[Text]
     check_item_ids: list[str]
+    exercise_scenario_id: str | None = None  # the lab scenario to practise this lesson
 
 
 class Item(BaseModel):
@@ -73,12 +74,22 @@ class DecisionField(BaseModel):
     options: list[Option] = []
 
 
+class Event(BaseModel):
+    """A surprise the learner can trigger in the lab, e.g. a medical bill in month 4 (millimes)."""
+
+    id: str
+    month: int = Field(ge=1)
+    amount: int = Field(gt=0)
+    text: Text
+
+
 class Scenario(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: str
     version: int
     domain: str
-    engine: Literal["income_smoothing", "loan_comparison", "scam_spotting", "goal_projection"]
+    engine: Literal["income_smoothing", "loan_comparison", "scam_spotting", "goal_projection", "budget_plan",
+                    "purchase_options"]
     dimensions: list[str]
     is_transfer: bool = False
     personal: bool = False
@@ -91,6 +102,7 @@ class Scenario(BaseModel):
     pass_threshold: int
     hints: list[Text] = []
     lesson_id: str | None = None
+    events: list[Event] = []
 
 
 class AssessmentForm(BaseModel):

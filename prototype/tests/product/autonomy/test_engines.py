@@ -107,6 +107,56 @@ def test_engines_are_deterministic():
         decisions = {"income_smoothing": {"monthly_spend": 100000},
                      "loan_comparison": {"chosen_offer_id": "A"},
                      "scam_spotting": {"selected": []},
-                     "goal_projection": {"monthly_contribution": 50000}}[s.engine]
+                     "goal_projection": {"monthly_contribution": 50000},
+                     "budget_plan": {"food": 100000, "transport": 20000, "savings": 10000, "other": 0},
+                     "purchase_options": {"choice": "save_first"}}[s.engine]
         params = s.params or {"target": 900000, "saved": 240000}
         assert run(s.engine, params, decisions) == run(s.engine, params, decisions)
+
+
+def test_budget_plan_left_over():
+    from autonomy.simulation import ENGINE_PASSED, ENGINES
+
+    out = ENGINES["budget_plan"]({"income": 600000, "fixed_costs": 250000},
+                                 {"food": 200000, "transport": 50000, "savings": 50000, "other": 30000})
+    assert out == {"monthly_income": 600000, "fixed_costs": 250000, "planned": 580000, "left_over": 20000,
+                   "fixed_covered": True, "savings_share_pct": 8, "over_budget_by": 0}
+    assert ENGINE_PASSED["budget_plan"](out)
+
+
+def test_budget_plan_months_covered_and_over_budget():
+    from autonomy.simulation import ENGINE_PASSED, ENGINES
+
+    out = ENGINES["budget_plan"]({"income": 1200000, "fixed_costs": 150000, "months_covered": 4},
+                                 {"food": 120000, "transport": 20000, "savings": 0, "other": 30000})
+    assert out["monthly_income"] == 300000 and out["left_over"] == -20000 and out["over_budget_by"] == 20000
+    assert not ENGINE_PASSED["budget_plan"](out)
+
+
+def test_purchase_options():
+    from autonomy.simulation import ENGINE_PASSED, ENGINES
+
+    params = {"price": 900000, "cash_available": 300000, "monthly_free": 100000, "min_buffer": 100000,
+              "installment": {"months": 12, "monthly": 85000, "fee": 20000}}
+    out = ENGINES["purchase_options"](params, {"choice": "save_first"})
+    assert out["options"]["cash"] == {"total_paid": 900000, "months_until_owned": 0, "buffer_left": -600000}
+    assert out["options"]["installments"] == {"total_paid": 1040000, "months_until_owned": 0, "buffer_left": 280000}
+    assert out["options"]["save_first"] == {"total_paid": 900000, "months_until_owned": 7, "buffer_left": 100000}
+    assert out["cheapest_safe"] == "save_first" and ENGINE_PASSED["purchase_options"](out)
+    assert not ENGINE_PASSED["purchase_options"](ENGINES["purchase_options"](params, {"choice": "installments"}))
+
+
+def test_income_event_lowers_balances_from_its_month():
+    from autonomy.simulation import ENGINES
+
+    params = {"income_by_month": [300000] * 6, "opening_balance": 0}
+    base = ENGINES["income_smoothing"](params, {"monthly_spend": 250000})
+    hit = ENGINES["income_smoothing"]({**params, "events": [{"month": 5, "amount": 150000}]},
+                                      {"monthly_spend": 250000})
+    assert hit["balances"][:4] == base["balances"][:4]
+    assert hit["balances"][4] == base["balances"][4] - 150000
+    assert hit["first_shortfall_month"] is None and hit["min_balance"] == 50000
+    assert hit["events_applied"] == [{"month": 5, "amount": 150000}]
+    worse = ENGINES["income_smoothing"]({**params, "events": [{"month": 2, "amount": 150000}]},
+                                        {"monthly_spend": 250000})
+    assert worse["first_shortfall_month"] == 2

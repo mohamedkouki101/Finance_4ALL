@@ -1,6 +1,7 @@
 """Irregular / seasonal income: month-by-month balance with a constant monthly spend.
 
-balance_0 = opening_balance; balance_m = balance_{m-1} + income_m - spend.
+balance_0 = opening_balance; balance_m = balance_{m-1} + income_m - spend - events_m.
+Events (optional, ``params["events"]``) are one-off costs in a given month, e.g. a medical bill.
 """
 from __future__ import annotations
 
@@ -9,6 +10,12 @@ from ._common import amount
 
 def run(params: dict, decisions: dict) -> dict:
     incomes = [amount(v, "income_by_month") for v in params["income_by_month"]]
+    events = [{"month": amount(e["month"], "month"), "amount": amount(e["amount"], "amount")}
+              for e in params.get("events", [])]
+    if any(not 1 <= e["month"] <= len(incomes) for e in events):
+        raise ValueError("event month outside the simulation")
+    for e in events:
+        incomes[e["month"] - 1] -= e["amount"]  # net of one-off costs (may go below 0)
     balance = amount(params.get("opening_balance", 0), "opening_balance")
     spend = amount(decisions.get("monthly_spend"), "monthly_spend")
     balances: list[int] = []
@@ -32,7 +39,9 @@ def run(params: dict, decisions: dict) -> dict:
         "end_balance": balances[-1] if balances else balance,
         "min_balance": min(balances) if balances else balance,
         "monthly_spend": spend,
-        "total_income": sum(incomes) + amount(params.get("opening_balance", 0), "opening_balance"),
+        "total_income": sum(incomes) + sum(e["amount"] for e in events)
+        + amount(params.get("opening_balance", 0), "opening_balance"),
+        "events_applied": events,
     }
 
 
