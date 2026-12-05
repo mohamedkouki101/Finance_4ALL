@@ -124,3 +124,13 @@ def spending_summary(session: Session, user_id: str, period: Period, offset: int
     out["period"] = {"kind": period, "start": start.isoformat(), "end": end.isoformat(), "is_current": offset == 0}
     out["data_label"] = "simulated"
     return out
+
+
+def debrief_for(session: Session, user_id: str, day: date | None) -> dict:
+    from .debrief import daily_debrief
+
+    require_money_consent(session, user_id)
+    ref = today()
+    day = day or ref - timedelta(days=1)
+    every = history(user_id, ref)
+    return daily_debrief(categorized(session, user_id, [t for t in every if t.booked_on <= day], every), day, ref)
