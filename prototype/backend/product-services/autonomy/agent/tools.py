@@ -102,36 +102,26 @@ def build_tools(session: Session, user_id: str, ctx: dict) -> list[BaseTool]:
         return _guard(run)
 
     @tool
-    def what_if(scenario_id: str, decisions: dict[str, Any], simulation_id: str | None = None) -> dict:
+    def what_if(scenario_id: str, decisions: dict[str, Any], simulation_id: str | None = None,
+                event_ids: list[str] | None = None) -> dict:
         """Re-run the deterministic simulator for a practice scenario with different decisions, WITHOUT
-        saving anything. Amounts are DT strings like "200.000". Personal scenarios need the learner's
-        simulation_id for their inputs. Independent challenges cannot be simulated here."""
+        saving anything (same as the lab). Amounts are DT strings like "200.000". Personal scenarios need the
+        learner's simulation_id for their inputs. event_ids triggers a scenario's surprise events (see
+        list_scenarios). Independent challenges cannot be simulated here."""
         def run():
+            from .. import lab
+
             scenario = get_scenario(scenario_id)
-            if scenario.is_transfer:
-                raise ToolError("independent_challenge")
-            if scenario.personal:
-                if not simulation_id:
-                    raise ToolError("inputs_required")
-                sim, _ = sim_svc.get_simulation(session, user_id, simulation_id)
-                if sim.scenario_id != scenario.id:
-                    raise ToolError("not_found")
-                params = sim_svc.engine_params(scenario, sim)
-                if any(v is None for v in params.values()):
-                    raise ToolError("inputs_required")
-            else:
-                params = dict(scenario.params)
             try:
-                parsed = sim_svc._parse_decisions(scenario, decisions)
+                out = lab.preview(session, user_id, scenario_id, decisions, event_ids or [], simulation_id)
             except HTTPException as exc:  # tell the model the exact field names so it can retry
-                return {"error": exc.detail["code"], "expected_decisions": _decision_fields(scenario)}
-            try:
-                outputs = ENGINES[scenario.engine](params, parsed)
-            except ValueError:
-                raise ToolError("invalid_decision") from None
-            return {"scenario_id": scenario.id, "decisions": humanize(parsed), "outputs": humanize(outputs),
-                    **_data(scenario, lang), "saved": False,
-                    "engine_version": ENGINE_VERSION}
+                code = exc.detail["code"] if isinstance(exc.detail, dict) else "error"
+                if code in ("invalid_decision", "missing_decision"):
+                    return {"error": code, "expected_decisions": _decision_fields(scenario)}
+                raise
+            return {"scenario_id": scenario.id, "decisions": humanize(out["decisions"]),
+                    "outputs": humanize(out["outputs"]), "events_applied": out["events_applied"],
+                    **_data(scenario, lang), "saved": False, "engine_version": out["engine_version"]}
         return _guard(run)
 
     @tool
@@ -139,7 +129,9 @@ def build_tools(session: Session, user_id: str, ctx: dict) -> list[BaseTool]:
         """List training scenarios with their decision fields (names, types, options) for what_if.
         Independent challenges (is_transfer) cannot be used with what_if."""
         return [{"id": s.id, "title": s.title.get(lang), "is_transfer": s.is_transfer, "personal": s.personal,
-                 "decisions": _decision_fields(s)} for s in load_content().scenarios.values()]
+                 "decisions": _decision_fields(s),
+                 "events": [{"id": e.id, "text": e.text.get(lang)} for e in s.events]}
+                for s in load_content().scenarios.values()]
 
     @tool
     def get_lesson(lesson_id: str) -> dict:

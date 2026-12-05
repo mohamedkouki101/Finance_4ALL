@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from . import assessment as assessment_svc
 from . import consent as consent_svc
 from . import goals as goals_svc
+from . import lab as lab_svc
 from . import learning as learning_svc
 from . import recommendations as reco_svc
 from .auth import get_current_user_id
@@ -18,13 +19,14 @@ from .db import get_session
 from .errors import api_error
 from .progression import current_stages, get_progress
 from .schemas import (AnswersIn, AssessmentStart, ConsentIn, ConsentOut, MentorChatIn, ProfileOut, ProfileUpdate,
-                      CategoryCorrection, GoalEntryIn, GoalIn, GoalUpdate, RecommendationAction, SimulationStart, SimulationSubmit)
+                      CategoryCorrection, GoalEntryIn, GoalIn, GoalUpdate, LabCompare, LabPreview, RecommendationAction, SimulationStart, SimulationSubmit)
 from .simulation import service as sim_svc
 from .spending import service as spending_svc
 
 router = APIRouter(prefix="/api/v1/autonomy", tags=["autonomy"])
 
 UserId = Depends(get_current_user_id)
+IdempotencyKey = Header(default=None, alias="Idempotency-Key", max_length=128)
 Db = Depends(get_session)
 
 
@@ -98,12 +100,9 @@ def simulation_hint(simulation_id: str, user_id: str = UserId, session: Session 
 
 @router.post("/simulations/{simulation_id}/submit")
 def submit_simulation(simulation_id: str, body: SimulationSubmit, user_id: str = UserId, session: Session = Db,
-                      idempotency_key: str | None = Header(default=None, max_length=128)) -> dict:
+                      idempotency_key: str | None = IdempotencyKey) -> dict:
     return sim_svc.submit_simulation(session, user_id, simulation_id, body.decisions, body.reason_ids,
-                                     idempotency_key)
-
-
-IdempotencyKey = Header(default=None, alias="Idempotency-Key", max_length=128)
+                                     idempotency_key, body.event_ids, body.explanation)
 
 
 # --- Lessons and assessments --------------------------------------------------------------------
@@ -233,3 +232,14 @@ def goals_update(goal_id: str, body: GoalUpdate, user_id: str = UserId, session:
 def goals_entry(goal_id: str, body: GoalEntryIn, key: str | None = IdempotencyKey, user_id: str = UserId,
                 session: Session = Db) -> dict:
     return goals_svc.add_entry(session, user_id, goal_id, body.amount, body.entered_on, key)
+
+
+# --- Lab (nothing saved) -----------------------------------------------------------------------------
+@router.post("/lab/preview")
+def lab_preview(body: LabPreview, user_id: str = UserId, session: Session = Db) -> dict:
+    return lab_svc.preview(session, user_id, body.scenario_id, body.decisions, body.event_ids, body.simulation_id)
+
+
+@router.post("/lab/compare")
+def lab_compare(body: LabCompare, user_id: str = UserId, session: Session = Db) -> dict:
+    return lab_svc.compare(session, user_id, body.scenario_id, body.options, body.event_ids, body.simulation_id)

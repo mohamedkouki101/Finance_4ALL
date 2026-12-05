@@ -3,6 +3,9 @@
 -- Timestamps are naive UTC. Apply after aut_001_autonomy.sql.
 BEGIN;
 
+-- The learner may explain a simulation decision in their own words (max 600 chars, deletable).
+ALTER TABLE aut_simulation_sessions ADD COLUMN IF NOT EXISTS explanation TEXT;
+
 CREATE TABLE IF NOT EXISTS aut_category_overrides (
     id            VARCHAR(36)  PRIMARY KEY,
     user_id       VARCHAR(64)  NOT NULL,
