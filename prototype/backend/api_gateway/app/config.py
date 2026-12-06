@@ -19,6 +19,9 @@ class Settings:
     # SQLAlchemy URL for those modules (DATABASE_URL, e.g. postgresql+psycopg://...). Empty = their dev SQLite files.
     modules_database_url: str = ""
     env: str = "dev"
+    # Dev only: seed SYNTHETIC demo alerts for the demo user baya at start-up (notifications.dev_seed),
+    # so the app's Alertes tab is not empty. Off unless FINFORALL_DEMO_ALERTS=1. Never outside dev.
+    demo_alerts: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -33,6 +36,7 @@ class Settings:
             mount_modules=os.environ.get("FINFORALL_MODULES", "all").strip().lower() != "none",
             modules_database_url=os.environ.get("DATABASE_URL", "").strip(),
             env=env,
+            demo_alerts=os.environ.get("FINFORALL_DEMO_ALERTS", "").strip().lower() in ("1", "true", "yes"),
         )
 
 

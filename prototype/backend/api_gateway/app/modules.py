@@ -71,6 +71,14 @@ def mount_modules(app: FastAPI, settings: Settings) -> list[str]:
         app.include_router(ussd.simulator_router)          # /ussd-simulator (also 404s outside dev by itself)
         with ussd.session_scope() as s:
             ussd.seed_demo(s)                              # synthetic USSD personas, demo PIN in ussd/seed.py
+        if settings.demo_alerts:                           # FINFORALL_DEMO_ALERTS=1: synthetic alerts for baya
+            from notifications.db import session_scope as notifications_session
+            from notifications.dev_seed import DEFAULT_USERS, seed_dev_alerts
+
+            users = [u for u in DEFAULT_USERS if u in settings.demo_tokens.values()]
+            with notifications_session() as s:
+                seeded = seed_dev_alerts(s, users)
+            log.info("demo alerts seeded for %d user(s) (synthetic, dev only)", seeded)
         web = PRODUCT_SERVICES / "autonomy" / "web"
         if web.is_dir():
             app.mount("/autonomy-demo", StaticFiles(directory=web, html=True), name="autonomy-demo")

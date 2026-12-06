@@ -9,6 +9,16 @@ H = {u: {"Authorization": f"Bearer tok-{u}"} for u in ("baya", "sami", "amine", 
 
 @pytest.fixture
 def gateway(tmp_path, monkeypatch):
+    yield from _gateway(tmp_path, monkeypatch)
+
+
+@pytest.fixture
+def demo_gateway(tmp_path, monkeypatch):
+    """The demo backend as run for the app: FINFORALL_DEMO_ALERTS=1 seeds baya's synthetic alerts."""
+    yield from _gateway(tmp_path, monkeypatch, demo_alerts=True)
+
+
+def _gateway(tmp_path, monkeypatch, **overrides):
     from fastapi.testclient import TestClient
 
     monkeypatch.setenv("FINFORALL_ENV", "dev")
@@ -19,7 +29,7 @@ def gateway(tmp_path, monkeypatch):
     from api_gateway.app.main import create_app
 
     settings = Settings(demo_tokens=TOKENS, mount_modules=True, env="dev",
-                        modules_database_url=f"sqlite:///{tmp_path / 'gateway.db'}")
+                        modules_database_url=f"sqlite:///{tmp_path / 'gateway.db'}", **overrides)
     _clear_caches()
     import ussd
 
@@ -101,3 +111,17 @@ def test_protected_purchase_and_rewards_are_wired(gateway):
     assert gateway.get("/api/v1/rewards", headers=H["baya"]).json()["points"] > 0
     types = {n["type"] for n in gateway.get("/api/v1/notifications", headers=H["baya"]).json()["items"]}
     assert {"escrow_update", "reward_earned"} <= types
+
+
+def test_demo_alerts_fill_baya_inbox_only(demo_gateway):
+    body = demo_gateway.get("/api/v1/notifications", headers=H["baya"]).json()
+    items = body["items"] if isinstance(body, dict) else body
+    assert items, "baya's Alertes tab must not be empty on the demo backend"
+    assert all(n["simulated"] for n in items)
+    nour = demo_gateway.get("/api/v1/notifications", headers=H["nour"]).json()
+    assert not (nour["items"] if isinstance(nour, dict) else nour)  # other users keep their empty state
+
+
+def test_demo_alerts_are_off_by_default(gateway):
+    body = gateway.get("/api/v1/notifications", headers=H["baya"]).json()
+    assert not (body["items"] if isinstance(body, dict) else body)

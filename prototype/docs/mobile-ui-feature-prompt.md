@@ -27,6 +27,7 @@ cd prototype\backend
 $env:FINFORALL_ENV="dev"
 $env:FINFORALL_DEMO_TOKENS="demo-baya:baya,demo-sami:sami,demo-amine:amine,demo-nour:nour"
 $env:USSD_GATEWAY_TOKEN="dev-gw"
+$env:FINFORALL_DEMO_ALERTS="1"   # synthetic alerts for baya, so the Alertes tab is not empty (dev only)
 python -m uvicorn api_gateway.app.main:create_app --factory --host 127.0.0.1 --port 8000
 ```
 

@@ -156,6 +156,14 @@ The gateway serves **every dimension** in one app (`api_gateway/app/modules.py`)
 
 Set `USSD_GATEWAY_TOKEN` for `POST /api/v1/ussd`, and `DATABASE_URL` (SQLAlchemy URL) to keep the modules' data in one database; empty means a dev SQLite file per module in the current folder. `FINFORALL_MODULES=none` serves dimension 3 only.
 
+**Demo alerts (simulated, dev only).** A fresh backend has no activity, so the app's Alertes tab is empty. With `FINFORALL_ENV=dev` and `$env:FINFORALL_DEMO_ALERTS="1"`, start-up replays the dimension-4 demo scenario for the demo user `baya` through the real rules (`product_services/notifications/dev_seed.py`):
+- receipts;
+- the weekly-budget and large-expense threshold alerts;
+- a failed transfer;
+- one pending "C'était vous ?" security alert.
+
+It runs once per user (a restart adds nothing). Other users keep their empty state.
+
 ## 7. Regenerate the synthetic seed data (only if you change the generator)
 ```powershell
 .venv\Scripts\python data\synthetic\generate_seed.py
