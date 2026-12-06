@@ -63,3 +63,6 @@ logs/
 *.sqlite3
 .venv*/
 .superpowers/
+
+# Seed loader output (regenerated on every run)
+prototype/data/synthetic/out/

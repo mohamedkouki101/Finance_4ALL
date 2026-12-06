@@ -24,13 +24,14 @@ python -m venv .venv
 
 ## 4. Fineract (ledger) in Docker
 
-**Status: implemented (local).** Apache Fineract **1.16.1** plus its own PostgreSQL run in Docker.
+**Status: implemented (local).** Apache Fineract (a pinned **develop** build) with the Mifos
+**self-service plugins**, its own PostgreSQL, and **Mailpit** (a simulated email inbox) run in Docker.
 It's reachable from this PC only, at `http://localhost:8090/fineract-provider/api/v1/`.
 
 ### Prerequisites
 - Docker Desktop running (Windows). From WSL, either enable *Settings → Resources → WSL Integration*
   or call `docker.exe` / run the commands below in PowerShell.
-- About 2 GB of free RAM for Fineract. The first build downloads about 470 MB (the Apache release binary).
+- About 3 GB of free RAM for Fineract. The first build downloads the Fineract image (about 600 MB).
 
 ### First start
 ```powershell
@@ -38,7 +39,7 @@ cd Finance_4ALL\prototype
 copy .env.example .env      # then replace every change-me with a long random value
 docker compose -f infrastructure/docker-compose.yml --env-file .env up -d --build
 ```
-On first start Fineract creates its schema, which takes 1–3 minutes. Check that it's up:
+On first start Fineract creates its schema and the plugin runs its migrations, which takes 1–3 minutes. Check that it's up:
 ```powershell
 curl http://localhost:8090/fineract-provider/actuator/health
 # {"status":"UP",...}
@@ -62,6 +63,7 @@ curl -u mifos:password -H "Fineract-Platform-TenantId: default" `
 | Start | `docker compose -f infrastructure/docker-compose.yml --env-file .env up -d` |
 | Stop (keeps data) | `docker compose -f infrastructure/docker-compose.yml --env-file .env down` |
 | Logs | `docker compose -f infrastructure/docker-compose.yml --env-file .env logs -f fineract` |
+| Simulated email inbox | open <http://localhost:8025> |
 | **Wipe all Fineract data** | `docker compose -f infrastructure/docker-compose.yml --env-file .env down -v` |
 
 `.env` passwords are only applied when the database volume is first created. If you change them later,
@@ -70,22 +72,56 @@ wipe the volume with `down -v`; otherwise Fineract can't log in to its database.
 ### How it's built and why
 | Choice | Reason |
 |---|---|
-| Built from the Apache **release binary** (`fineract/Dockerfile`, SHA-512 checked) | Docker Hub's `apache/fineract` has only per-commit development images, with no release tags. Pinning a release keeps every machine and the demo on the same version. |
-| Runtime image `azul/zulu-openjdk-alpine:25-jre-headless` | The same base image Fineract 1.16.1's own build uses |
+| `apache/fineract` **develop** build `23c0f7f3b8`, pinned by digest (`fineract/Dockerfile`) | Mifos Pay logs in through the self-service API (`/self/...`). Fineract core no longer has it (1.16.1 returns 404); it moved to Mifos's [`selfservice-plugin`](https://github.com/openMF/selfservice-plugin), which is built and tested against Fineract develop, not 1.16.1. |
+| `selfservice-plugin` + `savings-plugin` snapshot JARs in `/app/plugins`, pinned by exact file name and SHA-256 | No releases exist, only dated snapshots on Mifos's Artifactory. The plugin needs `savings-plugin` to start. |
+| `SPRING_MAIN_ALLOW_BEAN_DEFINITION_OVERRIDING=true`, `-Xmx2G` | As in the plugin's own compose file: it replaces some Fineract beans |
+| `mailpit` service (pinned), UI on `127.0.0.1:8025` | The plugin always emails a one-time code to confirm a sign-up, with no switch to skip it. Mailpit catches that mail locally (**simulated**, nothing is delivered). |
 | Separate `fineract-db` container, **no host port** | Fineract owns its database. FINFORALL must never read or write it directly; it uses the REST API only. |
 | Plain HTTP on `127.0.0.1` | Upstream uses a self-signed HTTPS certificate that local clients would have to trust. Local-only HTTP avoids that. **Not suitable for LAN or internet hosting.** |
 | Host port **8090** | Port 8080 is used by the Mifos Pay web dev server |
 | Tenant timezone `Africa/Tunis` | The upstream default is `Asia/Kolkata` |
 | `fineract/postgres-init/01-init.sh` | Copied unchanged from Fineract 1.16.1 (Apache-2.0): creates the `fineract_tenants` and `fineract_default` databases |
 
-Upstream reference: `docker-compose-postgresql.yml` and `config/docker/` at tag `1.16.1` in
-<https://github.com/apache/fineract>.
+Upstream references: `docker-compose-postgresql.yml` and `config/docker/` in <https://github.com/apache/fineract>,
+and `docker-compose.yml` in <https://github.com/openMF/selfservice-plugin>.
+
+**Upgrading** (e.g. to pick up plugin fixes): choose a newer `apache/fineract` commit tag and its digest
+(Docker Hub), plus newer `selfservice-plugin` / `savings-plugin` snapshot files and their SHA-256
+(`https://mifos.jfrog.io/artifactory/api/storage/libs-snapshot-local/community/mifos/<plugin>/1.16.0-SNAPSHOT/`).
+Update `fineract/Dockerfile`, then wipe and reload (`down -v`, `up -d --build`, seed loader).
 
 ### Known limitations
 - Single node, no backups, HTTP only. Not for production or for hosting beyond this PC.
-- Synthetic personas are loaded through the REST API with the seed loader (section 5).
-- Mifos Pay still points at the public demo server until `app-profile/app.yaml` is switched
-  (desktop/web: `http://localhost:8090/`; Android emulator: `http://10.0.2.2:8090/`, which may also need a cleartext-traffic exception).
+- Fineract develop and the plugins are **not official releases**. They are pinned, but a newer pin can change behaviour.
+- The plugin's onboarding steps are Spanish-labelled and KYC-oriented (built for another deployment).
+  The seed loader skips them by having staff activate the synthetic logins.
+- Mifos Pay sends a hard-coded staff login (`mifos:password`) to the staff API (upstream
+  `InstanceConfigManager`/`InstanceNetworkConfigBridge`). That conflicts with CLAUDE.md §9, so it is acceptable
+  only on this local, synthetic setup. **Open issue:** replace it before anything leaves this PC.
+
+## 1b. Synthetic seed data
+
+**Status: implemented (local, synthetic).** Run from `prototype/data/synthetic` while Fineract and Mailpit are up:
+```bash
+python3 -m finforall_seed.load               # history ends today
+python3 -m finforall_seed.load --dry-run     # only write out/plan.json + out/expected_totals.json
+```
+Through the REST API only, the loader creates:
+- TND currency, the payment type `Cash agent (simulated)`, and the product `FINFORALL Wallet (synthetic)`
+- 17 clients with wallets: 4 personas, 10 merchants, and 3 counterparties (`externalId` = `SYN-...`)
+- 418 transactions over 365 days (deterministic for a given seed and end date)
+- one wallet login per persona: self-service sign-up → code read from Mailpit → confirm → staff activate,
+  then each login is checked with `self/authentication`. Passwords go to `prototype/.env` as `SEED_PASSWORD_<USER>`.
+
+It is safe to rerun: setup, clients, and logins are looked up before creation, and transactions are only
+loaded into wallets that have none. To reload everything: `down -v`, `up -d`, then run the loader again.
+
+| Login | Persona (synthetic) | Fineract client id = FINFORALL `user_id` |
+|---|---|---|
+| `baya` | seasonal farm worker, Kairouan (223 transactions) | 1 |
+| `hedi` | small producer, milk + olive oil (173 transactions) | 2 |
+| `nour` | new user, 14-day history | 3 |
+| `amel` | empty history | 4 |
 
 ## 5. App PostgreSQL + synthetic history in Fineract (optional, Docker Desktop)
 Fill `prototype/.env` from `.env.example` (random passwords; never commit `.env`), then from `prototype/`:
@@ -128,9 +164,29 @@ Writes `data/synthetic/seed/` (personas, 320 transactions, JSON + CSV) and the F
 
 ## 8. Mifos Pay (wallet app)
 
-**Status: upstream app, runs unmodified** (currently against the public Mifos demo server).
-Open `prototype/mobile/mifos-pay` in Android Studio with JDK 17 and run `cmp-desktop`, `cmp-android` or `cmp-web-js`.
-Or, from PowerShell in that folder: `.\gradlew.bat :cmp-desktop:jvmRun`.
+**Status: upstream app with a small FINFORALL change** (branch `finforall/local-fineract`): it uses the local
+Fineract (`http://10.0.2.2:8090/`, tenant `default`) instead of the public Mifos demo server.
+
+| File | Change |
+|---|---|
+| `app-profile/app.yaml` (+ generated `AppAccessPoints.kt`, relay allowlists) | `main` / `selfservice` access points → `http://10.0.2.2:8090/`, tenant `default` |
+| `core/network/.../InstanceConfigManager.kt` | The default server instance. This one is what the app actually uses at runtime; it overrides `app.yaml`. |
+| `cmp-android/src/debug/res/xml/network_security_config.xml` | **Debug builds only:** plain HTTP allowed for `10.0.2.2` and `localhost`. Release builds stay HTTPS-only. |
+| `cmp-android/src/debug/AndroidManifest.xml` | **Debug builds only:** declares `ACCESS_LOCAL_NETWORK`. Android 17 (the app targets SDK 37) silently drops app traffic to local addresses such as `10.0.2.2` without it, which shows up as a login *connect timeout*. |
+
+`10.0.2.2` is this PC as seen from the **Android emulator**. A physical phone can't reach it, because
+Fineract listens on `127.0.0.1` only; that needs a LAN setup (not done).
+
+Build and install from PowerShell in `prototype/mobile/mifos-pay` (JDK 17):
+```powershell
+.\gradlew.bat :cmp-android:assembleDemoDebug
+adb install -r cmp-android\build\outputs\apk\demo\debug\cmp-android-demo-debug.apk
+adb shell pm grant org.mifospay android.permission.ACCESS_LOCAL_NETWORK   # once per install
+```
+The app doesn't ask for that permission itself (upstream code), so grant it with `adb` as above.
+The build reruns `syncForkConfig`, which rewrites about 15 unrelated files with Windows line endings only.
+Discard those with `git checkout -- <file>` (`git diff --ignore-cr-at-eol --stat` shows the real changes).
+The desktop app (`:cmp-desktop:run`) crashes after login because of an upstream bug; use Android.
 
 ## Known limitations
 - Without `FINFORALL_DATABASE_URL`, data is kept in memory and a restart resets it.

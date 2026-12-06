@@ -6,13 +6,17 @@
 # Services
 #   fineract-db : PostgreSQL holding Fineract's own databases. NOT published on any host
 #                 port: FINFORALL must never read or write Fineract's DB directly (CLAUDE.md).
-#   fineract    : Apache Fineract 1.16.1 REST API, bound to 127.0.0.1 only (this PC).
 #   postgres    : FINFORALL's own app database (derived/app data only, never balances),
 #                 127.0.0.1:55432 (55432 avoids clashing with another local PostgreSQL).
+#   fineract    : Apache Fineract (develop build, pinned) + Mifos self-service plugins,
+#                 REST API bound to 127.0.0.1 only (this PC). See fineract/Dockerfile for why.
+#   mailpit     : SIMULATED email inbox. Catches every mail Fineract sends (self-service
+#                 sign-up codes, password resets) and delivers NOTHING outside this PC.
+#                 The seed loader reads sign-up codes from it; inbox UI on 127.0.0.1 only.
 #
-# Config mirrors Apache Fineract 1.16.1's docker-compose-postgresql.yml + config/docker/env/*,
-# with these deliberate differences:
-#   - release binary instead of a per-commit image (see fineract/Dockerfile)
+# Config mirrors Apache Fineract's docker-compose-postgresql.yml + config/docker/env/* and the
+# Mifos selfservice-plugin's docker-compose.yml, with these deliberate differences:
+#   - image and plugin JARs pinned by digest / SHA-256 (see fineract/Dockerfile)
 #   - plain HTTP on localhost instead of a self-signed HTTPS cert, so local clients
 #     (Mifos Pay, FastAPI backend) don't have to trust a fake certificate
 #   - secrets come from prototype/.env (never committed), not hard-coded
@@ -63,9 +67,7 @@ services:
   fineract:
     build:
       context: ./fineract
-      args:
-        FINERACT_VERSION: "1.16.1"
-    image: finforall/fineract:1.16.1
+    image: finforall/fineract:develop-23c0f7f3b8-selfservice
     restart: unless-stopped
     depends_on:
       fineract-db:
@@ -76,6 +78,9 @@ services:
       - /tmp:rw,nosuid,size=256m
     environment:
       FINERACT_NODE_ID: "1"
+      # The self-service plugin replaces some Fineract beans (as in its own compose file).
+      SPRING_MAIN_ALLOW_BEAN_DEFINITION_OVERRIDING: "true"
+      TZ: UTC
       FINERACT_SERVER_PORT: "8080"
       FINERACT_SERVER_SSL_ENABLED: "false"
       # Tenant store connection (Hikari pool)
@@ -100,7 +105,7 @@ services:
       FINERACT_REMOTE_JOB_MESSAGE_HANDLER_SPRING_EVENTS_ENABLED: "true"
       FINERACT_CONTENT_FILESYSTEM_ROOT_FOLDER: /tmp
       JAVA_TOOL_OPTIONS: >-
-        -Xmx1G -XX:+UseContainerSupport -XX:+UseStringDeduplication
+        -Xmx2G -XX:+UseContainerSupport -XX:+UseStringDeduplication
         --add-exports=java.naming/com.sun.jndi.ldap=ALL-UNNAMED
         --add-opens=java.base/java.lang=ALL-UNNAMED
         --add-opens=java.base/java.lang.invoke=ALL-UNNAMED
@@ -114,7 +119,25 @@ services:
       interval: 10s
       timeout: 5s
       retries: 30
-      start_period: 120s
+      start_period: 600s
+
+  # Why: the self-service plugin always emails a one-time code to confirm a wallet login, and
+  # has no switch to skip it. Fineract's SMTP settings point here (set by the seed loader via
+  # PUT /externalservice/SMTP). No real email is ever sent.
+  mailpit:
+    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"   # inbox UI + API; SMTP (1025) stays internal
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"        # Fineract always sends SMTP credentials; accept them
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"    # plain SMTP inside the compose network only
+      MP_MAX_MESSAGES: "500"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
 volumes:
   pgdata:

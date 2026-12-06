@@ -1,35 +1,33 @@
-# Apache Fineract, built from the official Apache release binary.
+# Apache Fineract (develop build) + Mifos self-service plugins, all pinned.
 #
-# Why not `apache/fineract` from Docker Hub: Apache publishes only per-commit
-# development images there (no release tags), so we pin a real release instead.
-# The runtime base image matches Fineract 1.16.1's own Jib config
-# (fineract-provider/build.gradle: azul/zulu-openjdk-alpine:25-jre-headless).
+# Why not the 1.16.1 release: Mifos Pay logs in through Fineract's self-service API
+# (/v1/self/...). Apache moved that API out of Fineract core into the Mifos
+# `selfservice-plugin` (https://github.com/openMF/selfservice-plugin), which is built and
+# tested against Fineract's develop branch (`apache/fineract:develop`), ~800 commits newer
+# than 1.16.1. The plugin also needs Mifos `savings-plugin` on the classpath.
+#
+# Pinned for reproducibility:
+#   - Fineract image: develop build 23c0f7f3b8 (2026-12-04), by digest
+#   - plugin JARs: exact timestamped snapshot files from Mifos' Artifactory, SHA-256 checked
+# To upgrade: pick a newer `apache/fineract` commit tag + digest and newer snapshot files
+# (see docs/setup-guide.md), then wipe and reload: `down -v`, `up -d --build`, seed loader.
 #
 # LOCAL PROTOTYPE ONLY. Not a production deployment.
 
-ARG FINERACT_VERSION=1.16.1
-
-FROM alpine:3.22 AS fetch
-ARG FINERACT_VERSION
-# From https://archive.apache.org/dist/fineract/1.16.1/apache-fineract-bin-1.16.1.tar.gz.sha512
-ARG FINERACT_SHA512=85fdb4b156520e5d13b74fc6f9c69873177e0ded02c9e5781bba627aa434997822bbd114a8224d4c50d948aa12ea12cf216230bbc1ab0472668969597109eb6d
+FROM alpine:3.22 AS plugins
 RUN apk add --no-cache curl
-WORKDIR /dl
-RUN curl -fsSLo fineract.tar.gz \
-      "https://archive.apache.org/dist/fineract/${FINERACT_VERSION}/apache-fineract-bin-${FINERACT_VERSION}.tar.gz" \
- && echo "${FINERACT_SHA512}  fineract.tar.gz" | sha512sum -c - \
- && tar -xzf fineract.tar.gz "apache-fineract-bin-${FINERACT_VERSION}/fineract-provider-${FINERACT_VERSION}.jar" \
- && mv "apache-fineract-bin-${FINERACT_VERSION}/fineract-provider-${FINERACT_VERSION}.jar" /dl/fineract-provider.jar \
- && rm -rf fineract.tar.gz "apache-fineract-bin-${FINERACT_VERSION}"
+ARG MIFOS_REPO=https://mifos.jfrog.io/artifactory/libs-snapshot-local/community/mifos
+ARG SELFSERVICE_JAR=selfservice-plugin-1.16.0-20261201.152609-66.jar
+ARG SELFSERVICE_SHA256=01aeabb326edad59490c3b10eab54708b4a46c46491c7a48531bc5a246928a5f
+ARG SAVINGS_JAR=savings-plugin-1.16.0-20261205.161251-58.jar
+ARG SAVINGS_SHA256=a729ad54ab98b78dc25f1195685b13b82c83dc8d2d8af9d01b03fd58ffba2562
+WORKDIR /plugins
+RUN curl -fsSLo selfservice-plugin.jar "${MIFOS_REPO}/selfservice-plugin/1.16.0-SNAPSHOT/${SELFSERVICE_JAR}" \
+ && curl -fsSLo savings-plugin.jar "${MIFOS_REPO}/savings-plugin/1.16.0-SNAPSHOT/${SAVINGS_JAR}" \
+ && printf '%s  selfservice-plugin.jar\n%s  savings-plugin.jar\n' "${SELFSERVICE_SHA256}" "${SAVINGS_SHA256}" \
+    | sha256sum -c -
 
-FROM azul/zulu-openjdk-alpine:25-jre-headless
-ARG FINERACT_VERSION
-LABEL org.opencontainers.image.title="fineract (FINFORALL local prototype)" \
-      org.opencontainers.image.version="${FINERACT_VERSION}" \
-      org.opencontainers.image.source="https://archive.apache.org/dist/fineract/${FINERACT_VERSION}/"
-RUN addgroup -S -g 1000 fineract && adduser -S -u 1000 -G fineract fineract
-WORKDIR /app
-COPY --from=fetch /dl/fineract-provider.jar /app/fineract-provider.jar
-USER fineract
-EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/fineract-provider.jar"]
+FROM apache/fineract:23c0f7f3b8@sha256:0414e6e21b4520f5edd42caa572514a2c08a5be5a6fe5687ea5382d2f5202b0e
+LABEL org.opencontainers.image.title="fineract develop + Mifos self-service (FINFORALL local prototype)"
+# The official image puts /app/plugins/* on the classpath (as in the plugin's own compose file).
+COPY --from=plugins /plugins/ /app/plugins/
