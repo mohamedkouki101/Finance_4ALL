@@ -51,11 +51,15 @@ def test_seeding_twice_adds_nothing(session):
     assert first == again and first > 0
 
 
-def test_never_seeds_a_user_who_already_has_activity(session, ev):
+def test_existing_activity_is_kept_and_the_scenario_added_once(session, ev):
     from notifications import handle_transaction_event
     from notifications.dev_seed import seed_dev_alerts
 
     handle_transaction_event(ev(user_id="amine"), session)
-    before = len(_notifications(session, "amine"))
-    assert seed_dev_alerts(session, ["amine"], now=NOW) == 0
-    assert len(_notifications(session, "amine")) == before
+    before = {n.id for n in _notifications(session, "amine")}
+    assert before
+    assert seed_dev_alerts(session, ["amine"], now=NOW) == 1
+    after = {n.id for n in _notifications(session, "amine")}
+    assert before < after                                     # kept, and the demo alerts added
+    assert seed_dev_alerts(session, ["amine"], now=NOW) == 0  # once only
+    assert {n.id for n in _notifications(session, "amine")} == after

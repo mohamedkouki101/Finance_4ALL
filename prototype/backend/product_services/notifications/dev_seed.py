@@ -15,9 +15,13 @@ once, through the real event pipeline:
 
 Nothing leaves the PC (SMS/push are simulated), nothing is blocked, and no money moves.
 
-Idempotent: a user who already has events is skipped, and the event ids are deterministic
-(``dev-seed-<user>-<n>``), so a restart never duplicates an alert. The synthetic persona's
-preferences include security-signal consent, as in ``demo.py``; a real user sets it in Paramètres.
+Idempotent: each user is seeded once. The event ids are deterministic (``dev-seed-<user>-<n>``),
+and a user who already has them is skipped, so a restart never duplicates an alert. Activity the
+user already has (e.g. protected purchases made while testing) is kept; the scenario adds to it.
+
+The first seed turns on security-signal consent for the synthetic persona, as ``demo.py`` does,
+so the "Was this you?" signal can appear. The tester can turn it off in Paramètres; a later
+restart doesn't turn it back on.
 """
 from __future__ import annotations
 
@@ -38,11 +42,12 @@ SOURCE_PREFIX = "dev-seed"
 
 
 def seed_dev_alerts(session: Session, users: Iterable[str] = DEFAULT_USERS, now: datetime | None = None) -> int:
-    """Seed the demo alerts for each user who has no events yet. Returns how many users were seeded."""
+    """Seed the demo alerts once per user. Returns how many users were seeded by this call."""
     seeded = 0
     for user in users:
-        if session.scalar(select(InboxEvent.event_id).where(InboxEvent.user_id == user).limit(1)) is not None:
-            continue  # real or earlier activity: never add demo data on top of it
+        marker = select(InboxEvent.event_id).where(InboxEvent.event_id.like(f"{SOURCE_PREFIX}-{user}-%")).limit(1)
+        if session.scalar(marker) is not None:
+            continue  # already seeded (an earlier start-up)
         _seed_user(session, user, (now or datetime.now(TUNIS)).replace(microsecond=0))
         seeded += 1
     session.commit()
@@ -50,10 +55,13 @@ def seed_dev_alerts(session: Session, users: Iterable[str] = DEFAULT_USERS, now:
 
 
 def _seed_user(session: Session, user: str, now: datetime) -> None:
-    if session.get(NotificationPreference, user) is None:
+    prefs = session.get(NotificationPreference, user)
+    if prefs is None:
         session.add(NotificationPreference(user_id=user, language="fr", transaction_receipts=True,
                                            threshold_alerts=True, push_simulated=True, sms_simulated=True,
                                            lock_screen_details=False, security_signals_consent=True))
+    else:  # first seed only (see the module docstring); every other choice of the user is kept
+        prefs.security_signals_consent = True
     if session.scalar(select(SpendingThreshold.id).where(SpendingThreshold.user_id == user).limit(1)) is None:
         session.add(SpendingThreshold(user_id=user, kind="period_total", period="week", amount_millimes=150_000,
                                       warn_at_percent=80, label="Semaine", active=True))
