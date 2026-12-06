@@ -1,208 +1,245 @@
-<h1 align="center">🚀 Hackathon Starter Project</h1>
-<h3 align="center"><em>Your complete template for a winning hackathon submission — by Hack University</em></h3>
+# IncluMe (FINFORALL)
+
+**A digital wallet that fits the lives of people the financial system usually leaves out.**
+
+IncluMe is our hackathon prototype for financial inclusion in Tunisia. It takes the open-source
+**Mifos Pay** wallet and adds services for people with seasonal, informal or cash income. Our main
+persona is **Baya**, a seasonal farm worker in Kairouan.
+
+Our principle: **change the system, not the person.** Many people are excluded because of how systems
+record and judge their lives, not only because their income is low.
+
+> ⚠️ **Prototype.** Everything runs locally, uses **synthetic (fake) data**, and moves **no real money**.
+> Simulated features are labelled **"Simulé"** in the app. It is not a regulated financial service.
 
 ---
 
-## 👋 New to hackathons? Start here
+## Contents
 
-Welcome! This template gives you **everything judges expect in a submission**, already organized. You just fill in the blanks.
-
-**Quick Start (5 minutes):**
-
-1. **Click the green "Use this template" button** (top right) → "Create a new repository" — or fork/clone this repo.
-2. **Make your repository public** so judges can see it.
-3. Replace the placeholder text in this README with your project info.
-4. Put your code in the repo and fill in the 4 guides below as you go.
-5. Submit your repo link on Devpost before the deadline. Done! ✅
+1. [What it does](#what-it-does)
+2. [Tech stack](#tech-stack)
+3. [How the pieces fit](#how-the-pieces-fit)
+4. [Repository map](#repository-map)
+5. [Run it locally](#run-it-locally)
+6. [Demo path (5 minutes)](#demo-path-5-minutes)
+7. [What is real and what is simulated](#what-is-real-and-what-is-simulated)
+8. [Rules we follow](#rules-we-follow)
+9. [Known limitations](#known-limitations)
 
 ---
 
-## 🗺 Repository Map
+## What it does
+
+Three barriers keep people out: **trust**, **visibility of their income** (informal, seasonal or cash),
+and **control** over their money. Each feature targets one of six inclusion dimensions.
+
+| # | Dimension | What the user gets |
+|---|---|---|
+| 1 | **Access** | A **USSD menu** for basic phones (balance, send money, language), accessibility settings, French / Arabic |
+| 2 | **Usage** | A **protected purchase** (money held until delivery is confirmed), **rewards** for saving, payment reminders |
+| 3 | **Fit** | An **insurance guide**: information only, personal suggestions only after consent, always with the reason |
+| 4 | **Safety** | **Notifications**, **spending limits** the user sets, security alerts ("C'était vous ?"), fraud report |
+| 5 | **Education** | **Cluli**, a mentor that explains your own numbers, a **daily debrief**, 9 money rules, a lab and a season game |
+| 6 | **Autonomy** | A **spending tracker** with categories you can correct, **savings goals**, weekly check-in |
+| + | Community | **Circles**: a rotating pot (tontine) or a shared savings goal (demo data for now) |
+
+Cluli, our mascot, never judges, never pushes credit, and says "données insuffisantes" (not enough data)
+instead of guessing.
+
+---
+
+## Tech stack
+
+| Layer | Technology | What it does for us |
+|---|---|---|
+| **Mobile app** | **Kotlin Multiplatform + Compose Multiplatform** ([Mifos Pay](https://github.com/openMF/mifos-pay)), Koin, Ktor, kotlinx.serialization | The wallet app (Android first). Our IncluMe design system and every FINFORALL screen are added next to the upstream wallet screens |
+| **Ledger** | **Apache Fineract 1.16** (REST API, Docker) | The **source of truth** for accounts, balances and transactions. We never touch its database directly |
+| **Backend** | **Python 3 + FastAPI** (Pydantic, Uvicorn) | One service for all FINFORALL features: insights, USSD, notifications, rewards, protected purchase, insurance, mentor |
+| **Fineract adapter** | Python (`backend/mifos_integration/`) | The only backend code allowed to call Fineract |
+| **AI / insights** | Python (`backend/ai_engine/` + autonomy module) | Rule-based categories, deterministic totals and forecasts, a **grounded** mentor. An LLM (when configured) only rewords; it never computes numbers or moves money |
+| **Database** | **PostgreSQL** (psycopg 3) or SQLite in dev | App data only (consents, alerts, goals...). **Never** balances |
+| **Infrastructure** | **Docker Compose** | Fineract, its database, the app Postgres, Mailpit (local email for sign-up codes) |
+| **Web demo pages** | HTML / CSS / JS served by the backend | USSD phone simulator, protection demo, autonomy lab |
+| **Tests** | **pytest** (backend), Kotlin tests, Spotless + Detekt (mobile) | Behaviour tests per layer, formatting and lint |
+| **Design** | **Figma** + the IncluMe design system | Paper background, black outlines, Bebas Neue + Noto Sans, the mascot Cluli |
+
+**Currency:** Tunisian dinar, shown as `DT` with 3 decimals (e.g. `412,500 DT`).
+**Languages:** French and Arabic (right-to-left). Tunisian Derja is experimental.
+
+---
+
+## How the pieces fit
 
 ```
-starter-hackathon-project/
-├── README.md            ← your project's front page (this file — fill it in!)
-├── devpost/             ← 🏆 how to submit on Devpost + write-up template
-├── prototype/           ← ⚙️ how to document setup so judges can run your code
-├── presentation/        ← 🎤 8-slide pitch structure + speaking guide
-└── demo-video/          ← 🎬 2-minute video script + recording playbook
+          ┌─────────────────────────────┐
+          │  IncluMe app (Mifos Pay)    │   Android emulator
+          │  Kotlin Multiplatform       │
+          └───────┬───────────────┬─────┘
+   wallet screens │               │ FINFORALL screens
+ (login, balance, │               │ (Bearer token)
+ transfers)       ▼               ▼
+   ┌──────────────────┐   ┌────────────────────────────┐
+   │ Apache Fineract  │◄──│ FastAPI backend            │
+   │ ledger :8090     │   │ :8000  /api/v1/...         │
+   │ (source of truth)│   │ insights · USSD · alerts   │
+   └──────────────────┘   │ rewards · escrow · mentor  │
+                          └──────────┬─────────────────┘
+                                     ▼
+                          ┌────────────────────────────┐
+                          │ PostgreSQL / SQLite        │
+                          │ app data only, no balances │
+                          └────────────────────────────┘
 ```
 
-**Your submission needs 5 things** — each one has a full guide:
-
-| # | Component | Guide | What's inside |
-|---|-----------|-------|---------------|
-| 1 | Project code + README | You are here 📍 | Fill-in template below |
-| 2 | Devpost write-up | [devpost/README.md](devpost/README.md) | Step-by-step submission + copy-paste write-up template |
-| 3 | Working prototype | [prototype/README.md](prototype/README.md) | Setup docs, .env safety, judge-proof fallbacks |
-| 4 | Presentation | [presentation/README.md](presentation/README.md) | 8-slide structure, timing, Q&A prep, demo insurance |
-| 5 | Demo video (2–3 min) | [demo-video/README.md](demo-video/README.md) | Timestamped script, recording & upload checklist |
-
-> 💡 **Tip:** A simple, working, well-explained project beats a complex, broken one. Clarity over complexity — always.
+- A Fineract transaction triggers backend handlers (notifications, rewards, tracker). These side effects
+  are **idempotent** and can never make a payment fail.
+- The **USSD simulator** (web page) calls the same backend services as the app.
 
 ---
 
-<h1 align="center">✨ Your Project Starts Here ✨</h1>
+## Repository map
 
-> **How to use this template:** every section below has a 🧠 *why judges care*, a ✍️ *how to write it* (with sentence starters you can steal), and a real example. Delete the helper text once you've written yours — what's left IS your project README.
-
----
-
-# 🏷 Project Name + Tagline
-
-**🧠 Why judges care:** it's the first thing they read. A name + one vivid line can make them *want* to scroll down.
-
-**✍️ How to write it:** name it like a product, not a homework assignment. Then add one line: **[Product] helps [who] do [what] by [how].**
-
-| 😴 Plain | 🔥 Better |
-|---------|-----------|
-| "Hackathon Project — a flashcard app" | "**Cramless** — turn 80 pages of lecture notes into a study deck before your coffee gets cold ☕" |
-
-🛠 *Stuck on a name?* Try https://namelix.com (AI name generator) or smash two words together (Snap+Chat, Insta+Gram...).
-
----
-
-# 💡 Inspiration (the story)
-
-**🧠 Why judges care:** they fund/reward problems they BELIEVE. A story makes your problem real; a generic statement makes it forgettable.
-
-**✍️ How to write it:** start with a moment, not a market. Sentence starters:
-
-- "It started when one of us…"
-- "We asked 10 friends and 8 of them said…"
-- "The night before finals, we realized…"
-
-**Example:** *"It started when Maria spent 3 hours making flashcards the night before her bio final — and fell asleep before she could study them. We asked around: every single classmate had done the same thing. Studying tools shouldn't take longer than studying."*
-
-🛠 *Need a stat to back it up?* Search https://statista.com or Google Scholar — one number is plenty.
+```
+FINFORALL/
+├── README.md                 ← you are here
+├── CLAUDE.md                 ← product + engineering rules (read before contributing)
+├── specs/                    ← spec-driven development: mission, tech stack, roadmap, feature specs
+├── presentation/             ← pitch material
+├── demo-video/               ← demo video material
+└── prototype/
+    ├── mobile/mifos-pay/     ← the app (git submodule, branch feature/inclume-ui)
+    ├── backend/              ← FastAPI service
+    │   ├── api_gateway/      ← app entry point, routes, middleware
+    │   ├── mifos_integration/← Fineract client (the only code that calls Fineract)
+    │   ├── ussd/             ← USSD session state machine
+    │   ├── product_services/ ← notifications, rewards, escrow, autonomy, insurance...
+    │   └── ai_engine/        ← categorization, mentor, forecasting
+    ├── infrastructure/       ← docker-compose.yml, Fineract build, demo seed script
+    ├── data/                 ← synthetic personas and transaction history
+    ├── web-demo/             ← browser demo pages
+    ├── tests/                ← pytest suites
+    └── docs/                 ← setup guide, API contracts, architecture, mobile feature status
+```
 
 ---
 
-# ⚡ What It Does
+## Run it locally
 
-**🧠 Why judges care:** if they can't repeat what your app does in one sentence, you lose them.
+Full details: [`prototype/docs/setup-guide.md`](prototype/docs/setup-guide.md).
 
-**✍️ How to write it:** describe the user's journey in 3 beats — **they bring X → your app does Y → they walk away with Z.** No tech words allowed yet (no "API", no "model", no "database").
+### What you need
 
-**Example:** *"Drop in your messy lecture notes. Cramless reads them, finds what's actually testable, and hands you back a ready-to-study flashcard deck — in under 10 seconds."*
+| Tool | Version |
+|---|---|
+| Docker Desktop | recent |
+| Python | 3.11+ |
+| JDK | 17 (for the app) |
+| Android Studio + an emulator | recent |
 
-✨ Bonus: add a screenshot or GIF right here. A picture of the product working is worth 500 words of description (record one fast with https://gifcap.dev).
+### 1. Get the code
 
----
+```bash
+git clone --recurse-submodules https://github.com/mohamedkouki101/Finance_4ALL.git
+cd Finance_4ALL/prototype
+cp .env.example .env          # fill in random values. Never commit .env
+```
 
-# 🔧 How We Built It
+### 2. Start the ledger (Fineract)
 
-**🧠 Why judges care:** this is where technical judges check you actually built something. Specifics = credibility.
+```bash
+docker compose -f infrastructure/docker-compose.yml --env-file .env up -d --build
+# wait until http://localhost:8090 is healthy, then load the synthetic history:
+cd data/synthetic && python3 -m finforall_seed.load && cd ../..
+```
 
-**✍️ How to write it:** don't just list logos — say one sentence about WHAT each piece does for you.
+### 3. Start the backend
 
-- **Frontend:** React — *"the deck editor and review screen"*
-- **Backend:** Node.js + Express — *"handles uploads and talks to the AI"*
-- **AI / APIs:** OpenAI API — *"extracts key concepts from raw notes"*
-- **Database:** Firestore — *"saves decks per user"*
-- **Design / Team tools:** Figma, GitHub Projects
+```bash
+cd backend
+python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+export FINFORALL_ENV=dev FINFORALL_DEMO_ALERTS=1 \
+       FINFORALL_DEMO_TOKENS="demo-baya:baya"
+python -m uvicorn api_gateway.app.main:create_app --factory --port 8000
+```
 
-✨ Bonus points: a tiny architecture diagram (draw it free at https://excalidraw.com) showing how the pieces talk to each other.
+Check: <http://127.0.0.1:8000/health> answers `{"status":"ok"}`, and the API docs are at <http://127.0.0.1:8000/docs>.
 
----
+Optional: give Baya some demo data (goals, reminders, protected purchases...):
 
-# 🧗 Challenges We Ran Into
+```bash
+python ../infrastructure/demo/seed_app_demo.py --base http://127.0.0.1:8000
+```
 
-**🧠 Why judges care:** this is the most HUMAN section. Struggle + fix = a team that can actually ship.
+### 4. Run the app
 
-**✍️ How to write it:** use the formula **"We hit X → we tried Y → we landed on Z."** Never write "we faced many challenges" — name ONE real one.
+From `prototype/mobile/mifos-pay` (on Windows use `gradlew.bat`):
 
-**Example:** *"Our AI kept turning definitions into riddles 🙃. We rewrote the prompt 14 times, then added a validation pass that rejects any card without a clear answer. Card quality went from 'meme material' to 'actually useful.'"*
+```bash
+./gradlew :cmp-android:installProdDebug
+adb shell pm grant org.mifospay android.permission.ACCESS_LOCAL_NETWORK   # once per install
+```
 
----
-
-# 🏅 Accomplishments That We're Proud Of
-
-**🧠 Why judges care:** confidence is contagious. This is your highlight reel — own it.
-
-**✍️ How to write it:** numbers and firsts. "First time any of us deployed an app", "works end-to-end in 9 seconds", "survived 25 test uploads without crashing".
-
-**Example:** *"In 12 hours, four people who met at check-in shipped a working AI product — deployed, demoed, and already used by 6 classmates sitting near us."*
-
----
-
-# 📚 What We Learned
-
-**🧠 Why judges care:** hackathons are learning events — judges literally score growth at student events.
-
-**✍️ How to write it:** one technical lesson + one team lesson beats five vague ones.
-
-**Example:** *"Technical: prompt engineering is 10% writing and 90% testing. Team: assigning one 'integration owner' in hour two saved us from merge hell at 3 AM."*
-
----
-
-# 🔮 What's Next
-
-**🧠 Why judges care:** it shows the idea has a life after tonight — that's what "potential" scores mean.
-
-**✍️ How to write it:** 3 steps max, increasing ambition. **Next week → next semester → the dream.**
-
-**Example:**
-- *Next week:* shareable deck links
-- *Next semester:* pilot with FIU study groups
-- *The dream:* the default study tool for every intro course in Florida
+Or open `prototype/mobile/mifos-pay` in Android Studio and run `cmp-android`.
+The emulator reaches your PC at `10.0.2.2`, so the app finds Fineract on `:8090` and the backend on `:8000`.
 
 ---
 
-# 👥 Team Members
+## Demo path (5 minutes)
 
-**🧠 Why judges care:** they want to know who did what — and so do future recruiters reading your repo.
-
-**✍️ How to write it:** name, role, one thing they owned, link. Make each person findable!
-
-**Example:**
-
-| Name | Role | Owned | Find them |
-|------|------|-------|-----------|
-| Maria P. | Frontend | Deck editor UI | [GitHub](https://github.com/) · [LinkedIn](https://linkedin.com/) |
-| Dev K. | Backend / AI | Prompt pipeline | [GitHub](https://github.com/) · [LinkedIn](https://linkedin.com/) |
-
----
-
-# ✅ Final Submission Checklist
-
-Check everything off before the deadline:
-
-- [ ] Repository is **public**
-- [ ] Main README filled in (this file)
-- [ ] Code pushed and runs (or prototype is well-demonstrated)
-- [ ] [devpost/README.md](devpost/README.md) completed and copied to Devpost
-- [ ] [prototype/README.md](prototype/README.md) has working setup steps
-- [ ] Slides ready ([presentation/README.md](presentation/README.md))
-- [ ] Demo video recorded & uploaded ([demo-video/README.md](demo-video/README.md))
-- [ ] All links work in incognito mode (test them!)
-- [ ] Submitted on Devpost **before the deadline**
+1. **Log in** as `baya` (synthetic persona) and enter the passcode.
+2. **Accueil**: the balance, then the **"Mes services IncluMe"** tiles. Every feature is 2 taps away.
+3. **Dépenses**: spending by category. "Réel" (actual) and "Estimation" are always shown apart.
+4. **Daily debrief** (card on Accueil): facts, an estimate, one tip.
+5. **Cluli** tab: ask "Combien j'ai dépensé cette semaine ?". The answer is built from real totals.
+6. **Alertes** tab: a spending-limit alert and a "C'était vous ?" security alert.
+7. **USSD**: open <http://127.0.0.1:8000/ussd-simulator>, send money with `2*…`. The receipt then appears in the app.
+8. **Usage** tile: a protected purchase, then **Rewards**.
+9. **Protection** tile: turn on "Pour toi" to see suggestions with the reason for each.
+10. **Circles** tile: a tontine and a shared goal.
 
 ---
 
-# 🛠 Helpful Resources
+## What is real and what is simulated
 
-**Writing & READMEs**
-- README Generator — https://readme.so/
-- GitHub README Guide — https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
-- Awesome README examples — https://github.com/matiassingers/awesome-readme
+| Part | Status |
+|---|---|
+| Wallet login, balance, history (Fineract) | **Working** (local ledger, synthetic data) |
+| Spending tracker, debrief, mentor, lessons, lab, season game | **Working** (backend, deterministic) |
+| Notifications, limits, security alerts, trusted contacts | **Working** (in-app only; SMS/push are **simulated**) |
+| Protected purchase | **Simulated** custody (a state machine; no money is held) |
+| Rewards | **Working**. Points are **not** money |
+| Insurance | **Information only**, simulated catalog, no price, no underwriting |
+| USSD | **Simulated** (web phone, no telecom network) |
+| Circles | **Demo data** in the app (no backend yet) |
+| AI mentor with an LLM | Optional. Without a key, Cluli gives prepared answers built from your real figures, labelled "sans IA" |
+| Voice guidance, trusted helper, offline mode | **Planned** (shown as "Bientôt") |
 
-**Visuals**
-- Excalidraw (architecture diagrams) — https://excalidraw.com
-- GifCap (record a product GIF in-browser) — https://gifcap.dev
-- Shields.io (README badges) — https://shields.io
-
-**Pitch & Submission**
-- Google Slides — https://docs.google.com/presentation/
-- Canva Pitch Templates — https://www.canva.com/presentations/templates/pitch-deck/
-- Devpost — https://devpost.com/
-
-**Free builder tools**
-- Google Cloud Free Tier — https://cloud.google.com/free
-- Vercel (free hosting) — https://vercel.com
-- MLH Hacker Resources — https://hackp.ac/resources
+Feature-by-feature status of the app: [`prototype/docs/mobile-features-status.md`](prototype/docs/mobile-features-status.md).
 
 ---
 
-<p align="center"><strong>Built with ❤️ by the Hack University community. No prior experience required — just show up and build.</strong></p>
+## Rules we follow
 
+- **Fineract is the only source of truth for money.** We never copy balances or write to its database.
+- **AI is read-only.** It never moves money or changes an account. All arithmetic is plain code.
+- **Consent first.** Nothing is personalized without explicit, revocable consent, and we explain what data is used.
+- **No shame, no credit push.** A short history is never treated as unreliability, and informal income counts.
+- **No sensitive traits.** No gender-based eligibility, nothing inferred about health or family.
+- **No secrets in git.** Only `.env.example` is committed.
+- **Honest labels.** Every simulated feature says so.
+
+---
+
+## Known limitations
+
+- **Emulator only.** The app reaches the backend at `10.0.2.2` (the emulator's view of your PC). A real
+  phone would need a LAN address in the build, and the backend and Fineract would have to listen on the network.
+- **Demo auth.** The app uses a dev token (`demo-baya`). Real sign-in with short-lived backend tokens is planned.
+- **No LLM key by default**, so the mentor uses prepared, grounded answers. Derja falls back to Arabic.
+- The desktop build crashes after login (upstream bug). Use Android.
+- In-app text is French/Arabic pairs in code, not yet moved to resource files.
+
+---
+
+<p align="center">Built for financial inclusion by the Enactus SUPCOM team · synthetic data only · no real money</p>
