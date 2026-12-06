@@ -37,7 +37,7 @@ python -m uvicorn api_gateway.app.main:create_app --factory --host 127.0.0.1 --p
 - Every user call needs `Authorization: Bearer demo-baya`. **Use Baya as the demo user**: she has synthetic data in every module. The user id always comes from the token, never from the app.
 - Errors look like `{"error": {"code", "message", "details"}}`.
 - Some features need the user's **consent** first (see below). Without it the API answers `consent_required`, which is expected: show a consent screen.
-- The backend is on branch `merge/integration` until it's merged into `main`. Make sure you have that code.
+- The full backend is on `main`: `git pull origin main` then `git submodule update --init` (Mifos Pay).
 
 ## The features, pillar by pillar
 

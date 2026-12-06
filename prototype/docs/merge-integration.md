@@ -69,6 +69,6 @@ The per-dimension guides (`merge-dimension-1.md`, `-2`, `-3`, `-4`, `merge-dimen
 
 ## 5. Not done yet
 
-- `main` is not updated and nothing is pushed: `merge/integration` is local until the team agrees.
+- Done 2026-12-06: `main` fast-forwarded to `merge/integration` and pushed.
 - Mifos Pay screens for the new endpoints (planned, D5 in `IMPLEMENTATION_PLAN.md`).
 - Fineract-backed adapters (decision 7) need a running Fineract to verify endpoints.
